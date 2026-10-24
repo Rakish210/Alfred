@@ -1,0 +1,18 @@
+# Obsidian workspace state (machine-specific)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files
+*.tmp
+*.swp
+*~
+
+# Large binary files (optional - uncomment if needed)
+# *.dwg
+# *.dxf
+# *.xlsx
