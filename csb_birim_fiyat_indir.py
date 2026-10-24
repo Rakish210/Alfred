@@ -78,9 +78,9 @@ def download_mekanik_birim_fiyat(ay, yil):
         for link in page.query_selector_all('a'):
             href = link.get_attribute('href') or ''
             text = link.inner_text().strip()
-            if '.pdf' in href.lower() and ('mekanik' in text.lower() or 'birim' in text.lower()):
+            if '.pdf' in href.lower() and ('mekanik' in href.lower() or 'Mekanik' in href or 'birim' in text.lower() or 'MEKAN' in text):
                 pdf_links.append((text, href))
-                print(f"    Bulundu: {text} -> {href}")
+                print(f"    Bulundu: {text.replace(chr(10), ' ')} -> {href}")
 
         if not pdf_links:
             print("    HATA: Mekanik birim fiyat PDF linki bulunamadi!")
