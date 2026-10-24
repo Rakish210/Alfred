@@ -4,7 +4,7 @@
 İkinci beyin (personal knowledge management) + makina mühendisliği/elektrik-elektronik mühendisliği + mekanik tesisat hesapları + yazılım geliştirme.
 
 ## Conventions
-- Wiki klasörü: `Wiki/` (raw/, entities/, concepts/, comparisons/, queries/, _archive/)
+- Wiki klasörü: `05_Wiki/` (raw/, entities/, concepts/, comparisons/, queries/, _archive/)
 - File names: lowercase, hyphens, no spaces (e.g., `transformer-architecture.md`)
 - Every wiki page starts with YAML frontmatter
 - Use `[[wikilinks]]` to link between pages (minimum 2 outbound links per page)
