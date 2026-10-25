@@ -8,7 +8,7 @@
 
 ### 🔴 Yüksek Öncelik
 - [ ] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
-- [ ] Vault sağlık kontrolü çalıştır, eksikleri gider
+- [x] Vault sağlık kontrolü çalıştır, eksikleri gider
 - [ ] Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
 
 ### 🟡 Orta Öncelik
