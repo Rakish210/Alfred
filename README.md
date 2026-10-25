@@ -33,6 +33,7 @@ iletişim kurar.
 | `Wiki/` | LLM Wiki (Karpathy konsepti) — raw/, entities/, concepts/, comparisons/, queries/, _archive/ |
 | `scripts/` | Python script'leri (CSB birim fiyat indirme, parser) |
 | `Avatar/` | Resim/avatar dosyaları |
+| `Kişisel Ajanda/` | Kişisel notlar, görevler, ajanda |
 | `agents_list.md` | Aktif ajanların listesi |
 | `.obsidian/` | Obsidian yapılandırması (tema, eklentiler, çalışma alanı) |
 
