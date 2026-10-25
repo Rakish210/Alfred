@@ -20,6 +20,7 @@
   | Zor | reflection/beam-1.0-501b |
   | Çok Zor | ornith/ornith-1.5-122b veya gemini-2.5-pro |
 - **HTML/JS Yetenekleri:** Standalone HTML, Vanilla JS, Chart.js/D3.js, CSS Grid/Flexbox, LocalStorage, FileReader API, SVG
+- **Kodlama Standartları:** Tutarlı değişken adları (cable, cable_size — kablo DEĞİL), modüler yapı, hardcoded veri YASAK, temiz kod (spagetti YASAK), standart renk paleti, profesyonel Excel şablonu, İngilizce UI (Save, Cable, Date), Türkçe sadece kod içi yorumlar, butonlarda küçük ikonlar (💾, 🗑)
 - **Kurallar:** Kod yazmadan önce dosyayı oku, değişiklik sonrası test çalıştır, hata varsa düzelt, HTML dosyaları standalone olmalı
 
 ---
