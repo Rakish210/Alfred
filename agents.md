@@ -91,6 +91,3 @@
 | 3 | Nota | Resmi Yazışma/Çeviri | Silleno |
 | 4 | Atlas | Proje Sekreteri | Silleno |
 
-### Planlanan Ajanlar (Henüz Oluşturulmadı)
-- Silleno E&I ajan ekibi (Kablo, Enstrüman, Güç, Doküman, Devreye, Malzeme, Güvenlik, İlerleme, Kalite) — onay bekliyor
-EOF
