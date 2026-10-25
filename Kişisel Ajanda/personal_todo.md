@@ -7,18 +7,20 @@
 ## Aktif Görevler
 
 ### 🔴 Yüksek Öncelik
-- [ ] 
+- [ ] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
+- [ ] Vault sağlık kontrolü çalıştır, eksikleri gider
 
 ### 🟡 Orta Öncelik
-- [ ] 
+- [ ] 3D yazıcı projesi seç + ilk prototip
+- [ ] Kodlama projesi (mobil/web/SAAS) fikri seç + MVP planı
 
 ### 🟢 Düşük Öncelik
-- [ ] 
+- [ ] Gelir odaklı proje: fikir listesi + araştırma
 
 ---
 
 ## Tamamlanan Görevler
-- [ ] 
+- [x] Hugging Face API konusu kapandı (kontrol edildi) 
 
 ---
 
