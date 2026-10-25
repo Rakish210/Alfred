@@ -15,5 +15,7 @@ desktop.ini
 # Large binary files (optional - uncomment if needed)
 # *.dwg
 # *.dxf
-# *.xlsxopenrouter.txt
+# *.xlsx
+
+openrouter.txt
 Telegram.txt
