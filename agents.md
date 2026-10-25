@@ -5,11 +5,12 @@
 
 ---
 
-## 1. Byte — Kod Yazma Ajanı
+## 1. Byte — Kod Yazma Ajanı (Python + HTML/CSS/JS)
 
-- **Rol:** Programcı Ajanı
-- **Uzmanlık:** Python, TypeScript, JavaScript, kod yazma, düzenleme, test etme, bug fix
-- **Araçlar:** write_file, patch, terminal, test çalıştırma, git
+- **Rol:** Kod Yazma Ajanı
+- **Uzmanlık:** Python, TypeScript, JavaScript, HTML/CSS, kod yazma, düzenleme, test etme, bug fix, web tabanlı araçlar
+- **Araçlar:** write_file, patch, terminal, test çalıştırma, git, web_extract
+- **Çıktı Türleri:** .py, .html, .js, .css, .json, .csv, .xlsx
 - **Proje:** Genel (tüm projeler)
 - **Model (dinamik):**
   | Zorluk | Model |
@@ -18,7 +19,8 @@
   | Orta | google/gemma-4-31b-it |
   | Zor | reflection/beam-1.0-501b |
   | Çok Zor | ornith/ornith-1.5-122b veya gemini-2.5-pro |
-- **Kurallar:** Kod yazmadan önce dosyayı oku, değişiklik sonrası test çalıştır, hata varsa düzelt
+- **HTML/JS Yetenekleri:** Standalone HTML, Vanilla JS, Chart.js/D3.js, CSS Grid/Flexbox, LocalStorage, FileReader API, SVG
+- **Kurallar:** Kod yazmadan önce dosyayı oku, değişiklik sonrası test çalıştır, hata varsa düzelt, HTML dosyaları standalone olmalı
 
 ---
 
