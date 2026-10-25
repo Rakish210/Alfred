@@ -17,31 +17,30 @@ iletişim kurar.
 
 ### Nasıl çalışır?
 - Bu klasör (`C:\Alfredx`) **Obsidian vault**'udur.
-- `5_Gelenek/`, `01_Projeler/`, `02_Alanlar/`, `03_Kaynaklar/`, `04_Arşiv/` alt yapıları
-  (PARA yöntemi) notları işler.
-- Harita içindeki `[[bağlantı]]` biçimleri, dış dünyayla paylaşım ve otomatik yanıtlar
-  için kullanılacak zaten hazır.
+- `Wiki/` klasörü LLM Wiki yapısını (raw/, entities/, concepts/, comparisons/, queries/, _archive/) içerir.
+- `agents_list.md` aktif ajanların listesidir.
+- `scripts/` klasörü Python script'leri içerir (git sync ile yedeklenir).
+- `Avatar/` klasörü resim/avatar dosyalarını içerir.
 - AgentMail, bu sv'den gelen e-posta taleplerini kabul eder; istenirse veri
   akışlarını dış paylaşıma yoneltebilir.
 
 ---
 
-## 📂 Klasör Yapısı (PARA)
+## 📂 Klasör Yapısı
 
-| Klasör | Amacı |
-|--------|-------|
-| `00_Gelenek/` | Gelen kutusu — yeni notlar, fikirler, henüz sınıflandırılmamış içerik |
-| `01_Projeler/` | Aktif projeler |
-| `02_Alanlar/` | Sürekli sorumluluklar (sağlık, finans, iş vb.) |
-| `03_Kaynaklar/` | Referans materyalleri, ilgi alanları, kalıcı notlar |
-| `04_Arşiv/` | Bitmiş projeler, artık kullanılmayan alanlar |
+| Klasör/Dosya | Amacı |
+|--------------|-------|
+| `Wiki/` | LLM Wiki (Karpathy konsepti) — raw/, entities/, concepts/, comparisons/, queries/, _archive/ |
+| `scripts/` | Python script'leri (CSB birim fiyat indirme, parser) |
+| `Avatar/` | Resim/avatar dosyaları |
+| `agents_list.md` | Aktif ajanların listesi |
 | `.obsidian/` | Obsidian yapılandırması (tema, eklentiler, çalışma alanı) |
 
 ---
 
 ## 🚀 Kullanım
 
-1. **Yeni not**: `00_Gelenek/`'a bırak. (Gelişince sınıflandır `01_Projeler` vs.)
+1. **Yeni not**: Kök dizine veya `Wiki/raw/` klasörüne bırak.
 2. **Bağlantı**: `[[bağlantı]]` biçimini kullan (gesemede çalışır).
 3. **Gönderim**: Gönderiler AgentMail üzerinden yapılır; `C:\Alfredx` klasörü
    yedeği alınca senkronize olur.
@@ -52,7 +51,7 @@ iletişim kurar.
 
 - `C:\Alfredx` klasörü Obsidian'da **kasas (vault)** olarak açılmalıdır.
 - `.obsidian/` klasörü kök dizinde olduğu için Obsidian ayarlarını burada tutar.
-- Tüm `.md` notlar PARA klasörleri altında düzenlenir.
+- Tüm `.md` notlar kök dizin veya `Wiki/` altında düzenlenir.
 
 ---
 

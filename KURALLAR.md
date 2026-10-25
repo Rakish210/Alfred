@@ -17,7 +17,7 @@
 ## Komutlar
 
 - Sağlık kontrolü: AgentMail API ile gönder/tacele
-- İlk deneme notu: `00_Gelenek/` içindeki dosya
+- Wiki yapısı: `Wiki/` klasörü (SCHEMA.md, index.md, log.md)
 
 ## Kontroller
 
@@ -26,4 +26,4 @@
 
 ---
 
-Sistem: çalışıyor (AgentMail, 2026-10-24). Sıfırdan kuruldu; ilk not `00_Gelenek/`.
+Sistem: çalışıyor (AgentMail, 2026-10-24). Sıfırdan kuruldu; wiki yapısı `Wiki/` klasöründe.
