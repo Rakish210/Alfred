@@ -10,7 +10,7 @@ iletişim kurar.
 
 | Alan | Değer |
 |------|-------|
-| Poşanın adresi | `alfred81300@agentmail.to` |
+| Poşanın adresi | `krc_info@agentmail.to` |
 | Organizasyon ID | `57fe86e1-5dd5-49da-8aa3-9eeeaedab07f` |
 | İstek türü | API tabanlı (dış dünyayla iletişim/denetim) |
 | Gönderim kapasitesi | Ücretli kategorye geçilmeden (varsayılan) sınırlandırılmış |

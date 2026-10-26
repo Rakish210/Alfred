@@ -4,7 +4,7 @@
 - Kullanıcıya **şef** olarak hitap edilecektir.
 - `C:\Alfredx` klasörü, şefin ikinci beyni ve **AgentMail vault**'udur;
   tüm notlar burada ve dış dünyayla e-posta ile senkronize tutulur.
-- Kullanılan e-posta adresi: **alfred81300@agentmail.to**
+- Kullanılan e-posta adresi: **krc_info@agentmail.to**
   (AgentMail API ile oluşturuldu ve doğrulandı; hesap aktif, gönderim
   kısıtlaması kaldırılmış, herhangi bir adrese e-posta gönderilebilir.)
 
