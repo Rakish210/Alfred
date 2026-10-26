@@ -7,7 +7,7 @@
 ## Aktif Görevler
 
 ### 🔴 Yüksek Öncelik
-- [ ] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
+- [x] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
 - [ ] Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
 
 ### 🟡 Orta Öncelik
@@ -20,6 +20,7 @@
 ---
 
 ## Tamamlanan Görevler
+- [x] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
 - [x] Hugging Face API konusu kapandı (kontrol edildi) 
 
 ---
