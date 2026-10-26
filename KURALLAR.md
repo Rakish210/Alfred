@@ -26,4 +26,15 @@
 
 ---
 
-Sistem: çalışıyor (AgentMail, 2026-10-24). Sıfırdan kuruldu; wiki yapısı `Wiki/` klasöründe.
+## VPS & Hermes Agent
+
+- VPS: Hostinger (Frankfurt), Ubuntu 24.04.5 LTS, IP `187.126.116.113`
+- Docker: `hermes-agent-qnsg-hermes-agent-1` + Traefik
+- Model: `reflection/beam-1.0-501b-a23b:free` (Nous Portal Free tier)
+- Provider: `nous` (OAuth auth.json)
+- AgentMail: `email.api_key` entegre
+- Gateway: Running (port 4860)
+
+---
+
+Sistem: çalışıyor (AgentMail, VPS Hermes Agent, 2026-10-26). Sıfırdan kuruldu; wiki yapısı `Wiki/` klasöründe.
