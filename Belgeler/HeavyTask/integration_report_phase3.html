@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Silleno E&I Integration Report</title>
+<style>body{font-family:Arial;margin:20px}img{max-width:100%;border:1px solid #ccc;margin:10px 0}</style></head><body>
+<h1>Silleno E&I — Phase 3 Integration Report</h1>
+<h2>cable_tray_layout_phase2.svg</h2><div><svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200">
+  <rect x="0" y="0" width="800" height="200" fill="#1a1a2e"/>
+  <rect x="20" y="60" width="760" height="40" fill="none" stroke="#ff4444" stroke-width="2"/>
+  <text x="30" y="50" fill="#ff4444" font-size="12">T-Main-1 (fill 60%)</text>
+  <rect x="20" y="120" width="760" height="40" fill="none" stroke="#ff4444" stroke-width="2"/>
+  <text x="30" y="110" fill="#ff4444" font-size="12">T-Main-2 (fill 40%)</text>
+  <line x1="250" y1="60" x2="250" y2="100" stroke="#ffff44" stroke-width="2"/>
+  <text x="255" y="50" fill="#ffff44" font-size="10">T-Branch-1 (80%)</text>
+  <line x1="550" y1="60" x2="550" y2="100" stroke="#ffff44" stroke-width="2"/>
+  <text x="555" y="50" fill="#ffff44" font-size="10">T-Branch-2 (60%)</text>
+  <circle cx="120" cy="180" r="4" fill="#44ff44"/>
+  <text x="130" y="184" fill="#44ff44" font-size="10">support @1.5m</text>
+</svg>
+</div>
+<h2>cable_tray_cross_section.svg</h2><div><svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <rect x="20" y="60" width="360" height="20" fill="#c0392b" stroke="#000" stroke-width="2"/>
+  <rect x="20" y="120" width="360" height="20" fill="#c0392b" stroke="#000" stroke-width="2"/>
+  <line x1="40" y1="80" x2="40" y2="120" stroke="#f1c40f" stroke-width="4"/>
+  <line x1="120" y1="80" x2="120" y2="120" stroke="#f1c40f" stroke-width="4"/>
+  <line x1="200" y1="80" x2="200" y2="120" stroke="#f1c40f" stroke-width="4"/>
+  <line x1="280" y1="80" x2="280" y2="120" stroke="#f1c40f" stroke-width="4"/>
+  <line x1="360" y1="80" x2="360" y2="120" stroke="#f1c40f" stroke-width="4"/>
+  <text x="200" y="30" text-anchor="middle" font-size="14" font-family="sans-serif">Cable Tray Cross-Section (Ladder Type)</text>
+  <text x="200" y="170" text-anchor="middle" font-size="11" font-family="sans-serif">IEC 61537:2023 - Silleno E&I Project</text>
+</svg>
+</div>
+<h2>Integration check</h2><pre>{
+  "tasks": 4,
+  "davinci_layers": 6,
+  "research_standards": 7,
+  "consistent": true
+}</pre>
+<h2>Perf test</h2><pre>{
+  "n": 10000,
+  "build_s": 0.001,
+  "filter_s": 0.0,
+  "csv_export_s": 0.008,
+  "passed": true
+}</pre>
+</body></html>

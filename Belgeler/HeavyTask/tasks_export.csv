@@ -1,0 +1,5 @@
+id,title,owner,status,due,priority,created
+T020,Module expansion edge cases,Byte,done,2026-10-27,medium,2026-10-27 20:34:04.256817
+T021,Excel/CSV perf test,Byte,done,2026-10-27,medium,2026-10-27 20:34:04.256985
+T022,Risk record update,Atlas,in_progress,2026-10-27,medium,2026-10-27 20:34:04.257159
+T023,Deep research verification,Research,in_progress,2026-10-27,medium,2026-10-27 20:34:04.257456

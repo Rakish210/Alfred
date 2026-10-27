@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200">
+  <rect x="0" y="0" width="800" height="200" fill="#1a1a2e"/>
+  <rect x="20" y="60" width="760" height="40" fill="none" stroke="#ff4444" stroke-width="2"/>
+  <text x="30" y="50" fill="#ff4444" font-size="12">T-Main-1 (fill 60%)</text>
+  <rect x="20" y="120" width="760" height="40" fill="none" stroke="#ff4444" stroke-width="2"/>
+  <text x="30" y="110" fill="#ff4444" font-size="12">T-Main-2 (fill 40%)</text>
+  <line x1="250" y1="60" x2="250" y2="100" stroke="#ffff44" stroke-width="2"/>
+  <text x="255" y="50" fill="#ffff44" font-size="10">T-Branch-1 (80%)</text>
+  <line x1="550" y1="60" x2="550" y2="100" stroke="#ffff44" stroke-width="2"/>
+  <text x="555" y="50" fill="#ffff44" font-size="10">T-Branch-2 (60%)</text>
+  <circle cx="120" cy="180" r="4" fill="#44ff44"/>
+  <text x="130" y="184" fill="#44ff44" font-size="10">support @1.5m</text>
+</svg>
