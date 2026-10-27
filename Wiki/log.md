@@ -26,3 +26,6 @@
 
 ## [2026-10-27] convention | Delegasyon prensibi
 - Alfred iş yapmaz; tüm işler ajanlara delegasyon ile yaptırılır. Alfred asistan/şef rolünde konuşur, sonuçları iletir.
+
+## [2026-10-27] convention | Model seçim prensibi
+- Ücretsiz modellerde tam serbestlik; ücretli modele geçiş için kullanıcı onayı şart.

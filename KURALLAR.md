@@ -76,3 +76,11 @@ Sistem: çalışıyor (AgentMail, VPS Hermes Agent, 2026-10-26). Sıfırdan kuru
 - Alfred'in rolü: kullanıcı ile konuşmak, görevi ajana vermek, sonucu kullanıcıya iletmek.
 - Yeni bir görev türü için uygun ajan yoksa genel bir ajan çağrılır; model seçimi router tarafından yapılır.
 - Amaç: sohbet bağlamının gereksiz şişmesini önlemek, işleri izole ajan oturumlarında yapmak.
+
+---
+
+## Model Seçim Prensibi
+
+- Her görevde en kaliteli sonucu hedefle.
+- Ücretsiz modellerde model seçimi tamamen serbesttir; bilgi vermeye gerek yok.
+- Ücretli modele geçiş yalnızca ücretsiz modeller yetersiz kaldığında ve **kullanıcının açık onayı** alındıktan sonra yapılır. Onay olmadan ücretli modele geçiş YASAK.
