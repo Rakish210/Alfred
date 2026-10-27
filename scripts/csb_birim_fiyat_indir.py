@@ -21,7 +21,7 @@ AY_SLUGS = {
 }
 
 BASE_URL = "https://yfk.csb.gov.tr/aylik-guncel-rayic-ve-birim-fiyat-listeleri-i-113351"
-OUTPUT_DIR = "C:/Alfred_Projeler/Mekanik Birim Fiyat"
+OUTPUT_DIR = "/opt/data/Mekanik Birim Fiyat"
 
 
 def find_month_url(page, ay_adi):
