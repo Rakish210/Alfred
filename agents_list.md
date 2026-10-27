@@ -74,13 +74,13 @@
   | Orta | upstage/solar-mini4 |
   | Zor | gemini-2.5-flash |
   | Çok Zor | gemini-2.5-pro |
-- **Görev Dosyaları:** `C:\Alfred_Projeler\Silleno\Progress\`
-  - todo_list.md (aktif görevler)
-  - completed.md (tamamlanan görevler)
-  - milestones.md (milestone takibi)
-  - issues.md (sorun/risk takibi)
-  - vendors.md (vendor teslimat takibi)
-  - weekly_reports\ (haftalık raporlar)
+- **Görev Dosyaları:** `/opt/data/Alfredx/Silleno/Progress/` (Vault içi, Silleno'ya özel)
+  - todo_list_silleno.md (aktif görevler)
+  - completed_silleno.md (tamamlanan görevler)
+  - milestones_silleno.md (milestone takibi)
+  - issues_silleno.md (sorun/risk takibi)
+  - vendors_silleno.md (vendor teslimat takibi)
+  - weekly_reports_silleno/ (haftalık raporlar)
 - **Kurallar:** Her görev: başlık, açıklama, öncelik, tarih, durum. Günlük hatırlatma cron job ile. Haftalık rapor Cuma günü.
 
 ---
