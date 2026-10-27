@@ -82,6 +82,11 @@ def download_mekanik_birim_fiyat(ay, yil):
                 pdf_links.append((text, href))
                 print(f"    Bulundu: {text.replace(chr(10), ' ')} -> {href}")
 
+        # Oncelik: "BIRIM FIYAT" iceren link (rayic degil)
+        birim = [p for p in pdf_links if 'birim' in p[0].lower() or 'BİRİM' in p[0]]
+        if birim:
+            pdf_links = birim
+
         if not pdf_links:
             print("    HATA: Mekanik birim fiyat PDF linki bulunamadi!")
             browser.close()
@@ -95,7 +100,7 @@ def download_mekanik_birim_fiyat(ay, yil):
         browser.close()
 
     result = subprocess.run(
-        ["curl", "-s", "-L", "-A", "Mozilla/5.0", "-o", output_path, pdf_url],
+        ["curl", "-s", "-L", "-k", "-A", "Mozilla/5.0", "-o", output_path, pdf_url],
         capture_output=True, text=True
     )
     if os.path.exists(output_path) and os.path.getsize(output_path) > 1000:
