@@ -23,3 +23,6 @@
 
 ## [2026-10-27] convention | KK kuralı eklendi
 - KK = Koşma-Konuş. Prompt başında/sonunda KK varsa kullanıcı yetenek soruyor, işlem istemiyor. Yanıt: evet/hayır (işlem yapılmaz).
+
+## [2026-10-27] convention | Delegasyon prensibi
+- Alfred iş yapmaz; tüm işler ajanlara delegasyon ile yaptırılır. Alfred asistan/şef rolünde konuşur, sonuçları iletir.
