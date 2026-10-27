@@ -20,3 +20,6 @@
 
 ## [2026-10-27] convention | Belgeler klasörü oluşturuldu
 - /opt/data/Alfredx/Belgeler/ — tüm dökümanlar burada saklanır, oturumlar arası kalıcı.
+
+## [2026-10-27] convention | KK kuralı eklendi
+- KK = Koşma-Konuş. Prompt başında/sonunda KK varsa kullanıcı yetenek soruyor, işlem istemiyor. Yanıt: evet/hayır (işlem yapılmaz).

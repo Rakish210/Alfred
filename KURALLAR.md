@@ -59,3 +59,11 @@ Sistem: çalışıyor (AgentMail, VPS Hermes Agent, 2026-10-26). Sıfırdan kuru
 - Her oturum (Telegram, desktop, VPS) bu klasöre erişebilir; dosyalar oturumlar arası kalıcıdır.
 - Kullanıcı Telegram'dan bir dosya isterse, önce bu klasörde aranır; bulunursa mail/Telegram ile gönderilir.
 - Yeni döküman oluşturulduğunda buraya kaydedilir, sonra kullanıcıya iletilir.
+
+---
+
+## KK Kuralı (Koşma-Konuş)
+
+- Bir promptun başında veya sonunda **KK** komutu varsa: kullanıcı işlem yapılmasını istemiyor, sadece o işlemi **yapıp yapamayacağımı** soruyor.
+- Yanıt: "Evet, yapabilirim" veya "Hayır, yapamam" (gerekçeyle). İşlem YAPILMAZ.
+- Örnek: "KK - Inbox silebilir misin?" → "Evet, silebilirim" (silme yapılmaz).
