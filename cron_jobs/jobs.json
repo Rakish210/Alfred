@@ -1,0 +1,40 @@
+{
+  "description": "VPS'e tasınacak cron görevleri (CSB hariç, VPS'te zaten mevcut).",
+  "jobs": [
+    {
+      "name": "Vault Health Check",
+      "schedule": "0 9 * * *",
+      "schedule_display": "every day at 9am",
+      "deliver": "telegram:5439359554",
+      "prompt": "C:\\Alfredx Obsidian vault'unda sağlık kontrolü yap. vault_health_check.py aracını çalıştır. Sonuçları kontrol et. Eğer sorun varsa Telegram'a bildir. Sorun yoksa sessizce bitir (local delivery). Git sync durumunu kontrol et (git status). Değişiklik varsa commit ve push yap."
+    },
+    {
+      "name": "Sabah Ozeti",
+      "schedule": "0 8 * * *",
+      "schedule_display": "every day at 8am",
+      "deliver": "telegram:5439359554",
+      "prompt": "Günlük özet hazırla:\n1) C:\\Alfredx vault'undaki son değişiklikleri kontrol et (git log --oneline -5)\n2) Vault sağlık kontrolünü çalıştır (python C:/Users/karac/alfred-tools/vault_health_check.py)\n3) Cron görevlerinin durumunu kontrol et\n4) Özet mesajını Telegram'a gönder\n\nNOT: AgentMail kontrolü yapma. API key .env dosyasında bulunuyor ama cron bağlamında erişilemeyebilir.\n\nÖzet formatı:\n- Vault değişiklikleri\n- Sağlık durumu\n- Cron görev durumu\n- Genel durum mesajı\n\nTürkçe, kısa ve net yaz."
+    },
+    {
+      "name": "Haftalik Review",
+      "schedule": "0 17 * * 5",
+      "schedule_display": "every friday 17:00",
+      "deliver": "telegram:5439359554",
+      "prompt": "Haftalık review yap: 1) Bu hafta vault'ta (C:\\Alfredx) yapılan değişiklikleri kontrol et (git log --since='7 days ago' --oneline). 2) AgentMail inbox'ını kontrol et (alfred81300@agentmail.to). 3) Tamamlanan ve devam eden görevleri özetle. 4) Telegram'a haftalık özet gönder."
+    },
+    {
+      "name": "Vault Yedekleme",
+      "schedule": "0 23 * * *",
+      "schedule_display": "every day at 23:00",
+      "deliver": "local",
+      "prompt": "Vault yedekleme yap. Script: python C:/Users/karac/AppData/Local/hermes/scripts/vault_backup.py çalıştır. Sonucu kontrol et. Başarılıysa sessiz bitir, hata varsa Telegram'a bildir."
+    },
+    {
+      "name": "Maliyet Raporu",
+      "schedule": "0 22 * * *",
+      "schedule_display": "every day at 22:00",
+      "deliver": "telegram:5439359554",
+      "prompt": "Maliyet raporu hazırla. Script: python C:/Users/karac/AppData/Local/hermes/scripts/cost_tracker.py çalıştır. Sonucu Telegram'a şu formatta gönder:\n\n📊 Maliyet Raporu\n📅 [bugünün tarihi]\n\n- Toplam token: [script çıktısındaki değer]\n- Tahmini maliyet: [script çıktısındaki değer]\n\nMaliyet $1'ın altında, herhangi bir uyarı yok.\n\nEğer maliyet $1'ı aşmışsa uyarı ekle."
+    }
+  ]
+}
