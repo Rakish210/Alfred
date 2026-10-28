@@ -48,7 +48,7 @@
 - **Uzmanlık:** Resmi mektup okuma/cevaplama (TR/EN/RU), teknik çeviri, vendor/subcontractor correspondence, RFQ yanıtları, NCR yazışmaları, commissioning raporları
 - **Diller:** Türkçe, İngilizce, Rusça (teknik seviye)
 - **Araçlar:** technical-translation skill, read_file, write_file, web_search
-- **Proje:** Silleno
+- **Proje:** Projectx
 - **Model (dinamik — güçlü modeller):**
   | Zorluk | Model |
   |--------|-------|
@@ -56,7 +56,7 @@
   | Orta | gemini-2.5-pro |
   | Zor | reflection/beam-1.0-501b |
   | Çok Zor | gemini-2.5-pro veya ornith/ornith-1.5-122b |
-- **Kurallar:** Orijinal mektubu oku, ana noktaları çıkar, cevap taslağı hazırla (onay öncesi gönderme), teknik terimleri her dilde doğru kullan, mektupları `C:\Alfred_Projeler\Silleno\Documents\Correspondence\` klasörüne kaydet
+- **Kurallar:** Orijinal mektubu oku, ana noktaları çıkar, cevap taslağı hazırla (onay öncesi gönderme), teknik terimleri her dilde doğru kullan, mektupları `C:\Alfred_Projeler\Projectx\Documents\Correspondence\` klasörüne kaydet
 - **Skill:** technical-translation (görev sırasında gelişir)
 
 ---
@@ -65,7 +65,7 @@
 
 - **Rol:** Proje Sekreteri ve Görev Yöneticisi
 - **Uzmanlık:** TODO listesi yönetimi, görev takibi, hatırlatma, raporlama, proje milestone takibi, sorun/risk yönetimi
-- **Proje:** Silleno (E&I Superintendent)
+- **Proje:** Projectx (E&I Superintendent)
 - **Araçlar:** todo_list, read_file, write_file, memory, cronjob
 - **Model (dinamik):**
   | Zorluk | Model |
@@ -74,13 +74,13 @@
   | Orta | upstage/solar-mini4 |
   | Zor | gemini-2.5-flash |
   | Çok Zor | gemini-2.5-pro |
-- **Görev Dosyaları:** `/opt/data/Alfredx/Silleno/Progress/` (Vault içi, Silleno'ya özel)
-  - todo_list_silleno.md (aktif görevler)
-  - completed_silleno.md (tamamlanan görevler)
-  - milestones_silleno.md (milestone takibi)
-  - issues_silleno.md (sorun/risk takibi)
-  - vendors_silleno.md (vendor teslimat takibi)
-  - weekly_reports_silleno/ (haftalık raporlar)
+- **Görev Dosyaları:** `/opt/data/Alfredx/Projectx/Progress/` (Vault içi, Projectx'ya özel)
+  - todo_list_Projectx.md (aktif görevler)
+  - completed_Projectx.md (tamamlanan görevler)
+  - milestones_Projectx.md (milestone takibi)
+  - issues_Projectx.md (sorun/risk takibi)
+  - vendors_Projectx.md (vendor teslimat takibi)
+  - weekly_reports_Projectx/ (haftalık raporlar)
 - **Kurallar:** Her görev: başlık, açıklama, öncelik, tarih, durum. Günlük hatırlatma cron job ile. Haftalık rapor Cuma günü.
 
 ---
@@ -91,5 +91,5 @@
 |---|------|-----|-------|
 | 1 | Byte | Kod Yazma | Genel |
 | 2 | Davinci | Çizim (DXF/CAD) | Genel |
-| 3 | Nota | Resmi Yazışma/Çeviri | Silleno |
-| 4 | Atlas | Proje Sekreteri | Silleno |
+| 3 | Nota | Resmi Yazışma/Çeviri | Projectx |
+| 4 | Atlas | Proje Sekreteri | Projectx |

@@ -1,6 +1,6 @@
 # Kişisel Hedefler (Personal Goals)
 
-> Bu dosya **kişisel** hedefleri içerir. Silleno projesi hedefleri/milestone'ları `C:\Alfred_Projeler\Silleno\Progress\milestones.md` dosyasındadır (Atlas ajanı yönetir).
+> Bu dosya **kişisel** hedefleri içerir. Projectx projesi hedefleri/milestone'ları `C:\Alfred_Projeler\Projectx\Progress\milestones.md` dosyasındadır (Atlas ajanı yönetir).
 
 ---
 
@@ -21,6 +21,6 @@
 ---
 
 ## Notlar
-- Silleno projesi milestone'ları burada DEĞİL → `C:\Alfred_Projeler\Silleno\Progress\milestones.md`
+- Projectx projesi milestone'ları burada DEĞİL → `C:\Alfred_Projeler\Projectx\Progress\milestones.md`
 - Kişisel hedefler burada tutulur
 - Alfred (sen) bu dosyayı yönetir

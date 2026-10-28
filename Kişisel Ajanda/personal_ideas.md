@@ -1,6 +1,6 @@
 # Kişisel Fikirler (Personal Ideas)
 
-> Bu dosya **kişisel** fikirleri içerir. Silleno projesi fikirleri `C:\Alfred_Projeler\Silleno\` klasöründe tutulur.
+> Bu dosya **kişisel** fikirleri içerir. Projectx projesi fikirleri `C:\Alfred_Projeler\Projectx\` klasöründe tutulur.
 
 ---
 
@@ -13,6 +13,6 @@
 - 
 
 ## Notlar
-- Silleno projesi fikirleri burada DEĞİL → `C:\Alfred_Projeler\Silleno\`
+- Projectx projesi fikirleri burada DEĞİL → `C:\Alfred_Projeler\Projectx\`
 - Kişisel fikirler burada tutulur
 - Alfred (sen) bu dosyayı yönetir
