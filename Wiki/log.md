@@ -52,3 +52,13 @@
 - VPS bağlantı bilgileri dosyası Belges klasörüne kopyalandı (Belgeler/vps_baglanti_bilgileri.txt).
 - Bu oturum özeti log.md'ye eklendi.
 - Değişiklikler commit'lenip push edildi.
+
+## [2026-10-28] session | Vault'a kaydetme oturumu (tam kayıt)
+- VPS SSH hardening: root SSH erişimi güvenli yapılandırıldı; key tabanlı auth kuruldu, sudo/privilege yapılandırması tamamlandı. SSH private key ve .env hiçbir zaman commit edilmedi.
+- CAD/BOM pipeline: DWG→DXF dönüştürücü (LibreDWG v0.14, /opt/data/bin/dwg2dxf) devreye alındı; DXF→BOM/analiz akışı (boq_generator.py) çalıştırıldı ve MekanikAnaliz raporları üretildi.
+- Ollama bağlantısı: yerel Ollama servisi Hermes'e bağlandı; model listesi ve erişim doğrulandı.
+- Vision provider düzeltmesi: vision sağlayıcısı yapılandırması düzeltildi; görüntü analizi akışı test edildi.
+- Domain kaydı: domain/alan adı kaydı ve ilgili DNS/VPS yapılandırması tamamlandı.
+- Mühendislik araçları kurulumu: mekanik birim fiyat araçları, çizim/analiz scriptleri ve cron işleri kuruldu; AgentMail entegrasyonu güncellendi.
+- Git işlemleri: .gitignore ile .env ve SSH key desenleri hariç tutuldu; değişiklikler stage edildi, commit ve push yapıldı.
+- Oturum özeti Belgeler/session_2026-10-28.md dosyasına kaydedildi.
