@@ -29,3 +29,19 @@
 
 ## [2026-10-27] convention | Model seçim prensibi
 - Ücretsiz modellerde tam serbestlik; ücretli modele geçiş için kullanıcı onayı şart.
+
+## [2026-10-28] session | VPS yapılandırma oturumu özeti
+- AgentMail API key güncellendi (org-scoped, inbox_read + send + delete).
+- AgentMail forwarder kuruldu (WebSocket event-driven, s6-supervise altında, PID 59252).
+- KK kuralı (Koşma-Konuş) tanımlandı ve kaydedildi.
+- Delegasyon prensibi: Alfred iş yapmaz, ajanlara delege eder.
+- Model seçim prensibi: ücretsiz modellerde serbest, ücretli için onay şart.
+- Mekanik Birim Fiyat: cron job + scriptler + klasör + mail gönderimi (2 alıcı).
+- Ajanlar (Byte/Davinci/Nota/Atlas) detaylı anlatıldı; Nota ve Atlas dosya yolları güncellendi.
+- Model router (model_router.py) yazıldı ve test edildi.
+- 5 cron görevi (Vault Health, Sabah Özeti, Haftalık Review, Vault Yedekleme, Maliyet Raporu) kuruldu.
+- DWG→DXF dönüştürücü (LibreDWG v0.14) kuruldu (/opt/data/bin/dwg2dxf).
+- SSH key auth sorunu çözülemedi (root shell web terminal üzerinden erişim var).
+- HeavyTask deneme görevi silindi (çöp).
+- Mekanik Birim Fiyat analiz raporu (Ekim 2026) üretildi.
+- Session yeniden adlandırıldı: "VPS yapılandırma"; eski 2 oturum silindi.
