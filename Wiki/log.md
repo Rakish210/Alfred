@@ -45,3 +45,10 @@
 - HeavyTask deneme görevi silindi (çöp).
 - Mekanik Birim Fiyat analiz raporu (Ekim 2026) üretildi.
 - Session yeniden adlandırıldı: "VPS yapılandırma"; eski 2 oturum silindi.
+
+## [2026-10-28] session | Vault'a kaydetme oturumu
+- Git durumu kontrol edildi (clean, main branch, up to date).
+- .gitignore'a .env ve SSH key desenleri eklendi (secret sızıntısını önlemek için).
+- VPS bağlantı bilgileri dosyası Belges klasörüne kopyalandı (Belgeler/vps_baglanti_bilgileri.txt).
+- Bu oturum özeti log.md'ye eklendi.
+- Değişiklikler commit'lenip push edildi.
