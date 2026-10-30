@@ -62,3 +62,28 @@
 - Mühendislik araçları kurulumu: mekanik birim fiyat araçları, çizim/analiz scriptleri ve cron işleri kuruldu; AgentMail entegrasyonu güncellendi.
 - Git işlemleri: .gitignore ile .env ve SSH key desenleri hariç tutuldu; değişiklikler stage edildi, commit ve push yapıldı.
 - Oturum özeti Belgeler/session_2026-10-28.md dosyasına kaydedildi.
+
+## 2026-10-29 — Mekanik Tesisat Birim Fiyat Çalışması (Ekim)
+- Canva hesabı bağlandı ve kullanıldı (canva_mcp)
+- Mekanik tesisat posteri oluşturuldu, düzenlendi (renk değişiklikleri)
+- quality-standards skill oluşturuldu (uydurma veri yasağı, yerel dosya önceliği, format standartları)
+- parse_mekanik.py parser'ı oluşturuldu (/opt/data/scratch/parse_mekanik.py)
+- 3 ay (Ağustos, Eylül, Ekim) JSON dosyaları yeniden parse edildi (5683 entry her biri, 0 hatalı section)
+- JSON dosyaları: /opt/data/Mekanik Birim Fiyat/mekanik_birim_fiyat_2026_{08,09,10}.json
+- Lavabo Excel dosyası oluşturuldu ve e-posta gönderildi (melih-karaca@hotmail.com)
+- Su Deposu Excel dosyası oluşturuldu ve e-posta gönderildi
+- Kural: Tüm görevler ajan (delegate_task) ile yapılmalı, asla parent tarafından değil
+- Kural: Gerçek veri kullan, uydurma veri yasak
+- Kural: Önce yerel dosyaları kontrol et, sonra web
+- Kural: En basit formatı kullan (JSON > PDF)
+- Kural: Çıktıyı göndermeden önce doğrula
+- Sonraki adım: Hidrofarlar (hidrofor) kısmını çalışacağız
+- Parser kuralları: Çok satırlı açıklamalar birleştirilir, section header takibi, poz numarası regex ile çıkarılır
+
+## 2026-10-29 — Sıcak Su Üreticileri Çalışması (Ekim)
+- PDF sayfa 12-16 kontrolü yapıldı (PyMuPDF); JSON parse hatası tespit edildi (25.175.1401 birleşik).
+- Excel yeniden oluşturuldu: 116 poz (boyler, akümülasyon, şofben, elektrikli ısıtıcı). 25.175.1000 başlık poz kaldırıldı.
+- 25.175.1101-1112 eklendi (Bakır boru serpantinli); 25.175.1001-1012 türetildi (Demir boru serpantinli, %10 eksiltilmiş birim fiyat — FORMÜL ile).
+- Format kuralları quality-standards skill'ine eklendi (center/middle, row height 28, auto-fit, filtre, Açıklama'da "Bölüm:" yok).
+- E-posta gönderildi: melih-karaca@hotmail.com.
+- Dersler: türetilmiş fiyatlar formül olmalı; başlık pozları hariç; PDF ile doğrula; kapsam genişletme onay al.
