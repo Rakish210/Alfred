@@ -101,3 +101,6 @@
 - Dinamik Isı 3 tank revizesi ve Aygaz Ege bölgesi analizi kullanıcı tarafından kendisi yapılacak (Alfred'e delegasyon yok); kişisel ajandada "Kendim Yapacağım" bölümüne taşındı.
 - Q1 şu an boş.
 - 2026-10-31 09:19 UTC: Lightweight TF-IDF RAG kuruldu (scripts/rag_query.py + rag_index.pkl, 129 chunk/15 dosya). Kullanım: python3 /opt/data/Alfredx/scripts/rag_query.py "sorgu".
+## [2026-10-31] update | Q2 gorevleri self-do
+- Q2 gorevleri (3D yazici, kodlama projesi, gelir odakli proje) kullanici tarafindan kendisi yapilacak; Kendim Yapacagim bolumune tasindi.
+- Logo tasarimi tamamlandi (Tamamlanan Gorevler listesine eklendi).
