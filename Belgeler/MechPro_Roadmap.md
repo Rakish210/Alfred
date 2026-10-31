@@ -150,6 +150,13 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - data/ (SQLite + backups), images/ (görseller), blocks/ (AutoCAD blokları)
 - config/ (config.yaml, .env), tests/, docs/, package.json
 
+## Faz 0 Definition of Done
+1. Çalışan Electron uygulaması (açılıyor, kapanıyor)
+2. BOM/BOQ girişi (tek sayfa, Excel import/export)
+3. Tek DXF export (ezdxf, bir blok)
+4. PDF rapor (BOM+BOQ tablosu)
+5. Temel UI (sol sidebar + orta panel + sağ panel + üst bar)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
