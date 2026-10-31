@@ -103,6 +103,16 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Kullanıcı yetkilendirme: basit giriş şifresi yeterli
 - Lisans güvenliği: en son aşamalarda (Faz 3)
 
+## Kodlama Standartları
+- UI: 100% Türkçe
+- Altyapı: İngilizce + Rusça desteği için hazırlanacak (i18n)
+- Kod değişken adları: 100% İngilizce (örn. size, quantity — Türkçe yasak)
+- Kod içi yorumlar: 100% Türkçe
+- Kod tekrarı: KESİNLİKLE YASAK
+- Spaghetti kod: KESİNLİKLE YASAK
+- Modüler, temiz kod yapısı
+- Hardcoded veri: YASAK
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
