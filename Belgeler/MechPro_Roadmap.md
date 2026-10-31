@@ -212,6 +212,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - MT Yardımcı Araçlar (Araçlar)
 - (Asansör çıkarıldı)
 
+## Ürün-Disiplin İlişkisi (Faz 1)
+- DB'de many-to-many (product_disciplines tablosu)
+- Her ürünün uygun disiplinler listesi (çoklu seçim)
+- Dinamik: kullanıcı ekleyebilir/çıkarabilir/değiştirebilir
+- Statik kod YASAK
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
