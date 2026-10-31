@@ -79,6 +79,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Manuel export: Proje export (JSON + SQLite dump)
 - Cloud sync: Faz 2'de (isteğe bağlı)
 
+## Lisanslama
+- Faz 0: MIT (ücretsiz/açık kaynak)
+- Faz 3: Lisans anahtarı/subscription
+
 ## Excel Import/Export
 - Tek sayfa BOM+BOQ
 - Sütunlar: Poz No, Malzeme Kodu, Malzeme Adı, Blok Kodu, Ölçü, Ölçü Birim, Miktar, Miktar Birim, Birim Fiyat, Toplam
