@@ -144,6 +144,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - .env: API key'ler (git'e commit edilmez)
 - Ayarlar menüsünden değiştirilebilir, config.yaml'a yazılır
 
+## Klasör Yapısı (Faz 0)
+- src/main/ (Electron main), src/renderer/ (HTML/JS)
+- backend/ (Python), modules/ (modül klasörleri)
+- data/ (SQLite + backups), images/ (görseller), blocks/ (AutoCAD blokları)
+- config/ (config.yaml, .env), tests/, docs/, package.json
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
