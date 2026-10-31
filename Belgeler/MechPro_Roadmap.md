@@ -135,6 +135,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Eski demo verilerin geri yüklenmesi gerekmez
 - DB schema değişikliğinde eski veriler korunarak güncelleme (migration)
 
+## Loglama
+- Geliştirme aşamasında: maksimum (debug)
+- Üretim aşamasında: kısılır (info/warning)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
