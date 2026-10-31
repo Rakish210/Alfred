@@ -45,6 +45,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 2: B (COM/ActiveX, Windows) — isteğe bağlı, canlı çizim
 - Final: A + B (her ikisi)
 
+## AutoCAD Blok Kütüphanesi (Faz 2)
+- Kullanıcı müdahale: ekle, sil, düzenle, kategori oluştur
+- Özel bloklar: NO/NC versiyonları, özel semboller
+- AutoCAD açıkken çizime blok ekleme (yön + etiket)
+- COM/ActiveX ile canlı entegrasyon (Windows)
+
 ## Faz 0 UI Layout
 - Sol sidebar: modül menüsü (dinamik)
 - Orta panel: form/girdi
