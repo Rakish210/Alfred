@@ -177,6 +177,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Kullanıcı güncelleyebilir
 - Altyapı: ileride Rusya/Kazakistan standartları eklenebilir (sonraki iş)
 
+## AutoCAD COM/ActiveX (Faz 2)
+- Windows + AutoCAD açıkken canlı çizim
+- Blok ekleme, yön, etiket
+- İsteğe bağlı (opsiyonel)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
