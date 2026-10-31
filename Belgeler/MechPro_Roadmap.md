@@ -62,6 +62,14 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Ayarlar menüsünden aktif mod seçilebilir (dropdown / liste / her ikisi)
 - Proje: ad, tarih, müşteri, proje kodu, durum (aktif/tamamlandı)
 
+## Görsel Yönetimi (Faz 0)
+- Görseller `images/` klasöründe, kategori alt klasörleri (vana/, lavabo/, pompa/)
+- Yükleme sırasında otomatik thumbnail (128×128) + orijinal saklanır
+- UI'da sadece thumbnail gösterilir (küçük yer kaplar)
+- Tıklayınca büyük görsel açılır (isteğe bağlı/opsiyonel)
+- Kullanıcı görsel ekleyebilir, mevcut görseli değiştirebilir
+- Format: PNG/JPG/SVG, boyut sınırı yok (otomatik küçültülür)
+
 ## Excel Import/Export
 - Tek sayfa BOM+BOQ
 - Sütunlar: Poz No, Malzeme Kodu, Malzeme Adı, Blok Kodu, Ölçü, Ölçü Birim, Miktar, Miktar Birim, Birim Fiyat, Toplam
