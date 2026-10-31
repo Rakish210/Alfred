@@ -198,6 +198,20 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 ## Faz 4 — Lisans + Satış
 - Şimdilik durduruldu, sonra karar verilecek
 
+## Faz 1 — Hesap Modülleri (MechPro)
+- Isıtma + İklimlendirme (tek kategori)
+- Havalandırma (ayrı)
+- Yangın (ayrı)
+- Medikal Gaz + Temiz Oda (tek kategori)
+- Doğalgaz (ayrı)
+- Güneş Enerjisi (ayrı)
+- Havuz (ayrı)
+- Basınçlı Hava (ayrı)
+- Sıhhi Tesisat (ayrı)
+- Yalıtım (TS 825)
+- MT Yardımcı Araçlar (Araçlar)
+- (Asansör çıkarıldı)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
