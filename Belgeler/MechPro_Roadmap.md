@@ -97,6 +97,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 1: Lazy loading (büyük BOM için)
 - En üst düzey performans hedefi
 
+## Güvenlik
+- Crypted veri gerekli değil (kişisel veri/finansal işlem yok)
+- Veri güvenliği: çökmemeli, stabilite
+- Kullanıcı yetkilendirme: basit giriş şifresi yeterli
+- Lisans güvenliği: en son aşamalarda (Faz 3)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
