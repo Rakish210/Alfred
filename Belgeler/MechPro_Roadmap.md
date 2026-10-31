@@ -55,3 +55,8 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Üst bar dropdown + ayrı proje listesi ekranı (her ikisi)
 - Ayarlar menüsünden aktif mod seçilebilir (dropdown / liste / her ikisi)
 - Proje: ad, tarih, müşteri, proje kodu, durum (aktif/tamamlandı)
+
+## Excel Import/Export
+- Tek sayfa BOM+BOQ
+- Sütunlar: Poz No, Malzeme Kodu, Malzeme Adı, Blok Kodu, Ölçü, Ölçü Birim, Miktar, Miktar Birim, Birim Fiyat, Toplam
+- Toplam = Miktar × Birim Fiyat (otomatik)
