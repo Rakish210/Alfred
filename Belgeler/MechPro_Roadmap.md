@@ -18,8 +18,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 
 ## Faz 1 — Hesap & Çizim (4-6 hafta)
 - Mekanik tesisat hesapları (tüm modüller, öncelik sırası yok)
-- Çoklu AutoCAD blok yönetimi + görsel (thumbnail) yönetimi
-- Blok kütüphanesi (DB + dosya)
+
+## Çoklu Blok Yönetimi (Faz 1)
+- Blok kütüphanesi DB: blocks tablosu (id, block_code, block_name, image_path, dwg_path, category, subcategory)
+- UI: grid view thumbnail, arama/filtre, sürükle-bırak → BOM satırı
+- Blok preview: sağ panelde büyük görsel
+- Blok yönetimi: ekle, düzenle, sil (kullanımdaysa uyarı)
 
 ## Faz 2 — Otomasyon & Raporlama (4-6 hafta)
 - Birim fiyat hesaplama (CSB tarzı)
