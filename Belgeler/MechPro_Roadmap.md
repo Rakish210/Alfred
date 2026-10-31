@@ -121,6 +121,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 0: GitHub Actions (lint + test + build)
 - Faz 2: auto-release (installer + portable) + auto-update (electron-updater)
 
+## UI Tema
+- Dark mode (varsayılan) + Light mode (ayarlar)
+- Renk paleti: mavi/gri (profesyonel)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
