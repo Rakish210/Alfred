@@ -88,6 +88,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 0: portable (zip) + installer (NSIS)
 - Faz 3: auto-update (electron-updater)
 
+## Hata Yönetimi
+- Faz 0: loglama (Python logging + Electron console) + kullanıcıya hata mesajı (toast/notification)
+- Faz 2: crash report (Sentry)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
