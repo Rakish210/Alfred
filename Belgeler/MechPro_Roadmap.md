@@ -84,6 +84,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 1: integration test (Electron ↔ Python IPC)
 - Faz 2: E2E test (Playwright)
 
+## Dağıtım
+- Faz 0: portable (zip) + installer (NSIS)
+- Faz 3: auto-update (electron-updater)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
