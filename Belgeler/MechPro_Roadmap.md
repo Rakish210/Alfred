@@ -182,6 +182,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Blok ekleme, yön, etiket
 - İsteğe bağlı (opsiyonel)
 
+## Faz 3 — Müşteri Modu (6-8 hafta)
+- Çoklu kullanıcı, proje paylaşımı
+- Müşteri sunum modu
+- Lisanslama (lisans anahtarı/subscription)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
