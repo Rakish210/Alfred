@@ -32,8 +32,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Müşteri sunum modu
 - Lisanslama
 
-## Kritik Kurallar (KK)
-- Her faz sonunda çalışan ürün
+## Modül Yapısı
+- Faz 0-1: Bağımsız Python paketleri (A) — her modül kendi klasöründe, Electron menüsü dinamik
+- Faz 2: Modül registry (B) — merkezi yönetim, aç/kapa
+- Final: En stabil ve kontrollü yapı (B)
 - Yeni modül eklemeden önce mevcut modülü test et
 - AutoCAD entegrasyonunu en sona bırak
 - Görsel/UI önce işlev
