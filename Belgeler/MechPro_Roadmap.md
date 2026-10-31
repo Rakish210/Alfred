@@ -139,6 +139,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Geliştirme aşamasında: maksimum (debug)
 - Üretim aşamasında: kısılır (info/warning)
 
+## Yapılandırma (Config)
+- config.yaml: language, theme, ai_mode, project_view, log_level, database path/backup
+- .env: API key'ler (git'e commit edilmez)
+- Ayarlar menüsünden değiştirilebilir, config.yaml'a yazılır
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
