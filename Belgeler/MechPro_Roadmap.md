@@ -74,6 +74,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Kullanıcı kontrolünde: manuel / AI önerisi / AI otomatik hesap / AI çizim otomasyonu
 - Her adımda aç/kapa, kullanıcı istediği seviyeyi seçer
 
+## Veri Yedekleme (Faz 0)
+- Otomatik günlük yedek: SQLite → backups/ (tarihli, son 7 gün)
+- Manuel export: Proje export (JSON + SQLite dump)
+- Cloud sync: Faz 2'de (isteğe bağlı)
+
 ## Excel Import/Export
 - Tek sayfa BOM+BOQ
 - Sütunlar: Poz No, Malzeme Kodu, Malzeme Adı, Blok Kodu, Ölçü, Ölçü Birim, Miktar, Miktar Birim, Birim Fiyat, Toplam
