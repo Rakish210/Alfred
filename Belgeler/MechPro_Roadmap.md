@@ -40,5 +40,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - AutoCAD entegrasyonunu en sona bırak
 - Görsel/UI önce işlev
 
+## AutoCAD Entegrasyonu
+- Faz 0: A (DXF export, ezdxf) — dosya tabanlı, platform bağımsız
+- Faz 2: B (COM/ActiveX, Windows) — isteğe bağlı, canlı çizim
+- Final: A + B (her ikisi)
+
 ## Durum
 Taslak — detaylandırma devam ediyor.
