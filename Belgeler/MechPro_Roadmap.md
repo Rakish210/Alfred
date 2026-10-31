@@ -225,6 +225,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Varsayılan yapı kurulur ama statik kod YASAK
 - Kullanıcı ekleyebilir/çıkarabilir/değiştirebilir
 
+## Dinamik İlişkiler (Faz 1) — devam
+- Hesap modülü-disiplin: many-to-many, dinamik
+- Rapor şablonu-disiplin: many-to-many, dinamik
+- Yeni modül eklenebilir, çıkarılabilir, birleştirilebilir
+- Statik kod YASAK
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
