@@ -70,6 +70,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Kullanıcı görsel ekleyebilir, mevcut görseli değiştirebilir
 - Format: PNG/JPG/SVG, boyut sınırı yok (otomatik küçültülür)
 
+## AI Desteği
+- Kullanıcı kontrolünde: manuel / AI önerisi / AI otomatik hesap / AI çizim otomasyonu
+- Her adımda aç/kapa, kullanıcı istediği seviyeyi seçer
+
 ## Excel Import/Export
 - Tek sayfa BOM+BOQ
 - Sütunlar: Poz No, Malzeme Kodu, Malzeme Adı, Blok Kodu, Ölçü, Ölçü Birim, Miktar, Miktar Birim, Birim Fiyat, Toplam
