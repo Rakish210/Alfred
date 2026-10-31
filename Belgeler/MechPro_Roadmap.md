@@ -17,7 +17,7 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - BOQ: quantity × unit_price otomatik hesaplama
 
 ## Faz 1 — Hesap & Çizim (4-6 hafta)
-- Mekanik tesisat hesapları (boru, vana, pompa, ısıtma/soğutma)
+- Mekanik tesisat hesapları (tüm modüller, öncelik sırası yok)
 - Çoklu AutoCAD blok yönetimi + görsel (thumbnail) yönetimi
 - Blok kütüphanesi (DB + dosya)
 
