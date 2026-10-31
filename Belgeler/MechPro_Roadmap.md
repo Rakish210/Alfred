@@ -237,6 +237,13 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Tüm ilişkiler (modül, disiplin, ürün, blok, görsel, standart) many-to-many, dinamik
 - Kullanıcı ekleyebilir/çıkarabilir/değiştirebilir
 
+## Kodlama Standartları — Dinamik Yapı
+- Görsel yapı da dinamik olmalı (ileride müdahale yapılabilir)
+- Spaghetti kod: KESİNLİKLE YASAK
+- Kod tekrarı: KESİNLİKLE YASAK
+- Hardcoded yapı: YASAK
+- Modüler, temiz kod yapısı
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
