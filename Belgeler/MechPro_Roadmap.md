@@ -187,6 +187,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Müşteri sunum modu
 - Lisanslama (lisans anahtarı/subscription)
 
+## Faz 3 Sonrası
+- İlk müşteriler: mühendis arkadaşlar (sınırsız erişim + güncelleme)
+- Feedback ile revize
+- Faz 4: lisans + satış
+- Git üzerinde versiyon/revizyon kontrolü
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
