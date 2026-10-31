@@ -18,6 +18,8 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 
 ## Faz 1 — Hesap & Çizim (4-6 hafta)
 - Mekanik tesisat hesapları (tüm modüller, öncelik sırası yok)
+- Havalandırma modülü (kanal boyutlandırma, debi, basınç kaybı, fan seçimi)
+- Yangın tesisatı modülü (sprinkler, hidrant, pompa seçimi)
 
 ## Çoklu Blok Yönetimi (Faz 1)
 - Blok kütüphanesi DB: blocks tablosu (id, block_code, block_name, image_path, dwg_path, category, subcategory)
