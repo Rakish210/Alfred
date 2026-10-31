@@ -113,6 +113,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Modüler, temiz kod yapısı
 - Hardcoded veri: YASAK
 
+## Dokümantasyon
+- Faz 0: README + kullanıcı kılavuzu (TR)
+- Faz 2: API docs + developer guide
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
