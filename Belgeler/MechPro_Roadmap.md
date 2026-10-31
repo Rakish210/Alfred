@@ -45,5 +45,8 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 2: B (COM/ActiveX, Windows) — isteğe bağlı, canlı çizim
 - Final: A + B (her ikisi)
 
-## Durum
-Taslak — detaylandırma devam ediyor.
+## Faz 0 UI Layout
+- Sol sidebar: modül menüsü (dinamik)
+- Orta panel: form/girdi
+- Sağ panel: sonuç/preview
+- Üst bar: proje seçimi
