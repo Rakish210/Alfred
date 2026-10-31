@@ -79,6 +79,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Manuel export: Proje export (JSON + SQLite dump)
 - Cloud sync: Faz 2'de (isteğe bağlı)
 
+## Test Stratejisi
+- Faz 0: pytest (unit test) + manuel test
+- Faz 1: integration test (Electron ↔ Python IPC)
+- Faz 2: E2E test (Playwright)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
