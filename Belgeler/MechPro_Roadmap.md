@@ -249,6 +249,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Tüm ilişkiler (modül, disiplin, ürün, blok, görsel, standart, rapor şablonu) many-to-many, dinamik
 - Statik yapı mecbur olmadıkça kullanılmamalı
 
+## Dinamik Yapı Prensibi (Final — Tamamlandı)
+- Her şey dinamik — başka soru yok
+- Tüm ilişkiler (modül, disiplin, ürün, blok, görsel, standart, rapor şablonu) many-to-many, dinamik
+- Statik yapı mecbur olmadıkça kullanılmamalı
+- Tüm yapılar dinamik kapsamda
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
