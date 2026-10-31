@@ -157,6 +157,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 4. PDF rapor (BOM+BOQ tablosu)
 5. Temel UI (sol sidebar + orta panel + sağ panel + üst bar)
 
+## Faz Sıralaması
+- Faz 0 biter → Faz 1 (hesap modülleri + çoklu blok)
+- Faz 1 biter → Faz 2 (otomasyon + raporlama)
+- Faz 2 biter → Faz 3 (müşteri modu)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
