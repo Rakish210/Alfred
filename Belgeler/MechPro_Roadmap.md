@@ -50,3 +50,8 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Orta panel: form/girdi
 - Sağ panel: sonuç/preview
 - Üst bar: proje seçimi
+
+## Proje Yönetimi
+- Üst bar dropdown + ayrı proje listesi ekranı (her ikisi)
+- Ayarlar menüsünden aktif mod seçilebilir (dropdown / liste / her ikisi)
+- Proje: ad, tarih, müşteri, proje kodu, durum (aktif/tamamlandı)
