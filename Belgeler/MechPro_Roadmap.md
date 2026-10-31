@@ -171,6 +171,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - PDF/DOCX otomatik rapor (BOM + BOQ + proje bilgileri + toplam)
 - Şablonlar dinamik (statik kurma, geliştirilebilir)
 
+## Standartlar Veritabanı (Faz 2)
+- DIN, ISO, ASME, TSE standartları
+- Boru çapları, vana standartları, malzeme standartları
+- Kullanıcı güncelleyebilir
+- Altyapı: ileride Rusya/Kazakistan standartları eklenebilir (sonraki iş)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
