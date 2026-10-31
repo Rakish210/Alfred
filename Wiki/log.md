@@ -87,3 +87,11 @@
 - Format kuralları quality-standards skill'ine eklendi (center/middle, row height 28, auto-fit, filtre, Açıklama'da "Bölüm:" yok).
 - E-posta gönderildi: melih-karaca@hotmail.com.
 - Dersler: türetilmiş fiyatlar formül olmalı; başlık pozları hariç; PDF ile doğrula; kapsam genişletme onay al.
+
+- 2026-10-30 10:45 UTC: Kişisel ajandaya görev eklendi: "Dinamik Isı- 3 tank projesi revize edilecek - (Durum - On going)" (personal_todo.md)
+
+- 2026-10-30 10:46 UTC: Kişisel ajanda görevleri Eisenhower Matrisi ile sınıflandırıldı (Kişisel Ajanda/eisenhower_matrix.md).
+
+- 2026-10-30 10:49 UTC: Kişisel ajandaya ve Eisenhower Matrisi Q2 listesine görev eklendi: "Logo tasarımı".
+
+- 2026-10-30 10:51 UTC: Eisenhower Matrisi tek dosyaya (personal_todo.md) birleştirildi; harici eisenhower_matrix.md silindi.
