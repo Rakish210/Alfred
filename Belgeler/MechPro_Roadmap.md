@@ -26,6 +26,7 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Blok yönetimi: ekle, düzenle, sil (kullanımdaysa uyarı)
 
 ## Faz 2 — Otomasyon & Raporlama (4-6 hafta)
+- CSB pozları ve birim fiyatları programda (aylık güncelleme)
 - Birim fiyat hesaplama (CSB tarzı)
 - PDF/DOCX otomatik rapor
 - Standartlar veritabanı
