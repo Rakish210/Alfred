@@ -92,6 +92,11 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 0: loglama (Python logging + Electron console) + kullanıcıya hata mesajı (toast/notification)
 - Faz 2: crash report (Sentry)
 
+## Performans
+- Faz 0: SQLite optimizasyon (index, WAL mode) + UI responsive (async IPC, loading spinner)
+- Faz 1: Lazy loading (büyük BOM için)
+- En üst düzey performans hedefi
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
