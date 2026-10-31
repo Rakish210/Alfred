@@ -125,6 +125,12 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Dark mode (varsayılan) + Light mode (ayarlar)
 - Renk paleti: mavi/gri (profesyonel)
 
+## Offline/Online
+- Offline-first: internet gerekmez (min internet bağımlılığı)
+- CSS bağımlılığı YASAK (internetten bağımsız)
+- Internet sadece gerekli durumlarda: AI desteği, cloud sync
+- Tüm temel işlevler offline çalışır
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
