@@ -131,6 +131,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Internet sadece gerekli durumlarda: AI desteği, cloud sync
 - Tüm temel işlevler offline çalışır
 
+## Veri Migration
+- Eski demo verilerin geri yüklenmesi gerekmez
+- DB schema değişikliğinde eski veriler korunarak güncelleme (migration)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
