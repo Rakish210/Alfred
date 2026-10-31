@@ -6,8 +6,11 @@
 ---
 
 ## Q1 — Acil & Önemli (Hemen Yap)
-- [ ] Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
-- [ ] Dinamik Isı- 3 tank projesi revize edilecek - (Durum - On going)
+- (Şu an tanımlı görev yok)
+
+## Kendim Yapacağım (Alfred'e delegasyon yok)
+- Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
+- Dinamik Isı- 3 tank projesi revize edilecek - (Durum - On going)
 
 ## Q2 — Önemli, Acil Değil (Planla)
 - [ ] 3D yazıcı projesi seç + ilk prototip

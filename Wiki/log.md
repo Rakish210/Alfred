@@ -95,3 +95,9 @@
 - 2026-10-30 10:49 UTC: Kişisel ajandaya ve Eisenhower Matrisi Q2 listesine görev eklendi: "Logo tasarımı".
 
 - 2026-10-30 10:51 UTC: Eisenhower Matrisi tek dosyaya (personal_todo.md) birleştirildi; harici eisenhower_matrix.md silindi.
+
+## [2026-10-31] update | Görev listesi revizyonu
+- Hidrofor (hidrofor) birim fiyat çalışması iptal edildi — deneme göreviydi.
+- Dinamik Isı 3 tank revizesi ve Aygaz Ege bölgesi analizi kullanıcı tarafından kendisi yapılacak (Alfred'e delegasyon yok); kişisel ajandada "Kendim Yapacağım" bölümüne taşındı.
+- Q1 şu an boş.
+- 2026-10-31 09:19 UTC: Lightweight TF-IDF RAG kuruldu (scripts/rag_query.py + rag_index.pkl, 129 chunk/15 dosya). Kullanım: python3 /opt/data/Alfredx/scripts/rag_query.py "sorgu".
