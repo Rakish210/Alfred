@@ -117,6 +117,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 0: README + kullanıcı kılavuzu (TR)
 - Faz 2: API docs + developer guide
 
+## CI/CD
+- Faz 0: GitHub Actions (lint + test + build)
+- Faz 2: auto-release (installer + portable) + auto-update (electron-updater)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
