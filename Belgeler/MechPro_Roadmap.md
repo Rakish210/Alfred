@@ -5,10 +5,16 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 
 ## Faz 0 — Çekirdek (2-3 hafta)
 - Electron shell (HTML/CSS/JS frontend) + Python backend (child process, IPC)
-- BOM/BOQ veri modeli (SQLite)
+- BOM/BOQ veri modeli (SQLite): materials, blocks, bom_items tabloları
 - Excel import/export (BOM/BOQ)
 - AutoCAD DXF: tek blok export (ezdxf)
 - Çıktı: çalışan bir BOM + DXF blok + basit UI
+
+### BOM Veri Modeli
+- materials: id, code, name, category, subcategory, unit, unit_price
+- blocks: id, block_code, block_name, image_path, dwg_path, description
+- bom_items: id, project_id, poz_no, material_id (FK), block_id (FK), size, size_unit, quantity, qty_unit, notes
+- BOQ: quantity × unit_price otomatik hesaplama
 
 ## Faz 1 — Hesap & Çizim (4-6 hafta)
 - Mekanik tesisat hesapları (boru, vana, pompa, ısıtma/soğutma)
