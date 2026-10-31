@@ -167,6 +167,10 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 1 biter → Faz 2 (otomasyon + raporlama)
 - Faz 2 biter → Faz 3 (müşteri modu)
 
+## Raporlama (Faz 2)
+- PDF/DOCX otomatik rapor (BOM + BOQ + proje bilgileri + toplam)
+- Şablonlar dinamik (statik kurma, geliştirilebilir)
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
