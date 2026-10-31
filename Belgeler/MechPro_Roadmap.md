@@ -193,6 +193,9 @@ Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar
 - Faz 4: lisans + satış
 - Git üzerinde versiyon/revizyon kontrolü
 
+## Faz 4 — Lisans + Satış
+- Şimdilik durduruldu, sonra karar verilecek
+
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
 - Faz 3: Lisans anahtarı/subscription
