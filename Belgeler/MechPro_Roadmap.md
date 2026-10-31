@@ -4,10 +4,11 @@
 Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar + görsel yönetimi). Civata/rulman/pul kapsam dışı.
 
 ## Faz 0 — Çekirdek (2-3 hafta)
+- Electron shell (HTML/CSS/JS frontend) + Python backend (child process, IPC)
 - BOM/BOQ veri modeli (SQLite)
 - Excel import/export (BOM/BOQ)
 - AutoCAD DXF: tek blok export (ezdxf)
-- Çıktı: çalışan bir BOM + DXF blok
+- Çıktı: çalışan bir BOM + DXF blok + basit UI
 
 ## Faz 1 — Hesap & Çizim (4-6 hafta)
 - Mekanik tesisat hesapları (boru, vana, pompa, ısıtma/soğutma)
