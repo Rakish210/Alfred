@@ -104,3 +104,6 @@
 ## [2026-10-31] update | Q2 gorevleri self-do
 - Q2 gorevleri (3D yazici, kodlama projesi, gelir odakli proje) kullanici tarafindan kendisi yapilacak; Kendim Yapacagim bolumune tasindi.
 - Logo tasarimi tamamlandi (Tamamlanan Gorevler listesine eklendi).
+
+## [2026-10-31] update | Skill library review
+- hermes-agent troubleshooting.md: Telegram bot cannot open a new chat/session on its own; user must run `/new`; new session shares memory/vault/skills.

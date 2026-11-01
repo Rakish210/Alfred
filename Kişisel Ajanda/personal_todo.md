@@ -34,6 +34,7 @@
 ---
 
 ## Notlar
+- MechPro: GitHub private repo oluşturulacak; URL + token dosyası (/opt/data/scratch/github_token.txt) kullanıcı verecek. Remote eklenip push edilecek (hatırlat).
 - Projectx projesi görevleri burada DEĞİL → `C:\Alfred_Projeler\Projectx\Progress\todo_list.md`
 - Kişisel görevler burada tutulur
 - Alfred (sen) bu dosyayı yönetir
