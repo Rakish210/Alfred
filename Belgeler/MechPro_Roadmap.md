@@ -1,7 +1,7 @@
-# MEPro Roadmap (v1)
+# MechPro Roadmap (v1)
 
 ## Kapsam
-Proje Adı: MEPro
+Proje Adı: MechPro
 Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar + görsel yönetimi).
 Yapıyı dikte etmiyoruz; stack/UI framework öneridir, nihai karar uzman model/ajana aittir. Statik kod YASAK, her şey dinamik (many-to-many).
 Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağımlılığı YASAK (internetten bağımsız).
@@ -39,7 +39,7 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 
 ## Faz 0 Netleştirilmiş Kararlar (2026-10-31)
 - **Faz 0 kapsamı:** BOM/BOQ + tek DXF export + PDF rapor + temel UI + 1 çalışan hesap modülü (Sıhhi Tesisat). İlk sağlam yapı uzman model/ajan ile kurulur.
-- **Proje konumu:** VPS `/opt/data/Alfred_Projeler/MEPro` — git üzerinde versiyon/revizyon kontrollü.
+- **Proje konumu:** VPS `/opt/data/Alfred_Projeler/MechPro` — git üzerinde versiyon/revizyon kontrollü.
 - **Stack:** roadmap'teki stack (Python, PyQt/PySide, SQLite, ezdxf, python-docx) öneri olarak verilir; uzman model esnek karar verebilir.
 - **UI framework:** roadmap'teki PyQt/PySide (Python) önerisi; karar uzman modelde.
 - **AI desteği (Faz 0):** Kullanıcı kontrolünde — manuel / AI önerisi / AI otomatik hesap / AI çizim otomasyonu; her adımda aç/kapa.
@@ -180,7 +180,7 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - En üst düzey performans hedefi
 
 ## Kodlama Standartları
-- Proje Adı: MEPro
+- Proje Adı: MechPro
 - Spaghetti kod: KESİNLİKLE YASAK. Kod tekrarı: KESİNLİKLE YASAK. Her bölüm tek bir işe tek bir fonksiyon; modül içinde fonksiyon yeniden yazmak yerine fonksiyon çağrılacak.
 - Hardcoded veri: YASAK. Tüm veri dinamik.
 - Kodlama 100% İngilizce; açıklama notları ve koda etki etmeyen başlıklar Türkçe.
