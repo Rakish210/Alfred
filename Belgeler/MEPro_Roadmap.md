@@ -1,15 +1,20 @@
-# MechPro Roadmap (v1)
+# MEPro Roadmap (v1)
 
 ## Kapsam
+Proje Adı: MEPro
 Mekanik tesisat: BOM, BOQ, tüm hesaplar, AutoCAD entegrasyonu (otomatik bloklar + görsel yönetimi).
 Yapıyı dikte etmiyoruz; stack/UI framework öneridir, nihai karar uzman model/ajana aittir. Statik kod YASAK, her şey dinamik (many-to-many).
 Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağımlılığı YASAK (internetten bağımsız).
 
+**Vizyon:** 3 sitenin (tesisat.org, mtycad.com, oska.com.tr) programlarını bir araya getiren AI destekli tek platform (uygulama). Kategori ve mantık olarak ilham alınır, kopyalanmaz. Hesaplama formülleri tek firmanın tekelinde değil, özgürce kullanılabilir.
+**İlk hedef:** MVP iskelet (çalışan temel yapı), sonra özellikler teker teker eklenerek en mükemmel hale gelir.
+**İlham kaynakları:** tesisat.org (hesaplama modülleri), mtycad.com (AutoCAD çizim entegrasyonu), oska.com.tr (hakediş/maliyet/yaklaşık maliyet).
+**Elektrik modülü:** ileride eklenecek (Faz 1 veya Faz 2).
+
 ## Faz 0 — Çekirdek (2-3 hafta)
-- Electron shell (HTML/CSS/JS frontend) + Python backend (child process, IPC)
+- Python modern arayüz (PyQt/PySide) ile masaüstü UI; tamamen Python, harici köprü YOK
 - BOM/BOQ veri modeli (SQLite): materials, blocks, bom_items tabloları
 - Excel import/export (BOM/BOQ)
-- AutoCAD DXF: tek blok export (ezdxf)
 - Çıktı: çalışan bir BOM + DXF blok + basit UI + 1 çalışan hesap modülü (Sıhhi Tesisat)
 
 ### BOM Veri Modeli
@@ -25,19 +30,18 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Üst bar: proje seçimi
 
 ## Faz 0 Definition of Done
-1. Çalışan Electron uygulaması (açılıyor, kapanıyor)
+1. Çalışan Python (PyQt/PySide) uygulaması (açılıyor, kapanıyor)
 2. BOM/BOQ girişi (tek sayfa, Excel import/export)
-3. Tek DXF export (ezdxf, bir blok)
-4. PDF rapor (BOM+BOQ tablosu)
-5. Temel UI (sol sidebar + orta panel + sağ panel + üst bar)
-6. Sıhhi Tesisat modülü çalışıyor
-7. README + kullanıcı kılavuzu (TR)
+3. PDF rapor (BOM+BOQ tablosu)
+4. Temel UI (sol sidebar + orta panel + sağ panel + üst bar)
+5. Sıhhi Tesisat modülü çalışıyor
+6. README + kullanıcı kılavuzu (TR)
 
 ## Faz 0 Netleştirilmiş Kararlar (2026-10-31)
 - **Faz 0 kapsamı:** BOM/BOQ + tek DXF export + PDF rapor + temel UI + 1 çalışan hesap modülü (Sıhhi Tesisat). İlk sağlam yapı uzman model/ajan ile kurulur.
-- **Proje konumu:** VPS `/opt/data/Alfred_Projeler/MechPro` — git üzerinde versiyon/revizyon kontrollü.
-- **Stack:** roadmap'teki stack (Electron, Python, SQLite, ezdxf, python-docx) öneri olarak verilir; uzman model esnek karar verebilir.
-- **UI framework:** roadmap'teki vanilla HTML/CSS/JS öneri; karar uzman modelde.
+- **Proje konumu:** VPS `/opt/data/Alfred_Projeler/MEPro` — git üzerinde versiyon/revizyon kontrollü.
+- **Stack:** roadmap'teki stack (Python, PyQt/PySide, SQLite, ezdxf, python-docx) öneri olarak verilir; uzman model esnek karar verebilir.
+- **UI framework:** roadmap'teki PyQt/PySide (Python) önerisi; karar uzman modelde.
 - **AI desteği (Faz 0):** Kullanıcı kontrolünde — manuel / AI önerisi / AI otomatik hesap / AI çizim otomasyonu; her adımda aç/kapa.
 - **Modül menüsü (Faz 0):** Tüm hesap modülleri (ısıtma, havalandırma, yangın, vb.) listede görünür (dinamik); Faz 0'da sadece **Sıhhi Tesisat** çalışır, diğerleri devre dışı/placeholder. Statik kod YASAK.
 - **Sorumluluk:** İlk sağlam yapı uzman model/ajan (kullanıcı verir, Alfred kaydeder). Küçük revizyonlar Byte. Büyük revizyonlar dış profesyonel model desteği ile.
@@ -52,7 +56,7 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Mekanik tesisat hesapları (tüm modüller, öncelik sırası yok)
 - Havalandırma modülü (kanal boyutlandırma, debi, basınç kaybı, fan seçimi)
 - Yangın tesisatı modülü (sprinkler, hidrant, pompa seçimi)
-- Hesap modülleri: Isıtma + İklimlendirme (tek kategori), Havalandırma (ayrı), Yangın (ayrı), Medikal Gaz + Temiz Oda (tek kategori), Doğalgaz (ayrı), Güneş Enerjisi (ayrı), Havuz (ayrı), Basınçlı Hava (ayrı), Sıhhi Tesisat (ayrı), Yalıtım (TS 825), MT Yardımcı Araçlar (Araçlar). (Asansör çıkarıldı)
+- Hesap modülleri (tsesat.org listesi, Asansör hariç): Havalandırma, Sıhhi Tesisat, Güneş Enerjisi, Havuz, Yangın, Doğalgaz, Basınçlı Hava, Medikal Gaz, Temiz Oda. (Elektrik modülü ileride eklenecek — Faz 1 veya Faz 2.)
 
 ### Çoklu Blok Yönetimi (Faz 1)
 - Blok kütüphanesi DB: blocks tablosu (id, block_code, block_name, image_path, dwg_path, category, subcategory)
@@ -80,6 +84,11 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Standartlar veritabanı
 - AutoCAD COM/ActiveX canlı çizim (Windows)
 
+### Veri Yedekleme (Faz 2)
+- Otomatik günlük yedek: SQLite → backups/ (tarihli, son 7 gün)
+- Manuel export: Proje export (JSON + SQLite dump)
+- Cloud sync: isteğe bağlı (Faz 2)
+
 ### Raporlama (Faz 2)
 - PDF/DOCX otomatik rapor (BOM + BOQ + proje bilgileri + toplam)
 - Şablonlar dinamik (statik kurma, geliştirilebilir)
@@ -91,7 +100,8 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Altyapı: ileride Rusya/Kazakistan standartları eklenebilir (sonraki iş)
 
 ### AutoCAD Entegrasyonu
-- Faz 0: A (DXF export, ezdxf) — dosya tabanlı, platform bağımsız
+- AutoCAD ve Revit ile uyumlu çalışacak (Faz 2 veya sonrası).
+- Faz 2: DXF export (ezdxf) — dosya tabanlı, platform bağımsız
 - Faz 2: B (COM/ActiveX, Windows) — isteğe bağlı, canlı çizim
 - Final: A + B (her ikisi)
 
@@ -114,11 +124,18 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Feedback ile revize
 - Git üzerinde versiyon/revizyon kontrolü
 
+### Güvenlik (Faz 3)
+- Crypted veri gerekli değil (kişisel veri/finansal işlem yok)
+- Veri güvenliği: çökmemeli, stabilite
+- Kullanıcı yetkilendirme: basit giriş şifresi yeterli
+- Lisans güvenliği: en son aşamalarda (Faz 3)
+
 ## Faz 4 — Lisans + Satış
 - Şimdilik durduruldu, sonra karar verilecek
 
 ## Modül Yapısı
-- Faz 0-1: Bağımsız Python paketleri (A) — her modül kendi klasöründe, Electron menüsü dinamik
+- UI düzeni: sol sidebar (modül menüsü), sağ ana kısım (içerik/çalışma alanı)
+- Faz 0-1: Bağımsız Python paketleri (A) — her modül kendi klasöründe, menü dinamik
 - Faz 2: Modül registry (B) — merkezi yönetim, aç/kapa
 - Final: En stabil ve kontrollü yapı (B)
 - Yeni modül eklemeden önce mevcut modülü test et
@@ -143,44 +160,35 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Kullanıcı kontrolünde: manuel / AI önerisi / AI otomatik hesap / AI çizim otomasyonu
 - Her adımda aç/kapa, kullanıcı istediği seviyeyi seçer
 
-## Veri Yedekleme (Faz 0)
-- Otomatik günlük yedek: SQLite → backups/ (tarihli, son 7 gün)
-- Manuel export: Proje export (JSON + SQLite dump)
-- Cloud sync: Faz 2'de (isteğe bağlı)
-
 ## Test Stratejisi
 - Faz 0: pytest (unit test) + manuel test
-- Faz 1: integration test (Electron ↔ Python IPC)
-- Faz 2: E2E test (Playwright)
+- Faz 1: integration test (modül entegrasyonu)
+- Faz 2: E2E test (manuel + pytest-qt)
+- MVP iskelet için AI ajan testleri (pytest + manuel) yeterli; faz ilerledikçe integration (Faz 1) ve E2E (Faz 2) eklenir.
 
 ## Dağıtım
-- Faz 0: portable (zip) + installer (NSIS)
-- Faz 3: auto-update (electron-updater)
+- Faz 0: portable (zip) + installer (NSIS/Inno Setup)
+- Faz 3: auto-update (PyQt/Python)
 
 ## Hata Yönetimi
-- Faz 0: loglama (Python logging + Electron console) + kullanıcıya hata mesajı (toast/notification)
+- Faz 0: loglama (Python logging) + kullanıcıya hata mesajı (toast/notification)
 - Faz 2: crash report (Sentry)
 
 ## Performans
-- Faz 0: SQLite optimizasyon (index, WAL mode) + UI responsive (async IPC, loading spinner)
+- Faz 0: SQLite optimizasyon (index, WAL mode) + UI responsive (loading spinner)
 - Faz 1: Lazy loading (büyük BOM için)
 - En üst düzey performans hedefi
 
-## Güvenlik
-- Crypted veri gerekli değil (kişisel veri/finansal işlem yok)
-- Veri güvenliği: çökmemeli, stabilite
-- Kullanıcı yetkilendirme: basit giriş şifresi yeterli
-- Lisans güvenliği: en son aşamalarda (Faz 3)
-
 ## Kodlama Standartları
+- Proje Adı: MEPro
+- Spaghetti kod: KESİNLİKLE YASAK. Kod tekrarı: KESİNLİKLE YASAK. Her bölüm tek bir işe tek bir fonksiyon; modül içinde fonksiyon yeniden yazmak yerine fonksiyon çağrılacak.
+- Hardcoded veri: YASAK. Tüm veri dinamik.
+- Kodlama 100% İngilizce; açıklama notları ve koda etki etmeyen başlıklar Türkçe.
+- Tüm değişkenler İngilizce (ölçü→size); standart (dia vs diameter olmamalı).
 - UI: 100% Türkçe
+- Arayüz elemanları standart ve profesyonel; butonlar tutarlı (farklı tasarımcı elinden çıkmış gibi olmamalı); butonlar üzerinde internet bağımlılığı gerektirmeyen küçük ikonlar (Kaydet→disk, Sil→çöp kutusu); farklı fonksiyonlar aynı görsel kodu paylaşacak.
+- Sol sidebar, sağ ana kısım.
 - Altyapı: İngilizce + Rusça desteği için hazırlanacak (i18n)
-- Kod değişken adları: 100% İngilizce (örn. size, quantity — Türkçe yasak)
-- Kod içi yorumlar: 100% Türkçe
-- Kod tekrarı: KESİNLİKLE YASAK
-- Spaghetti kod: KESİNLİKLE YASAK
-- Modüler, temiz kod yapısı
-- Hardcoded veri: YASAK
 
 ## Dokümantasyon
 - Faz 0: README + kullanıcı kılavuzu (TR)
@@ -188,11 +196,12 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 
 ## CI/CD
 - Faz 0: GitHub Actions (lint + test + build)
-- Faz 2: auto-release (installer + portable) + auto-update (electron-updater)
+- Faz 2: auto-release (installer + portable) + auto-update (PyQt/Python)
 
 ## UI Tema
 - Dark mode (varsayılan) + Light mode (ayarlar)
 - Renk paleti: mavi/gri (profesyonel)
+- Internet bağımlılığı yok (offline); CSS/CDN kullanılmaz
 
 ## Offline/Online
 - Offline-first: internet gerekmez (min internet bağımlılığı)
@@ -207,6 +216,7 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 ## Loglama
 - Geliştirme aşamasında: maksimum (debug)
 - Üretim aşamasında: kısılır (info/warning)
+- Kullanıcı onay verene kadar detaylı (debug) loglama devam eder; onay sonrası kısılır (info/warning).
 
 ## Yapılandırma (Config)
 - config.yaml: language, theme, ai_mode, project_view, log_level, database path/backup
@@ -214,17 +224,17 @@ Offline-first: internet gerekmez (min internet bağımlılığı); CSS bağıml�
 - Ayarlar menüsünden değiştirilebilir, config.yaml'a yazılır
 
 ## Klasör Yapısı (Faz 0)
-- src/main/ (Electron main), src/renderer/ (HTML/JS)
-- backend/ (Python), modules/ (modül klasörleri)
+- src/ (PyQt/PySide UI), backend/ (Python), modules/ (modül klasörleri)
 - data/ (SQLite + backups), images/ (görseller), blocks/ (AutoCAD blokları)
-- config/ (config.yaml, .env), tests/, docs/, package.json
+- config/ (config.yaml, .env), tests/, docs/
 
 ## Lisanslama
 - Faz 0: MIT (ücretsiz/açık kaynak)
-- Faz 3: Lisans anahtarı/subscription
+- Faz 4: Lisans anahtarı/subscription
 
 ## Excel Import/Export
 - Tek sayfa BOM+BOQ
 - Sütunlar: Poz No, Malzeme Kodu, Malzeme Adı, Blok Kodu, Ölçü, Ölçü Birim, Miktar, Miktar Birim, Birim Fiyat, Toplam
+- Sütun yapısı geliştirilebilir (ekleme/çıkarma yapılabilir)
 - Toplam = Miktar × Birim Fiyat (otomatik)
 "

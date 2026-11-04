@@ -13,9 +13,8 @@
 
 ## Kendim Yapacağım (Alfred'e delegasyon yok)
 - Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
-- Dinamik Isı- 3 tank projesi revize edilecek - (Durum - On going)
 - 3D yazıcı projesi seç + ilk prototip
-- Kodlama projesi (mobil/web/SAAS) fikri seç + MVP planı
+- Kodlama projesi MechPro MVP planı + GitHub private repo oluştur (URL+token)
 - Gelir odaklı proje: fikir listesi + araştırma
 
 ## Q3 — Acil, Önemli Değil (Delege Et / Sınırla)
@@ -30,11 +29,11 @@
 - [x] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
 - [x] Hugging Face API konusu kapandı (kontrol edildi)
 - [x] Logo tasarımı
+- [x] Dinamik Isı 3 tank projesi revizesi
 
 ---
 
 ## Notlar
-- MechPro: GitHub private repo oluşturulacak; URL + token dosyası (/opt/data/scratch/github_token.txt) kullanıcı verecek. Remote eklenip push edilecek (hatırlat).
 - Projectx projesi görevleri burada DEĞİL → `C:\Alfred_Projeler\Projectx\Progress\todo_list.md`
 - Kişisel görevler burada tutulur
 - Alfred (sen) bu dosyayı yönetir

@@ -24,13 +24,28 @@ BASE_URL = "https://yfk.csb.gov.tr/aylik-guncel-rayic-ve-birim-fiyat-listeleri-i
 OUTPUT_DIR = "/opt/data/Mekanik Birim Fiyat"
 
 
-def find_month_url(page, ay_adi):
-    """Ana sayfadan ay linkini bul."""
+def find_month_url(page, ay_adi, yil):
+    """Ana sayfadan ay linkini bul (yil filtreli, dinamik)."""
+    ay_lower = ay_adi.lower()
+    # Turkce karakter normalize
+    ay_norm = ay_lower.replace('ı','i').replace('ş','s').replace('ğ','g').replace('ü','u').replace('ö','o').replace('ç','c')
     links = page.query_selector_all('a')
+    candidates = []
     for link in links:
         text = link.inner_text().strip().lower()
         href = link.get_attribute('href') or ''
-        if ay_adi.lower() in text and 'yilina-ait' in href:
+        if 'yilina-ait' not in href.lower():
+            continue
+        if str(yil) not in href:
+            continue
+        if ay_norm in text.replace('ı','i').replace('ş','s').replace('ğ','g').replace('ü','u').replace('ö','o').replace('ç','c') or ay_norm in href.lower():
+            candidates.append(href)
+    if candidates:
+        return candidates[0]
+    # fallback: any link containing ay slug and year
+    for link in links:
+        href = link.get_attribute('href') or ''
+        if 'yilina-ait' in href.lower() and str(yil) in href and ay_norm in href.lower():
             return href
     return None
 
@@ -61,10 +76,11 @@ def download_mekanik_birim_fiyat(ay, yil):
             print("    Kabul butonu bulunamadi")
 
         print(f"[4/4] {ay} ayi sayfasina navigasyon...")
-        month_url = find_month_url(page, ay_lower)
+        month_url = find_month_url(page, ay_lower, yil)
         if not month_url:
-            month_url = f"https://yfk.csb.gov.tr/2026-yilina-ait-guncellenmis-aylik-rayic-ve-birim-fiyat-listeleri-{ay_lower}-ayi"
-            print(f"    Ay linki bulunamadi, dogrudan URL deneniyor")
+            print(f"    HATA: {ay} {yil} ay linki bulunamadi!")
+            browser.close()
+            return False
 
         page.goto(month_url, wait_until="domcontentloaded", timeout=30000)
         time.sleep(3)
@@ -78,14 +94,10 @@ def download_mekanik_birim_fiyat(ay, yil):
         for link in page.query_selector_all('a'):
             href = link.get_attribute('href') or ''
             text = link.inner_text().strip()
-            if '.pdf' in href.lower() and ('mekanik' in href.lower() or 'Mekanik' in href or 'birim' in text.lower() or 'MEKAN' in text):
+            t = (text + " " + href).upper()
+            if '.pdf' in href.lower() and 'MEKAN' in t and 'BIRIM' in t.replace('İ','I'):
                 pdf_links.append((text, href))
                 print(f"    Bulundu: {text.replace(chr(10), ' ')} -> {href}")
-
-        # Oncelik: "BIRIM FIYAT" iceren link (rayic degil)
-        birim = [p for p in pdf_links if 'birim' in p[0].lower() or 'BİRİM' in p[0]]
-        if birim:
-            pdf_links = birim
 
         if not pdf_links:
             print("    HATA: Mekanik birim fiyat PDF linki bulunamadi!")
