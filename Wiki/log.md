@@ -107,3 +107,10 @@
 
 ## [2026-10-31] update | Skill library review
 - hermes-agent troubleshooting.md: Telegram bot cannot open a new chat/session on its own; user must run `/new`; new session shares memory/vault/skills.
+## [2026-11-04] session | MechPro Faz 0 MVP + UI redesign
+- MechPro Faz 0 MVP: PyQt6 4-sekmeli arayuz (Goster Paneli, BOM/BOQ, Sihhi Tesisat, Ayarlar) VPS + GitHub a push edildi.
+- UI redesign: sol sidebar (logo + modul menu) + ust header + sag icerik alani. Commit ec90e45.
+- Logo (logo.jpg) repo ya eklendi.
+- run-main.bat/run-main.vbs: konsolsuz calistirma cozumu (start pythonw.exe + exit).
+- Token kalici kayit: /home/deploy/github_token.txt (chmod 600). Alfred conventions skill guncellendi.
+- Kural: Faz 0 once calisan bos betik, sonra icerik eklenir (incremental development).
