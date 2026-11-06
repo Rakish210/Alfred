@@ -114,3 +114,20 @@
 - run-main.bat/run-main.vbs: konsolsuz calistirma cozumu (start pythonw.exe + exit).
 - Token kalici kayit: /home/deploy/github_token.txt (chmod 600). Alfred conventions skill guncellendi.
 - Kural: Faz 0 once calisan bos betik, sonra icerik eklenir (incremental development).
+
+## [2026-11-06] cleanup | Vault ve /opt/data temizliği
+- 17 eski session silindi; sadece aktif sohbet (20261106_071918_4740e3) kaldı.
+- Vault: Belgeler/MekanikAnaliz (raporlar+svg), MechPro_Roadmap.md, MekanikBirimFiyatAnalizSablonu.md, session_2026-10-28.md silindi.
+- cron_jobs/jobs.json (legacy) ve cron_jobs/README.md silindi; cron_jobs/ klasörü kaldırıldı.
+- vps_baglanti_bilgileri.txt içeriği VPS_CONFIG.md'ye "SSH & Güvenlik" bölümü olarak birleştirildi, txt ve boş Belgeler/ klasörü silindi.
+- Kök dizin: echo Note: (newline'lı boş dosya), DXF (boş), MekanikAnaliz.tar.gz, MechPro_Roadmap.docx, upload_1394e2j1.dxf silindi.
+- boq_generator.py, write_token.py, ws_test.py, send_ekim.py silindi; tüm kalan scriptler Alfredx/scripts/ altına taşındı (git-synced).
+- backups/: son 2 yedek (4-5 Kasım) tutuldu, 9 eski yedek silindi (~63MB kazanç).
+- .curator_backups/ tamamen silindi.
+- Alfred_Projeler/, Silleno/, Fiyat/ silindi; Projeler/Projectx/ (boş) oluşturuldu.
+- cache/, image_cache/, audio_cache/ silindi (cache/scratch yeniden oluşturuldu).
+- .gateway_state_*.tmp (3) silindi.
+- IDEA.md silindi.
+- AgentMail bilgisi memory'den kaldırıldı (agentmail skill'de mevcut).
+- Memory'den VPS detay ve vault temizliği entry'leri kaldırıldı (yer açmak için).
+- Tüm silinen vault dosyaları git geçmişinde mevcut.

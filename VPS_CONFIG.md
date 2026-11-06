@@ -174,3 +174,20 @@ cat /opt/data/auth.json
 
 Son Güncelleme: 2026-10-26  
 Hazırlayan: Alfred (şef onayıyla)
+---
+
+## SSH & Güvenlik (VPS) — özet (kaynak: Belgeler/vps_baglanti_bilgileri.txt, 2026-10-28)
+
+- **VPS IP:** 187.126.16.113 | **Hostname:** srv2097541 | **OS:** Ubuntu 24.04
+- **SSH port:** 22 (2222 Hostinger cloud firewall engelledi, port 22'ye geri dönüldü)
+- **Kullanıcı:** deploy | **Auth:** key-based | **Key:** /opt/data/.ssh/id_ed25519 (konteyner)
+- **Bağlantı:** `ssh -p 22 -i /opt/data/.ssh/id_ed25519 deploy@187.126.16.113`
+- **Sudo:** passwordless (NOPASSWD)
+- **Root SSH:** kapalı (PermitRootLogin no) | **Password auth:** kapalı
+- **Firewall (ufw):** aktif — açık: 80, 443, 22; kapalı: 2222
+- **Fail2ban:** aktif (SSH jail, port 22, maxretry=5, bantime=3600s)
+- **Otomatik güncellemeler:** unattended-upgrades aktif
+- **Yedek erişim:** Hostinger web konsolu (root)
+- **Yedek dosyalar:** /etc/ssh/sshd_config.bak, /etc/ssh/sshd_config.portbackup
+- **Public key:** `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILZdnztQxUaFI6Mk8IAee3eorJtUDrcD8fiSLw7glI24 hermes@container`
+- **Not:** SSH 2222 denendi ama Hostinger cloud firewall engelledi; root şifresi Hostinger panelinden sıfırlandı; root SSH kapalı.

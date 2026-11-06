@@ -6,16 +6,13 @@
 ---
 
 ## Q1 — Acil & Önemli (Hemen Yap)
-- (Şu an tanımlı görev yok)
+- Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
 
 ## Q2 — Önemli, Acil Değil (Planla)
 - (Şu an tanımlı görev yok)
 
 ## Kendim Yapacağım (Alfred'e delegasyon yok)
-- Aygaz - Ege bölgesi: kalan projeler analiz edilecek, eksiklikler çıkartılacak, gelen verilere göre çizim yapılacak
-- 3D yazıcı projesi seç + ilk prototip
-- Kodlama projesi MechPro MVP planı + GitHub private repo oluştur (URL+token)
-- Gelir odaklı proje: fikir listesi + araştırma
+- (Şu an tanımlı görev yok)
 
 ## Q3 — Acil, Önemli Değil (Delege Et / Sınırla)
 - (Şu an tanımlı görev yok)
@@ -26,10 +23,7 @@
 ---
 
 ## Tamamlanan Görevler
-- [x] Hostinger Frankfurt VPS alımı + Linux kurulumu (adım adım)
-- [x] Hugging Face API konusu kapandı (kontrol edildi)
-- [x] Logo tasarımı
-- [x] Dinamik Isı 3 tank projesi revizesi
+- (Şu an tamamlanan görev yok)
 
 ---
 
