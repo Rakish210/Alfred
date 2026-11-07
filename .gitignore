@@ -26,3 +26,6 @@ desktop.ini
 id_rsa*
 id_ed25519*
 id_ecdsa*
+
+# RAG index (regenerable via scripts/rag_query.py)
+rag_index.pkl
