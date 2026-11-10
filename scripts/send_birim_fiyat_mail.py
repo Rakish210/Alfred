@@ -8,6 +8,7 @@ FOLDER = "/opt/data/Mekanik Birim Fiyat"
 RECIPIENTS = [
     ("melih-karaca@hotmail.com", ["pdf", "json"]),
     ("ayhanarslanselfbox@gmail.com", ["pdf"]),
+    ("egthakan@hotmail.com", ["pdf"]),
 ]
 
 def b64(path):
