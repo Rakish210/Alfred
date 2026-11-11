@@ -131,3 +131,10 @@
 - AgentMail bilgisi memory'den kaldırıldı (agentmail skill'de mevcut).
 - Memory'den VPS detay ve vault temizliği entry'leri kaldırıldı (yer açmak için).
 - Tüm silinen vault dosyaları git geçmişinde mevcut.
+
+## [2026-11-11] weekly-review | Haftalık Review (Otomatik)
+- Vault (son 7 gün): 7 commit (5-10 Kas). Öne çıkanlar: egthakan@hotmail.com PDF-only recipient eklendi (10 Kas); rag_index.pkl .gitignore'a alındı (7 Kas); 6 Kas temizliği (17 eski session, ~63MB yedek kazancı, scriptler scripts/ altında); Gotenberg helper (5 Kas). Git: temiz, origin/main ile senkron.
+- AgentMail: 1 okunmamış mesaj — "Algılama kontrol" (Mete HAN, 27 Ekim) → 2 haftadır cevap bekliyor. Son gönderiler: Kasım 2026 birim fiyat listesi PDF+JSON (melih-karaca, ayhanarslan).
+- Tamamlanan: Vault temizliği, Gotenberg helper, recipient güncelleme, MechPro Faz 0 MVP (4 Kas).
+- Devam eden: Aygaz Ege bölgesi analizi (Q1); Dinamik Isı 3 tank revizesi (Kendim Yapacağım); Projectx (Atlas, Windows).
+- Cron: 6 aktif job. ⚠️ "Mekanik Birim Fiyat Aylık Kontrol" son çalışmada HTTP 429 (free-models-per-day limit); "Sabah Ozeti" HTTP 404 (Beam free period ended) — recovered. Model erişimi/limit sorunu bu hafta tekrarlandı.
