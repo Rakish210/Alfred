@@ -159,3 +159,17 @@
 - `Kişisel Ajanda/` dosyalarındaki Projectx yönlendirmeleri temizlendi; Eisenhower matrisi yapısı korundu.
 - Yerel `main` ile `origin/main` birleştirildi (77 uzak commit alındı); `Progress/` klasörü `.gitkeep` ile eklendi.
 - Tarihsel log kayıtları (6 Kas temizliği, haftalık review'lar) olduğu gibi bırakıldı.
+
+## [2026-11-13] decision | Oturum/script temizliği, MechPro/MechProX kaldırıldı, VPS senkron
+- Session temizliği: `state.db`'deki 10 eski oturum silindi; yalnızca aktif sohbet `20261113_122926_d793dd` ("Temiz Başlangıç") kaldı; yetim mesaj kalmadı.
+- Script envanteri: `Alfredx/scripts/` altında 11 kalıcı script denetlendi; hepsi derlenebilir, bağımlılıklar (websockets/playwright/fitz) mevcut, git temiz.
+- `scratch/` temizlendi: 10 tek seferlik script (build_xlsx, build_su_deposu, make_xlsx, make_hidrofor_xlsx, send_email, write_token, create_xlsx, parse_mekanik, parse_dxf, build_sicak_su) ve çıktıları (boq_output.xlsx, hidrofor_payload.json, payload.json, pages12_16.txt, 6 mekanik_tesisat_*.xlsx) silindi; klasör artık tamamen boş.
+- Belgeler korundu: `hermes_kurulum_promptu.md` → `Wiki/hermes-kurulum-promptu.md`; `vps_baglanti_bilgileri.txt` → `Wiki/vps-baglanti-bilgileri.md`. `root_sifre_test.sh` silindi.
+- `attachments/deep.py` (MechPro, 3809 satır) ve `jpg_to_dxf_pro.py` şef kararıyla silindi (yedek alınmadı).
+- MechPro ve MechProX projeleri resmen kapatıldı: ana makine `/opt/data/Alfred_Projeler/` (MechPro deposu) silindi; konteynerden `MechProX_cleaned.tar.gz` ve `mechpro` pip paketi (ölü editable kurulum) kaldırıldı. Her iki ortamda `*mechpro*` taraması boş.
+- VPS senkron bulgusu: Hermes ajan konteyneri **VPS üzerinde çalışıyor** (konteyner `172.16.0.2`, ana makine `srv2097541`/`187.126.16.113`); vault hacmi `/docker/hermes-agent-qnsg/data` → "VPS'teki vault" ile yerel vault aynı depo. MechPro'da 26 commit fast-forward + upstream ilişkisi kuruldu.
+- Ana makinedeki GitHub token'ı ölü (fine-grained PAT, HTTP 401): ana makineden Alfredx push/pull yapılamaz; gerekecekse yeni token gerekir. Şu an gerek yok (vault konteynerde).
+- Kalıntı temizliği: ana makine `/opt/data/Alfredx/Projectx/mekanik_birim_fiyat_2026_10.json` (1.7MB), ölü PAT dosyası ve boş `Projectx` klasörleri (ana makine + konteyner) silindi.
+- İki "Projeler" klasörünün neden ayrı olduğu netleşti: ikisi de **Windows'ta yaşayan** Projectx'in boş yertutucularıydı (`agents_list.md`'deki `C:\Alfred_Projeler\Documents\Correspondence\` yolu); 13 Kas kararıyla proje kalktı, tek konum `/opt/data/Alfredx/Progress/`.
+- **Bekleyenler (bir sonraki oturum):** (1) konteynerde boş `/opt/data/Projeler/` üst klasörü hâlâ duruyor; (2) `agents_list.md:59` hâlâ eski Windows yolunu gösteriyor — Projectx kalktığı için güncellenmeli.
+- Git: vault commit + push ile `origin/main` ile senkron.
