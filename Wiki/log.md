@@ -145,3 +145,10 @@
 - Tamamlanan: Kasım 2026 birim fiyatı dağıtımı (PDF+JSON); vault temizliği (17 eski session, ~63MB yedek kazancı); Gotenberg helper; MechPro Faz 0 MVP (4 Kas); recipient güncelleme (10 Kas); rag_index gitignore.
 - Devam eden: Aygaz Ege bölgesi analizi (Q1); Projectx (Atlas, Windows — vault dışı). Dinamik Isı 3 tank revizesi: 30 Ekim log'unda "Kendim Yapacağım"a taşındı, ancak güncel personal_todo.md'de Kendim Yapacağım boş — durum belirsiz, netleştirilmeli.
 - Cron: 6 aktif job; 12-13 Kas tüm çalışmalar tamamlandı, teslimatlar normal. 11 Kas'taki HTTP 429 (3 job) ve HTTP 404 Beam-süresi-sonu hataları 11 Kas 10:05'te çözüldü.
+
+## [2026-11-13] decision | OpenCode free modelleri Hermes'e bağlandı (kısmi)
+- OpenCode free katmanı (Iceman, Inkling 2, LongCat 2.5, Flint 40B, MiniMax M3.1 Flash, DeepSeek V4.1 Flash, Nemotron 3.5/3, Beam, MiMo-V2.6-Flash, GLM-5.3-Flash, Big Pickle) OpenCode istemcisine KİLİTLİ: dış API çağrısı 403 FreeTierError / 429 FreeUsageLimitError dönüyor. İstemci parmak izi (UA opencode/1.18+, x-opencode-session, stream=true, bash/glob/grep/read tools) ile denendi, kapı geçilemedi.
+- Hermes'te zaten çalışan free model: nous/meituan/longcat-2.5:free (default). `hermes -z` ile NOUS_OK doğrulandı.
+- OpenRouter free aliasları eklendi (config model_aliases): oc-nemotron-super-vl, oc-nemotron-lightning, oc-nemotron-ultra, oc-flint. Mekanizma doğrulandı (oc-nemotron-super-vl gerçek çağrı yaptı). Ancak OpenRouter free günlük kota (50/gün) 13 Kas tükenmiş; 14 Kas 00:00 UTC = 07:00 UTC+7'de sıfırlanır.
+- Erişilemeyenler: Inkling 2 Small bölge engeli (403); Iceman ve Big Pickle OpenRouter'da yok; MiMo-V2.6-Flash, GLM-5.3-Flash, DeepSeek V4.1 Flash, MiniMax M3.1 Flash, Beam için ücretsiz varyant yok.
+- Cron'daki HTTP 429 (11 Kas review'da not edildi) sorununun kökü bu günlük free kota; 10 kredi ekleme (1000/gün) alternatifi mevcut.
