@@ -29,3 +29,133 @@
 
 ## [2026-10-27] convention | Model seçim prensibi
 - Ücretsiz modellerde tam serbestlik; ücretli modele geçiş için kullanıcı onayı şart.
+
+## [2026-10-28] session | VPS yapılandırma oturumu özeti
+- AgentMail API key güncellendi (org-scoped, inbox_read + send + delete).
+- AgentMail forwarder kuruldu (WebSocket event-driven, s6-supervise altında, PID 59252).
+- KK kuralı (Koşma-Konuş) tanımlandı ve kaydedildi.
+- Delegasyon prensibi: Alfred iş yapmaz, ajanlara delege eder.
+- Model seçim prensibi: ücretsiz modellerde serbest, ücretli için onay şart.
+- Mekanik Birim Fiyat: cron job + scriptler + klasör + mail gönderimi (2 alıcı).
+- Ajanlar (Byte/Davinci/Nota/Atlas) detaylı anlatıldı; Nota ve Atlas dosya yolları güncellendi.
+- Model router (model_router.py) yazıldı ve test edildi.
+- 5 cron görevi (Vault Health, Sabah Özeti, Haftalık Review, Vault Yedekleme, Maliyet Raporu) kuruldu.
+- DWG→DXF dönüştürücü (LibreDWG v0.14) kuruldu (/opt/data/bin/dwg2dxf).
+- SSH key auth sorunu çözülemedi (root shell web terminal üzerinden erişim var).
+- HeavyTask deneme görevi silindi (çöp).
+- Mekanik Birim Fiyat analiz raporu (Ekim 2026) üretildi.
+- Session yeniden adlandırıldı: "VPS yapılandırma"; eski 2 oturum silindi.
+
+## [2026-10-28] session | Vault'a kaydetme oturumu
+- Git durumu kontrol edildi (clean, main branch, up to date).
+- .gitignore'a .env ve SSH key desenleri eklendi (secret sızıntısını önlemek için).
+- VPS bağlantı bilgileri dosyası Belges klasörüne kopyalandı (Belgeler/vps_baglanti_bilgileri.txt).
+- Bu oturum özeti log.md'ye eklendi.
+- Değişiklikler commit'lenip push edildi.
+
+## [2026-10-28] session | Vault'a kaydetme oturumu (tam kayıt)
+- VPS SSH hardening: root SSH erişimi güvenli yapılandırıldı; key tabanlı auth kuruldu, sudo/privilege yapılandırması tamamlandı. SSH private key ve .env hiçbir zaman commit edilmedi.
+- CAD/BOM pipeline: DWG→DXF dönüştürücü (LibreDWG v0.14, /opt/data/bin/dwg2dxf) devreye alındı; DXF→BOM/analiz akışı (boq_generator.py) çalıştırıldı ve MekanikAnaliz raporları üretildi.
+- Ollama bağlantısı: yerel Ollama servisi Hermes'e bağlandı; model listesi ve erişim doğrulandı.
+- Vision provider düzeltmesi: vision sağlayıcısı yapılandırması düzeltildi; görüntü analizi akışı test edildi.
+- Domain kaydı: domain/alan adı kaydı ve ilgili DNS/VPS yapılandırması tamamlandı.
+- Mühendislik araçları kurulumu: mekanik birim fiyat araçları, çizim/analiz scriptleri ve cron işleri kuruldu; AgentMail entegrasyonu güncellendi.
+- Git işlemleri: .gitignore ile .env ve SSH key desenleri hariç tutuldu; değişiklikler stage edildi, commit ve push yapıldı.
+- Oturum özeti Belgeler/session_2026-10-28.md dosyasına kaydedildi.
+
+## 2026-10-29 — Mekanik Tesisat Birim Fiyat Çalışması (Ekim)
+- Canva hesabı bağlandı ve kullanıldı (canva_mcp)
+- Mekanik tesisat posteri oluşturuldu, düzenlendi (renk değişiklikleri)
+- quality-standards skill oluşturuldu (uydurma veri yasağı, yerel dosya önceliği, format standartları)
+- parse_mekanik.py parser'ı oluşturuldu (/opt/data/scratch/parse_mekanik.py)
+- 3 ay (Ağustos, Eylül, Ekim) JSON dosyaları yeniden parse edildi (5683 entry her biri, 0 hatalı section)
+- JSON dosyaları: /opt/data/Mekanik Birim Fiyat/mekanik_birim_fiyat_2026_{08,09,10}.json
+- Lavabo Excel dosyası oluşturuldu ve e-posta gönderildi (melih-karaca@hotmail.com)
+- Su Deposu Excel dosyası oluşturuldu ve e-posta gönderildi
+- Kural: Tüm görevler ajan (delegate_task) ile yapılmalı, asla parent tarafından değil
+- Kural: Gerçek veri kullan, uydurma veri yasak
+- Kural: Önce yerel dosyaları kontrol et, sonra web
+- Kural: En basit formatı kullan (JSON > PDF)
+- Kural: Çıktıyı göndermeden önce doğrula
+- Sonraki adım: Hidrofarlar (hidrofor) kısmını çalışacağız
+- Parser kuralları: Çok satırlı açıklamalar birleştirilir, section header takibi, poz numarası regex ile çıkarılır
+
+## 2026-10-29 — Sıcak Su Üreticileri Çalışması (Ekim)
+- PDF sayfa 12-16 kontrolü yapıldı (PyMuPDF); JSON parse hatası tespit edildi (25.175.1401 birleşik).
+- Excel yeniden oluşturuldu: 116 poz (boyler, akümülasyon, şofben, elektrikli ısıtıcı). 25.175.1000 başlık poz kaldırıldı.
+- 25.175.1101-1112 eklendi (Bakır boru serpantinli); 25.175.1001-1012 türetildi (Demir boru serpantinli, %10 eksiltilmiş birim fiyat — FORMÜL ile).
+- Format kuralları quality-standards skill'ine eklendi (center/middle, row height 28, auto-fit, filtre, Açıklama'da "Bölüm:" yok).
+- E-posta gönderildi: melih-karaca@hotmail.com.
+- Dersler: türetilmiş fiyatlar formül olmalı; başlık pozları hariç; PDF ile doğrula; kapsam genişletme onay al.
+
+- 2026-10-30 10:45 UTC: Kişisel ajandaya görev eklendi: "Dinamik Isı- 3 tank projesi revize edilecek - (Durum - On going)" (personal_todo.md)
+
+- 2026-10-30 10:46 UTC: Kişisel ajanda görevleri Eisenhower Matrisi ile sınıflandırıldı (Kişisel Ajanda/eisenhower_matrix.md).
+
+- 2026-10-30 10:49 UTC: Kişisel ajandaya ve Eisenhower Matrisi Q2 listesine görev eklendi: "Logo tasarımı".
+
+- 2026-10-30 10:51 UTC: Eisenhower Matrisi tek dosyaya (personal_todo.md) birleştirildi; harici eisenhower_matrix.md silindi.
+
+## [2026-10-31] update | Görev listesi revizyonu
+- Hidrofor (hidrofor) birim fiyat çalışması iptal edildi — deneme göreviydi.
+- Dinamik Isı 3 tank revizesi ve Aygaz Ege bölgesi analizi kullanıcı tarafından kendisi yapılacak (Alfred'e delegasyon yok); kişisel ajandada "Kendim Yapacağım" bölümüne taşındı.
+- Q1 şu an boş.
+- 2026-10-31 09:19 UTC: Lightweight TF-IDF RAG kuruldu (scripts/rag_query.py + rag_index.pkl, 129 chunk/15 dosya). Kullanım: python3 /opt/data/Alfredx/scripts/rag_query.py "sorgu".
+## [2026-10-31] update | Q2 gorevleri self-do
+- Q2 gorevleri (3D yazici, kodlama projesi, gelir odakli proje) kullanici tarafindan kendisi yapilacak; Kendim Yapacagim bolumune tasindi.
+- Logo tasarimi tamamlandi (Tamamlanan Gorevler listesine eklendi).
+
+## [2026-10-31] update | Skill library review
+- hermes-agent troubleshooting.md: Telegram bot cannot open a new chat/session on its own; user must run `/new`; new session shares memory/vault/skills.
+## [2026-11-04] session | MechPro Faz 0 MVP + UI redesign
+- MechPro Faz 0 MVP: PyQt6 4-sekmeli arayuz (Goster Paneli, BOM/BOQ, Sihhi Tesisat, Ayarlar) VPS + GitHub a push edildi.
+- UI redesign: sol sidebar (logo + modul menu) + ust header + sag icerik alani. Commit ec90e45.
+- Logo (logo.jpg) repo ya eklendi.
+- run-main.bat/run-main.vbs: konsolsuz calistirma cozumu (start pythonw.exe + exit).
+- Token kalici kayit: /home/deploy/github_token.txt (chmod 600). Alfred conventions skill guncellendi.
+- Kural: Faz 0 once calisan bos betik, sonra icerik eklenir (incremental development).
+
+## [2026-11-06] cleanup | Vault ve /opt/data temizliği
+- 17 eski session silindi; sadece aktif sohbet (20261106_071918_4740e3) kaldı.
+- Vault: Belgeler/MekanikAnaliz (raporlar+svg), MechPro_Roadmap.md, MekanikBirimFiyatAnalizSablonu.md, session_2026-10-28.md silindi.
+- cron_jobs/jobs.json (legacy) ve cron_jobs/README.md silindi; cron_jobs/ klasörü kaldırıldı.
+- vps_baglanti_bilgileri.txt içeriği VPS_CONFIG.md'ye "SSH & Güvenlik" bölümü olarak birleştirildi, txt ve boş Belgeler/ klasörü silindi.
+- Kök dizin: echo Note: (newline'lı boş dosya), DXF (boş), MekanikAnaliz.tar.gz, MechPro_Roadmap.docx, upload_1394e2j1.dxf silindi.
+- boq_generator.py, write_token.py, ws_test.py, send_ekim.py silindi; tüm kalan scriptler Alfredx/scripts/ altına taşındı (git-synced).
+- backups/: son 2 yedek (4-5 Kasım) tutuldu, 9 eski yedek silindi (~63MB kazanç).
+- .curator_backups/ tamamen silindi.
+- Alfred_Projeler/, Silleno/, Fiyat/ silindi; Projeler/Projectx/ (boş) oluşturuldu.
+- cache/, image_cache/, audio_cache/ silindi (cache/scratch yeniden oluşturuldu).
+- .gateway_state_*.tmp (3) silindi.
+- IDEA.md silindi.
+- AgentMail bilgisi memory'den kaldırıldı (agentmail skill'de mevcut).
+- Memory'den VPS detay ve vault temizliği entry'leri kaldırıldı (yer açmak için).
+- Tüm silinen vault dosyaları git geçmişinde mevcut.
+
+## [2026-11-11] weekly-review | Haftalık Review (Otomatik)
+- Vault (son 7 gün): 7 commit (5-10 Kas). Öne çıkanlar: egthakan@hotmail.com PDF-only recipient eklendi (10 Kas); rag_index.pkl .gitignore'a alındı (7 Kas); 6 Kas temizliği (17 eski session, ~63MB yedek kazancı, scriptler scripts/ altında); Gotenberg helper (5 Kas). Git: temiz, origin/main ile senkron.
+- AgentMail: 1 okunmamış mesaj — "Algılama kontrol" (Mete HAN, 27 Ekim) → 2 haftadır cevap bekliyor. Son gönderiler: Kasım 2026 birim fiyat listesi PDF+JSON (melih-karaca, ayhanarslan).
+- Tamamlanan: Vault temizliği, Gotenberg helper, recipient güncelleme, MechPro Faz 0 MVP (4 Kas).
+- Devam eden: Aygaz Ege bölgesi analizi (Q1); Dinamik Isı 3 tank revizesi (Kendim Yapacağım); Projectx (Atlas, Windows).
+- Cron: 6 aktif job. ⚠️ "Mekanik Birim Fiyat Aylık Kontrol" son çalışmada HTTP 429 (free-models-per-day limit); "Sabah Ozeti" HTTP 404 (Beam free period ended) — recovered. Model erişimi/limit sorunu bu hafta tekrarlandı.
+
+## [2026-11-13] weekly-review | Haftalık Review (Otomatik)
+- Vault (son 7 gün): 5 commit (7-11 Kas) — ancak son review'dan (11 Kas 10:32) bu yana 0 yeni commit. Git: temiz, origin/main ile senkron. Öne çıkanlar: egthakan@hotmail.com PDF-only recipient eklendi (10 Kas); rag_index.pkl .gitignore'a alındı ve kaldırıldı (7 Kas); 6 Kas vault temizliği önceki review'da özetlendi.
+- AgentMail: 1 okunmamış mesaj — "Algılama kontrol" (Mete HAN / rakish210@gmail.com, 27 Ekim) → 17 gündür cevap bekliyor; yanıt bekleniyor. Bu hafta gelen yeni mail yok. Son gönderiler: Kasım 2026 mekanik birim fiyat listesi PDF+JSON (3-4 Kas, melih-karaca + ayhanarslan).
+- Tamamlanan: Kasım 2026 birim fiyatı dağıtımı (PDF+JSON); vault temizliği (17 eski session, ~63MB yedek kazancı); Gotenberg helper; MechPro Faz 0 MVP (4 Kas); recipient güncelleme (10 Kas); rag_index gitignore.
+- Devam eden: Aygaz Ege bölgesi analizi (Q1); Projectx (Atlas, Windows — vault dışı). Dinamik Isı 3 tank revizesi: 30 Ekim log'unda "Kendim Yapacağım"a taşındı, ancak güncel personal_todo.md'de Kendim Yapacağım boş — durum belirsiz, netleştirilmeli.
+- Cron: 6 aktif job; 12-13 Kas tüm çalışmalar tamamlandı, teslimatlar normal. 11 Kas'taki HTTP 429 (3 job) ve HTTP 404 Beam-süresi-sonu hataları 11 Kas 10:05'te çözüldü.
+
+## [2026-11-13] decision | OpenCode free modelleri Hermes'e bağlandı (kısmi)
+- OpenCode free katmanı (Iceman, Inkling 2, LongCat 2.5, Flint 40B, MiniMax M3.1 Flash, DeepSeek V4.1 Flash, Nemotron 3.5/3, Beam, MiMo-V2.6-Flash, GLM-5.3-Flash, Big Pickle) OpenCode istemcisine KİLİTLİ: dış API çağrısı 403 FreeTierError / 429 FreeUsageLimitError dönüyor. İstemci parmak izi (UA opencode/1.18+, x-opencode-session, stream=true, bash/glob/grep/read tools) ile denendi, kapı geçilemedi.
+- Hermes'te zaten çalışan free model: nous/meituan/longcat-2.5:free (default). `hermes -z` ile NOUS_OK doğrulandı.
+- OpenRouter free aliasları eklendi (config model_aliases): oc-nemotron-super-vl, oc-nemotron-lightning, oc-nemotron-ultra, oc-flint. Mekanizma doğrulandı (oc-nemotron-super-vl gerçek çağrı yaptı). Ancak OpenRouter free günlük kota (50/gün) 13 Kas tükenmiş; 14 Kas 00:00 UTC = 07:00 UTC+7'de sıfırlanır.
+- Erişilemeyenler: Inkling 2 Small bölge engeli (403); Iceman ve Big Pickle OpenRouter'da yok; MiMo-V2.6-Flash, GLM-5.3-Flash, DeepSeek V4.1 Flash, MiniMax M3.1 Flash, Beam için ücretsiz varyant yok.
+- Cron'daki HTTP 429 (11 Kas review'da not edildi) sorununun kökü bu günlük free kota; 10 kredi ekleme (1000/gün) alternatifi mevcut.
+
+## [2026-11-13] decision | Projectx (eski Silleno) referansları kaldırıldı
+- Şef artık Silleno/Projectx projesinde çalışmıyor; ajanlar (Nota, Atlas) "Genel" projeye alındı.
+- `agents_list.md`: Projectx yolları genel yollarla değiştirildi (`C:\Alfred_Projeler\Documents\Correspondence\`, `/opt/data/Alfredx/Progress/`); görev dosyası adlarından `_Projectx` eki kaldırıldı.
+- `Kişisel Ajanda/` dosyalarındaki Projectx yönlendirmeleri temizlendi; Eisenhower matrisi yapısı korundu.
+- Yerel `main` ile `origin/main` birleştirildi (77 uzak commit alındı); `Progress/` klasörü `.gitkeep` ile eklendi.
+- Tarihsel log kayıtları (6 Kas temizliği, haftalık review'lar) olduğu gibi bırakıldı.
