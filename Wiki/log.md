@@ -138,3 +138,10 @@
 - Tamamlanan: Vault temizliği, Gotenberg helper, recipient güncelleme, MechPro Faz 0 MVP (4 Kas).
 - Devam eden: Aygaz Ege bölgesi analizi (Q1); Dinamik Isı 3 tank revizesi (Kendim Yapacağım); Projectx (Atlas, Windows).
 - Cron: 6 aktif job. ⚠️ "Mekanik Birim Fiyat Aylık Kontrol" son çalışmada HTTP 429 (free-models-per-day limit); "Sabah Ozeti" HTTP 404 (Beam free period ended) — recovered. Model erişimi/limit sorunu bu hafta tekrarlandı.
+
+## [2026-11-13] weekly-review | Haftalık Review (Otomatik)
+- Vault (son 7 gün): 5 commit (7-11 Kas) — ancak son review'dan (11 Kas 10:32) bu yana 0 yeni commit. Git: temiz, origin/main ile senkron. Öne çıkanlar: egthakan@hotmail.com PDF-only recipient eklendi (10 Kas); rag_index.pkl .gitignore'a alındı ve kaldırıldı (7 Kas); 6 Kas vault temizliği önceki review'da özetlendi.
+- AgentMail: 1 okunmamış mesaj — "Algılama kontrol" (Mete HAN / rakish210@gmail.com, 27 Ekim) → 17 gündür cevap bekliyor; yanıt bekleniyor. Bu hafta gelen yeni mail yok. Son gönderiler: Kasım 2026 mekanik birim fiyat listesi PDF+JSON (3-4 Kas, melih-karaca + ayhanarslan).
+- Tamamlanan: Kasım 2026 birim fiyatı dağıtımı (PDF+JSON); vault temizliği (17 eski session, ~63MB yedek kazancı); Gotenberg helper; MechPro Faz 0 MVP (4 Kas); recipient güncelleme (10 Kas); rag_index gitignore.
+- Devam eden: Aygaz Ege bölgesi analizi (Q1); Projectx (Atlas, Windows — vault dışı). Dinamik Isı 3 tank revizesi: 30 Ekim log'unda "Kendim Yapacağım"a taşındı, ancak güncel personal_todo.md'de Kendim Yapacağım boş — durum belirsiz, netleştirilmeli.
+- Cron: 6 aktif job; 12-13 Kas tüm çalışmalar tamamlandı, teslimatlar normal. 11 Kas'taki HTTP 429 (3 job) ve HTTP 404 Beam-süresi-sonu hataları 11 Kas 10:05'te çözüldü.
