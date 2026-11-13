@@ -194,4 +194,5 @@
 - Servis: s6 longrun `/run/service/mail-forwarder/run` (hermes kullanıcısı, `/opt/hermes/.venv/bin/python3`). `s6-svscanctl -a /run/service` ile devreye alındı; ps ile doğrulandı.
 - Durum: `/opt/data/forwarder_status.json` ({ws_connected, last_event_at, last_forward_at, last_error, started_at}) + `agentmail_forwarder.py --status`. Günde bir kontrol Sabah Özeti'ne eklenecek (script kendini kontrol etmiyor).
 - Dedupe: `/opt/data/forwarder_seen.json` (son 1000 id) + `handled` label guard + fcntl lock (`/opt/data/forwarder.lock`).
-- Script: `Alfredx/scripts/agentmail_forwarder.py` (WebSocket-only). Testler: derleme OK, WS connect+subscribe OK, mock forward/dedupe/notify OK, dry-run forward endpoint OK. Gerçek mail gönderilmedi; test maili bekleniyor.
+- Script: `Alfredx/scripts/agentmail_forwarder.py` (WebSocket-only). Testler: derleme OK, WS connect+subscribe OK, mock forward/dedupe/notify OK, dry-run forward endpoint OK. Gerçek mail gönderilmedi.
+- Test notu (13 Kas ~16:36Z): İlk test maili "Acil" (Mete HAN / rakish210@gmail.com, created_at 16:36:42.635Z) servis abone olmadan ~1 saniye önce geldi; WS event'i yeniden oynatılmadığı için forward edilmedi. Servis şu an canlı ve abone; taze bir test maili ile uçtan uca doğrulama bekleniyor.
