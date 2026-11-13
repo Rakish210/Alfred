@@ -173,3 +173,9 @@
 - İki "Projeler" klasörünün neden ayrı olduğu netleşti: ikisi de **Windows'ta yaşayan** Projectx'in boş yertutucularıydı (`agents_list.md`'deki `C:\Alfred_Projeler\Documents\Correspondence\` yolu); 13 Kas kararıyla proje kalktı, tek konum `/opt/data/Alfredx/Progress/`.
 - **Bekleyenler (bir sonraki oturum):** (1) konteynerde boş `/opt/data/Projeler/` üst klasörü hâlâ duruyor; (2) `agents_list.md:59` hâlâ eski Windows yolunu gösteriyor — Projectx kalktığı için güncellenmeli.
 - Git: vault commit + push ile `origin/main` ile senkron.
+
+## [2026-11-13] decision | Dinamik Isı projesi tamamlandı + Algılama maili kapatıldı
+- Şef: Dinamik Isı 3 tank projesi revizesi TAMAMLANDI; personal_todo.md 'Tamamlanan Görevler' listesine eklendi.
+- AgentMail 'Algılama kontrol' (Mete HAN, 27 Ekim) artık yanıt gerektirmiyor; handled işaretli, unread 0. Kısa ping yanıtı gönderildi.
+- 'Bor verisi' diye bir veri seti YOK (şefin yazım hatası); Bor/Sıcak Su araması gereksiz bulundu.
+- MechPro/MechProX kalıntıları için tek tek silme onayı alınıyor: 4 aday (1 pycache + 3 /tmp PyQt6 arayüz dosyası). Henüz silinmedi.

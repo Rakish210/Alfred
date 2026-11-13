@@ -23,7 +23,7 @@
 ---
 
 ## Tamamlanan Görevler
-- (Şu an tamamlanan görev yok)
+- [x] Dinamik Isı 3 tank projesi revizesi (13 Kas 2026)
 
 ---
 
