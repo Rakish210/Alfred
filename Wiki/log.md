@@ -179,3 +179,9 @@
 - AgentMail 'Algılama kontrol' (Mete HAN, 27 Ekim) artık yanıt gerektirmiyor; handled işaretli, unread 0. Kısa ping yanıtı gönderildi.
 - 'Bor verisi' diye bir veri seti YOK (şefin yazım hatası); Bor/Sıcak Su araması gereksiz bulundu.
 - MechPro/MechProX kalıntıları için tek tek silme onayı alınıyor: 4 aday (1 pycache + 3 /tmp PyQt6 arayüz dosyası). Henüz silinmedi.
+
+## [2026-11-13] cleanup | MechPro kalıntıları silindi
+- Şef onayıyla 4 MechPro kalıntısı silindi: `/opt/data/.cache/hermes-pycache/opt/data/Alfred_Projeler/MechPro/` (main.py pycache) + `/tmp/main_embedded.py`, `/tmp/main_patched.py`, `/tmp/new_main.py` (Faz 0 MVP PyQt6 arayüz dosyaları).
+- `find / -xdev -iname '*mechpro*'` taraması boş; konteynerde MechPro-Izgara kalıntısı kalmadı.
+- Dokunulmadı: vault git geçmişi (MechPro commit'leri + silinmiş `Belgeler/MechPro_Roadmap.md` — geçmişte duruyor), `Wiki/log.md`, `/tmp/_chk.pyc` (MechPro değil), `/tmp/append.py`+`/tmp/patch.py` (krcsoft.tech), `/tmp/test_*.json` + `/tmp/oc_*.json` + `/tmp/or.json` + `/tmp/models.json` (CSB/model verisi, MechPro değil).
+- Ana makinede (srv2097541) MechPro dosyası yoktu; orası temiz.
