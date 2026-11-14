@@ -82,6 +82,29 @@ license: MIT
 - **İzlenecek:** `v3.9.0 LTS` çıkışı, ücretsiz katman kataloğundaki değişimler, güvenlik açığı geçmişi, bakıcı/finansman sürekliliği.
 - **Karar ölçütü:** Eğer ücretsiz katmanlarla (her ay 429 sınırına takılmadan) uzun oturumlar konusunda sorun sürerse, OmniRoute bu yükü üstlenebilir.
 
+## Test Sonuclari (14 Kas 2026)
+
+**Kurulum:** `/opt/omniroute-trial` (Docker Compose, yalnizca loopback 20128). Sağlayıcılar: **Gemini** (Google AI Studio) ve **OpenRouter** — ikisi de `active`. HuggingFace anahtarı yerel `.env`'de yok; GitHub Copilot OAuth türünde (dashboard akışı gerekir) için atlandı.
+
+**Ağ:** Hermes konteyneri `omniroute-trial_default` agına bağlandı; `http://omniroute:20128/v1` konteyner icinden **9 ms** health yanıtı veriyor. Hermes alias'i: `model_aliases.omni` (base_url + api_key + model `openrouter/recursive/flint-v1.0:free`).
+
+**Ölçümler** — aynı prompt ("Explain in one sentence why the sky is blue."):
+
+| Hat | Ölçüm biçimi | Sonuçlar | Token |
+|---|---|---|---|
+| A) Direkt OpenRouter (`recursive/flint-v1.0:free`) | 3 çağrı, uçtan uca | 1173 / 1671 / 1200 ms | 12 / 80 |
+| C) OmniRoute üstünden (aynı model) | 3 çağrı, uçtan uca | 793 / 956 / 836 ms | 12 / 80 |
+| B) Hermes → OmniRoute (alias) | 3 oturum | Süre 9 / 5 / 6 sn | 3/3 basarılı |
+| Referans: Nous/longcat (mevcut hat) | 3 oturum | Süre 9 / 5 / 8 sn | 3/3 basarılı |
+
+**Yorumlar:**
+- Kısa isteklerde OmniRoute **ek gecikme yaratmadı** (ölçümlerde direktine göre daha hızlı; kuyruk/yanıt süresi dalgalanması payı var).
+- Sıkıştırma tasarrufu kısa prompt'ta **görünmedi** (token'lar birebir aynı); fayda uzun/tool-yoğun oturumlarda beklenmeli.
+- Önceki "çalıştı" izlenimi **yanlıştı**: geçersiz model ID'si (`openrouter/meituan/longcat-2.5:free`) hata yanıtını gizlemiş; doğrulama her zaman mesaj içeriğiyle yapılmalı.
+- `auto` tek seferde 119 sn'lik yavaş bir Gemini reasoning modeli seçmişti; hızlı rota için açık model veya combo kullanmak gerekiyor.
+
+**Karar:** Altyapı ve bağlantı kanıtlandı. Öneri: alias aktif kalsın; performans kararı uzun oturum ölçümüne bağlı.
+
 ## Bağlantılar
 
 - [[index|Wiki Indexi]]

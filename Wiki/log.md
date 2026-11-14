@@ -225,3 +225,13 @@
 - Sep isteğiyle `cheaper-inference/OmniRoute` (v3.8.54) incelendi; rapor `Wiki/comparisons/omniroute-degerlendirmesi.md` olarak arsivlendi, `Wiki/index.md` guncellendi.
 - Ozet: 393 saglayici (153'u katalogda ucretsiz), 21 yonlendirme stratejisi, 3 katmanli resilience, 12 motorlu token sikistirma, kota izleme; MIT lisans, self-host, Hermes Agent destekli istemci.
 - Karar: kurulum YAPILMADI. Deneme/izleme adayi; riskler tek bakici + ek operasyon yuku.
+
+## [2026-11-14] infra | OmniRoute deneme kurulumu + Hermes alias + karsilastirma
+- `/opt/omniroute-trial` Docker Compose ile kuruldu (yalnizca loopback 20128); `omniroute` + `omniroute-redis` healthy, `--restart unless-stopped`.
+- Saglayicilar: **Gemini** (Google AI Studio) ve **OpenRouter** eklendi, ikisi `active`; HuggingFace anahtari yerel `.env`'de yok, GitHub Copilot OAuth oldugu icin atlandi.
+- Dashboard'a girmeden yonetim API'siyle saglayici eklendi ve `hermes` API anahtari olusturuldu; anahtar `/opt/omniroute-trial/hermes.key` (600 izinli, sohbete basilmadi).
+- Ag koprusu: `hermes-agent-qnsg-hermes-agent-1` konteyneri `omniroute-trial_default` agina baglandi; `http://omniroute:20128/v1` konteyner icinden **9 ms** health yaniti.
+- Hermes alias'i: `model_aliases.omni` (provider custom, base_url `http://omniroute:20128/v1`, model `openrouter/recursive/flint-v1.0:free`).
+- Karsilastirma (3'er olcum, ayni prompt): direkt OpenRouter 1173/1671/1200 ms; OmniRoute 793/956/836 ms; Hermes→OmniRoute 9/5/6 sn; Nous referans 9/5/8 sn. Tamam basarili, token'lar birebir ayni (kisa prompt'ta sikiştirma tasarrufu gozukmedi).
+- Uyari: onceki `omni` denemesi gecersiz model ID'si (`openrouter/meituan/longcat-2.5:free`) nedeniyle "basarili" gorunup aslinda hata yanitimiş; dogrulama mesaj icerigiyle yapilmali.
+- Rapor: `Wiki/comparisons/omniroute-degerlendirmesi.md` dosyasina "Test Sonuclari" bolumu eklendi.
