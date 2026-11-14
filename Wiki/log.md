@@ -204,3 +204,19 @@
 - Model: Telegram yanıtları `meituan/longcat-2.5:free` (provider nous).
 - Sabah Özeti'ne eklendi: (1) Mail forwarder durum satırı, (2) 'Bekleyen: Gateway restart' satırı.
 - Bekleyen iş: `display.busy_input_mode: queue` config'e yazıldı ama gateway bu ayarı başlangıçta okuyor; şef gateway restart'ı daha sonra yapacak. Restart'tan önce Sabah Özeti'nde 'Bekleyen' satırı görünecek.
+
+## [2026-11-14] decision | Buyuk disk temizligi (~3.3 GB) ve birim fiyat kurali
+- MUTFAKT mekanik tesisat teslimatlari silindi: DXF 267 MB + DWG x3 151 MB = 418 MB (ana makinedeki ayni projenin kalintilari da temizlendi).
+- Qt stack kaldirildi: PySide6 (673 MB) + PyQt6 (273 MB) + shiboken6 ~946 MB. Kullanim taramasi: hicbir aktif kod/skill/Hermes modulu kullanmiyor; MechPro GUI'den kalmisti.
+- pip cache temizlendi (`pip cache purge`): 538 MB.
+- libredwg cift kopyalari kaldirildi (~124 MB); yalnizca `lib/libredwg.so.0` korundu, `dwg2dxf --version` ile calistigi dogrulandi.
+- Ana makine `/tmp` temizlendi (~1.12 GB): libredwg kaynak agaci 769 MB, output.dxf 296 MB, input.dwg 53 MB, BOQ script/log kalintilari.
+- apt cache temizlendi (`apt-get clean`): 129 MB.
+- Konteyner `/tmp` temizlendi (~35 MB); calisma zamani ogeleri (`.X11-unix`, `hermes-runtime`, `lo_out`, `scratchpad`, `uv-*.lock`) korundu.
+- Bos dizinler silindi: ana makine `/opt/data/Alfredx/Projectx`, `/opt/data/scratch`, 0 bayt `.env`; konteyner `.curator_backups/`.
+- `attachments/` temizlendi: yinelenen Eylul PDF + 2026_09 JSON, Agustos PDF + 2026_08 JSON, eski ajanda sablon versiyonlari, "Pasted content" kalintilari.
+- **Birim fiyat kurali:** `/opt/data/Mekanik Birim Fiyat/` her zaman 6 dosya icerir (son 3 ayin PDF'si + JSON'u); birim fiyat dosyalari baska klasorde tutulmaz; yeni ay gelince en eski ay silinir. Cron'da rolling kurali zaten mevcuttu (dogrulandi, eklenmedi).
+- Cron prompt hatasi duzeltildi (job `5cb936df76d1`): mail script yolu `/opt/data/send_birim_fiyat_mail.py` -> `/opt/data/Alfredx/scripts/send_birim_fiyat_mail.py`.
+- Attachments'taki AgentMail API anahtari dosyasi: `.env` ve `config.yaml` aynalariyla hash'lerinin birebir esit oldugu dogrulandi; canli dogrulamada API HTTP 200 dondurduktan sonra silindi (yetene kaybi yok).
+- Temizlik disi tutulanlar (sef istegi / gerekli): `backups/`, `.cache/hermes-pycache`, `lsp/` (57 MB, LSP ozelligi onbellegi), `pw-browsers/` (aylik Playwright cron'u icin gerekli).
+- Disk: 18 GB -> 15 GB (%31).
