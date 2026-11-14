@@ -259,3 +259,11 @@
 - Lisans/risk notlari: LiteLLM MIT + `enterprise/` dizini ayri; Dify ozel Apache turevli (cok-kiraci kullanim kisitli); MaxKB GPL-3.0; deepseek-tokenizer lisanssiz/57★ (risk isaretli); Portkey (~6 ay) ve One API (~10 ay) son push tarihleri eski.
 - Elde cikarilanlar: n8n-nodes-deepseek (~20 ay stale), KAG (~9,5 ay), Youtu-GraphRAG (~9 ay), HuixiangDou (~12 ay); tarayici eklentileri/UI istemcileri kapsam disi tutuldu.
 - Deney sirasi onerisi: LiteLLM -> Mem0 -> smolagents -> RAGFlow/MaxKB -> Cline/Continue -> Portkey/One API; LiteLLM OmniRoute trial olcum metodolojisiyle karsilastirilabilir.
+
+## [2026-11-14] infra | LiteLLM deneme kurulumu + uc hatli karsilastirma
+- LiteLLM 1.109.1 (`ghcr.io/berriai/litellm:main-stable`) VPS `/home/deploy/litellm-trial` altinda kuruldu; ayri compose project, `omniroute-trial_default` agina external baglanti, host portu 127.0.0.1:20130, mem_limit 800m (RSS ~604 MB). Kók üretim (hermes-agent vb.) dokunulmadi.
+- Config: `gemini-fast` / `openrouter-gemini` / `quota-primary`; `quota-primary -> gemini-fast` fallback; `num_retries=1`. Redis/Postgres yok (Router durumu bellekte).
+- Ölçüm: W1/W2/W3 yükleri x5 (ana matris) + W2x4/W3x3 round-robin dogrulama. Temiz kosullarda LiteLLM en düsük medyan (W1 p50 765 ms vs direkt 2528 / OmniRoute 1092); OmniRoute en tutarli medyan (~1,1-2,1 sn).
+- Fallback/kota: OpenRouter haftalik kota bitmis (403, reset 16 Kas) — LiteLLM fallback'li cagri 3,2-3,6 sn'de basarili; OmniRoute hata sizdirmadan rotaliyor ama ölü hedefler yüzünden 4 cagridan 2'sinde 120 sn istemci timeout'u. Direkt hatta 503 "high demand" ve 72,6 sn sicrama gozlendi.
+- Token: prompt token'lari birebir ayni (gecitler sikistirma yapmiyor); OmniRoute reasoning token üretiyor (W2 196 vs ~105) ve kücük max_tokens'ta bos yanit verebiliyor. LiteLLM'nin kendi rpm=15 siniri kuyruk yaratabiliyor (p95 54 sn).
+- Rapor: `Wiki/comparisons/litellm-omniroute-direkt-karsilastirma.md`; `Wiki/index.md` guncellendi (toplam sayfa 4 -> 5). Benchmark scripti: `scripts/litellm_karsilastirma_bench.py`.
