@@ -252,3 +252,10 @@
 - Karar: OmniRoute one cikarilmadi; deneme kurulumu (`/opt/omniroute-trial`, loopback 20128) ve testler tamamlandi. Uretimde birincil hat (nous/OpenRouter direkt) korunur; OmniRoute **yedek/acil durum rotasi** olarak bekletilir (`hermes-fast` hizli rota alias'i ile kullanilabilir).
 - Gerekce: uzun oturum p50 1690 ms (direkt 663 ms), ucretsiz gunluk kota 50/gun ve sikiştirma `tokens-in`'i degistirmiyor; yani birincil rota avantaji saglamiyor.
 - Sikistirma testleri ertelendi: kota/token verisi net bicimde olcmeye devam edilmeden yeni deneye gerek yok; ihtiyac olursa trial kurulumundan tekrar baslanir.
+
+## [2026-11-14] note | DeepSeek denenecekler kilavuzu
+- `awesome-deepseek-integration` analizinin eyleme donuk kismi: listeden **14 aktif proje** secildi; her biri GitHub REST API ile tek tek canlilik dogrulamasi gecti (yildiz, son push, arsiv durumu, lisans). Sayfa `Wiki/comparisons/deepseek-denenecekler-kilavuzu.md`, `Wiki/index.md` guncellendi (toplam sayfa 3 -> 4).
+- Kategoriler: gateway/proxy 3 (LiteLLM, Portkey Gateway, One API); agent framework/CLI 5 (smolagents, Cline, Continue, DB-GPT, BotSharp); baglam/bellek/RAG/token 6 (Mem0, RAGFlow, MaxKB, DeepSearcher, Dify, deepseek-tokenizer).
+- Lisans/risk notlari: LiteLLM MIT + `enterprise/` dizini ayri; Dify ozel Apache turevli (cok-kiraci kullanim kisitli); MaxKB GPL-3.0; deepseek-tokenizer lisanssiz/57★ (risk isaretli); Portkey (~6 ay) ve One API (~10 ay) son push tarihleri eski.
+- Elde cikarilanlar: n8n-nodes-deepseek (~20 ay stale), KAG (~9,5 ay), Youtu-GraphRAG (~9 ay), HuixiangDou (~12 ay); tarayici eklentileri/UI istemcileri kapsam disi tutuldu.
+- Deney sirasi onerisi: LiteLLM -> Mem0 -> smolagents -> RAGFlow/MaxKB -> Cline/Continue -> Portkey/One API; LiteLLM OmniRoute trial olcum metodolojisiyle karsilastirilabilir.
