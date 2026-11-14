@@ -240,4 +240,15 @@
 - **Hizli rota:** `hermes-fast` combo olusturuldu (id `6ace6645-fa11-4c13-8a6b-c17d124d8014`, strateji `priority`, 6 hedef: nemotron lightning > flint > gemini flash preview > ernie flash > gemini 3.1 flash-lite > ling flash). Dogrulandi: dogru cevap + gecikme; fallback (bozuk ilk hedef -> ikinci hedef) kanitlandi; OpenRouter kotasi bitince otomatik Gemini'ye dusme gozlendi. Probe combo'lar silindi.
 - **Uzun oturum:** 16 turluk oturumda (son tur 35,4k prompt token) direkt vs OmniRoute: avg 1410 vs 1691 ms, p50 663 vs 1690 ms, p95 3121 vs 2546 ms; prompt token'lari birebir ayni. OpenRouter denemesinde (flint) 12 turdan 7'si tamamlandi; sonra ucretsiz gunluk kota (50/gun) tukendi: direkt aninda 429, OmniRoute 23-33 sn yeniden denemeden sonra 429.
 - **Sikistirma:** `enabled:false / defaultMode:off` oldugu dogrulandi; gecici olarak acip tekrarlayici JSON yukuyle denendiginde `tokens-in` degismedi (rtk kapali, lite+caveman etkisiz), ayarlar eski haline donduruldu.
-- Rapor: `Wiki/comparisons/omniroute-hizli-rota-ve-uzun-oturum.md`; index ve ana degerlendirme sayfasi guncellendi.
+- Rapor: `Wiki/comparisons/omniroute-hizli-rota-ve-uzun-oturum.md`; index ve ana degerlendirmesi sayfasi guncellendi.
+
+## [2026-11-14] note | awesome-deepseek-integration analizi
+- `deepseek-ai/awesome-deepseek-integration` (39.849★, 4.332 fork, CC0-1.0) salt-okunur derin analizi yapildi; rapor `Wiki/comparisons/awesome-deepseek-integration-analizi.md`, `Wiki/index.md` guncellendi (toplam sayfa 2 -> 3).
+- Bulgular: 218 kayit / 20 bolum basligi; 51 kayit depo-ici docs'a, 95 harici GitHub'a, 72 web/magaza-only baglanti; 3 yinelenen satir + cift 'RAG frameworks' basligi; ceviriler EN'nin %68-84'i kadar.
+- Bakim: 157 acik PR (201 acik konu dahil), son ~8 ayda neredeyse sifir commit, CONTRIBUTING/CODE_OF_CONDUCT/.github yok.
+- Orneklem: 33 dis repo tarandi; CodeGate arsivlenmis, AlfredWorkflow-DeepSeek/askanywhere/AIMatrices/bob/1chat stale, askanywhere+bob lisanssiz; chatgpt-on-wechat artik CowAgent, wp-ai-chat artik wujiit/wp-ai-chat.
+
+## [2026-11-14] decision | OmniRoute yedek rotada bekletilecek
+- Karar: OmniRoute one cikarilmadi; deneme kurulumu (`/opt/omniroute-trial`, loopback 20128) ve testler tamamlandi. Uretimde birincil hat (nous/OpenRouter direkt) korunur; OmniRoute **yedek/acil durum rotasi** olarak bekletilir (`hermes-fast` hizli rota alias'i ile kullanilabilir).
+- Gerekce: uzun oturum p50 1690 ms (direkt 663 ms), ucretsiz gunluk kota 50/gun ve sikiştirma `tokens-in`'i degistirmiyor; yani birincil rota avantaji saglamiyor.
+- Sikistirma testleri ertelendi: kota/token verisi net bicimde olcmeye devam edilmeden yeni deneye gerek yok; ihtiyac olursa trial kurulumundan tekrar baslanir.
