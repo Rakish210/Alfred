@@ -235,3 +235,9 @@
 - Karsilastirma (3'er olcum, ayni prompt): direkt OpenRouter 1173/1671/1200 ms; OmniRoute 793/956/836 ms; Hermes→OmniRoute 9/5/6 sn; Nous referans 9/5/8 sn. Tamam basarili, token'lar birebir ayni (kisa prompt'ta sikiştirma tasarrufu gozukmedi).
 - Uyari: onceki `omni` denemesi gecersiz model ID'si (`openrouter/meituan/longcat-2.5:free`) nedeniyle "basarili" gorunup aslinda hata yanitimiş; dogrulama mesaj icerigiyle yapilmali.
 - Rapor: `Wiki/comparisons/omniroute-degerlendirmesi.md` dosyasina "Test Sonuclari" bolumu eklendi.
+
+## [2026-11-14] infra | OmniRoute hizli rota + uzun oturum benchmark'i
+- **Hizli rota:** `hermes-fast` combo olusturuldu (id `6ace6645-fa11-4c13-8a6b-c17d124d8014`, strateji `priority`, 6 hedef: nemotron lightning > flint > gemini flash preview > ernie flash > gemini 3.1 flash-lite > ling flash). Dogrulandi: dogru cevap + gecikme; fallback (bozuk ilk hedef -> ikinci hedef) kanitlandi; OpenRouter kotasi bitince otomatik Gemini'ye dusme gozlendi. Probe combo'lar silindi.
+- **Uzun oturum:** 16 turluk oturumda (son tur 35,4k prompt token) direkt vs OmniRoute: avg 1410 vs 1691 ms, p50 663 vs 1690 ms, p95 3121 vs 2546 ms; prompt token'lari birebir ayni. OpenRouter denemesinde (flint) 12 turdan 7'si tamamlandi; sonra ucretsiz gunluk kota (50/gun) tukendi: direkt aninda 429, OmniRoute 23-33 sn yeniden denemeden sonra 429.
+- **Sikistirma:** `enabled:false / defaultMode:off` oldugu dogrulandi; gecici olarak acip tekrarlayici JSON yukuyle denendiginde `tokens-in` degismedi (rtk kapali, lite+caveman etkisiz), ayarlar eski haline donduruldu.
+- Rapor: `Wiki/comparisons/omniroute-hizli-rota-ve-uzun-oturum.md`; index ve ana degerlendirme sayfasi guncellendi.

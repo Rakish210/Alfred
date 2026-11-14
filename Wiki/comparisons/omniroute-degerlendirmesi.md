@@ -105,6 +105,8 @@ license: MIT
 
 **Karar:** Altyapı ve bağlantı kanıtlandı. Öneri: alias aktif kalsın; performans kararı uzun oturum ölçümüne bağlı.
 
+**Güncel (14 Kas 2026):** Hızlı rota (`hermes-fast` combo) tanımlandı ve uzun oturum benchmark'i yapıldı — bkz. [[omniroute-hizli-rota-ve-uzun-oturum]]. Özet: gateway ek gecikmesi ~1 sn (medyan), sıkıştırma varsayılan kapalı olduğu için token tasarrufu yok; OpenRouter ücretsiz kota duvarı (50/gün) asıl darboğaz.
+
 ## Bağlantılar
 
 - [[index|Wiki Indexi]]
