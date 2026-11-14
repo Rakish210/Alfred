@@ -220,3 +220,8 @@
 - Attachments'taki AgentMail API anahtari dosyasi: `.env` ve `config.yaml` aynalariyla hash'lerinin birebir esit oldugu dogrulandi; canli dogrulamada API HTTP 200 dondurduktan sonra silindi (yetene kaybi yok).
 - Temizlik disi tutulanlar (sef istegi / gerekli): `backups/`, `.cache/hermes-pycache`, `lsp/` (57 MB, LSP ozelligi onbellegi), `pw-browsers/` (aylik Playwright cron'u icin gerekli).
 - Disk: 18 GB -> 15 GB (%31).
+
+## [2026-11-14] note | OmniRoute degerlendirmesi
+- Sep isteğiyle `cheaper-inference/OmniRoute` (v3.8.54) incelendi; rapor `Wiki/comparisons/omniroute-degerlendirmesi.md` olarak arsivlendi, `Wiki/index.md` guncellendi.
+- Ozet: 393 saglayici (153'u katalogda ucretsiz), 21 yonlendirme stratejisi, 3 katmanli resilience, 12 motorlu token sikistirma, kota izleme; MIT lisans, self-host, Hermes Agent destekli istemci.
+- Karar: kurulum YAPILMADI. Deneme/izleme adayi; riskler tek bakici + ek operasyon yuku.

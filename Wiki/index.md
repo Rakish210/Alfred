@@ -1,12 +1,14 @@
 # Wiki Index
 
 > Content catalog. Every wiki page listed under its type with a one-line summary.
-> Last updated: 2026-10-24 | Total pages: 0
+> Last updated: 2026-11-14 | Total pages: 1
 
 ## Entities
 
 ## Concepts
 
 ## Comparisons
+
+- [[omniroute-degerlendirmesi]] — OmniRoute (393 sağlayıcılı AI ağ geçidi): ne olduğu, faydaları, riskleri ve bizim ortamımıza etkisi (14 Kas 2026)
 
 ## Queries
