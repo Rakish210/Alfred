@@ -56,7 +56,7 @@
   | Orta | gemini-2.5-pro |
   | Zor | reflection/beam-1.0-501b |
   | Çok Zor | gemini-2.5-pro veya ornith/ornith-1.5-122b |
-- **Kurallar:** Orijinal mektubu oku, ana noktaları çıkar, cevap taslağı hazırla (onay öncesi gönderme), teknik terimleri her dilde doğru kullan, mektupları `C:\Alfred_Projeler\Documents\Correspondence\` klasörüne kaydet
+- **Kurallar:** Orijinal mektubu oku, ana noktaları çıkar, cevap taslağı hazırla (onay öncesi gönderme), teknik terimleri her dilde doğru kullan, mektupları `/opt/data/Alfredx/Projeler/Correspondence/` klasörüne kaydet
 - **Skill:** technical-translation (görev sırasında gelişir)
 
 ---
@@ -74,7 +74,7 @@
   | Orta | upstage/solar-mini4 |
   | Zor | gemini-2.5-flash |
   | Çok Zor | gemini-2.5-pro |
-- **Görev Dosyaları:** `/opt/data/Alfredx/Progress/` (Vault içi)
+- **Görev Dosyaları:** `/opt/data/Alfredx/Projeler/Progress/` (Vault içi)
   - todo_list.md (aktif görevler)
   - completed.md (tamamlanan görevler)
   - milestones.md (milestone takibi)
