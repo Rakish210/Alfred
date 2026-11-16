@@ -286,3 +286,9 @@
 - **Test sonucu:** `hermes chat -q 'Kısaca kendini tanıt.' -m nvidia-lightning` → exit 0, süreç 6 sn (duvar 10,2 sn), **gerçek yanıt** alındı (Türkçe tanıt metni; `content` boş değil). `hermes fallback list` 3 girdiyi doğru gösteriyor; `config check` v51 ✓, `NVIDIA_API_KEY` ✓.
 - **Pitfall:** ham curl (max_tokens=80) `content: null` + 500 reasoning tok döndü — reasoning-first modellerde düşük bütçe tüketilirse görünür içerik kalmaz. Hermes kendi budget'iyle içerikli yanıt verdi; fallback için yeterli max_tokens önemli.
 - **Deneme koşulları (bilgi notu):** build.nvidia.com ücretsiz katmanında ~40 istek/dakika; denemeler tek oturumda ~10 çağrı yaptı. Bu koşullar üretim yükünü kapsamaz. Anahtar `.env`'de (70 kr), config'e kopyalanmadı — `key_env` referansı kullanıldı. Backup: `/opt/data/backups/config.yaml.bak.20261115_085453` (repo dışı).
+
+## [2026-11-16] maliyet | cost_tracker.py düzeltildi + günlük rapor
+- **Sorun:** `scripts/cost_tracker.py` `messages.token_count` sütununu topluyordu; bu sütun state.db'de **hep 0** olduğu için script her koşuda `Toplam token: 0 / Tahmini maliyet: $0.0000` döndürüyordu (boş rapor).
+- **Düzeltme:** script artık öncelikle `session_model_usage` (model bazlı, `estimated_cost_usd` dolu) tablosundan `input+output+reasoning` token ve `SUM(estimated_cost_usd)` okuyor; tablo yoksa/boşsa `sessions` fallback'i var. Faturalanmayan `cache_read_tokens` ayrı satırda gösteriliyor. Commit `4b2404c`, `main` push edildi.
+- **Gerçek veri (16 Kas 2026):** faturalanan token ~7,09 M (giriş 5,58 M + çıkış 0,93 M + reasoning 0,57 M), tahmini maliyet **$0,2677** (büyük kısmı `gemini-3-flash-preview`); cache okuma ~150 M (düşük tarifeli, ayrı). $1 eşiğinin altında → uyarı yok.
+- **Not:** `sessions` tablosunda 16/59 satırda `estimated_cost_usd` NULL; `session_model_usage` 98 satırın hepsinde dolu — rapor için usage tablosu daha güvenilir.
