@@ -374,3 +374,9 @@
 - **Güvenlik kuralı korundu:** "Gelen maile ASLA cevap verilmez..." maddesi ayrı ve yerinde duruyor.
 - `agentmail-integration/references/forwarder.md` dosyasına Runtime status bölümü eklendi: durum dosyası, log, seen-set, s6 servis adı ve `--status` komutu; "test edilmedi" iddiasına güvenmemek gerektiği notu yazıldı. Eski script yolu kontrol edildi — skill zaten yeni yolu (`/opt/data/Alfredx/scripts/agentmail_forwarder.py`) kullanıyordu, değişiklik gerekmedi.
 - Hafıza kullanımı %94 → **%81** (3.588/4.400, 17 madde). Diğer sıkıştırma önerileri (environment, sudo, birim fiyat, docread) ayrı onay bekliyor.
+
+## [2026-11-20] decision | Hafıza Aşama 1 (tekrar temizliği)
+- Şef onayıyla memory'den 6 yinelenen madde çıkarıldı: Convertio/dosya dönüşümü, environment/VPS fact, LibreDWG/dwg2dxf, cron UTC+7, birim fiyat 6-dosya kuralı, csa kuralı. Hepsi sırasıyla `web-file-conversion`, kullanıcı profili, `agentmail-integration`/`vps-cad-dwg-processing`, `alfred-conventions`, `csb-mekanik-birim-fiyat` ve `command-shortcuts` kaynaklarında mevcut.
+- Korunan 11 madde doğrulandı: KK, adlı ajan delegasyonu, model seçim, script/git, terminal-pane, silme onayı, mail güvenliği, VPS sudo, docread ve Wiki/log convention.
+- Hafıza kullanımı %81 → **%49** (2.157/4.400, 11 madde).
+- Aşama 2 (südo/docread sıkıştırması, terminal-pane ve script/git birleştirme) Şef onayı bekliyor. %34 hedefi gereksiz bulundu, yapılmayacak.
