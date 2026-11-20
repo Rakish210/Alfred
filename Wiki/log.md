@@ -303,3 +303,10 @@
 - `docread.py` 0.2.0: metin katmanı olmayan PDF sayfaları 300 dpi render + `rapidocr_onnxruntime` ile OCR; çıktıda `OCR ile okundu` imzası, satır sayısı ve ortal güven, düşük güven uyarısı. `--no-ocr` eklendi; motor yoksa/başarısızsa uyarı + boş sayfa, asla uydurma metin yok.
 - Gerçek taranmış test dosyası: `https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/main/tests/resources/skew.pdf` (76.013 bayt, 1 sayfa, 0 metin karakteri, 1 görüntü). `--pages 1` → 82 satır, ort. güven %91; `The LinnSequencer`, `Linn Electronics` ifadeleri görüntü transkripsiyonuyla doğrulandı. `--no-ocr` → uyarı ve boş sayfa.
 - Bağımlılık: `python3 -m pip install --user rapidocr_onnxruntime opencv-python-headless` (`libGL.so.1` hatası nedeniyle headlessopencv). Kasım 2026 CSB PDF'sinde regresyon testi exit 0, OCR imzası yok.
+
+## [2026-11-20] infra | docread Faz 2 tamamlandi (v0.3.0)
+- Yeni sifir-bagimlilikli okuyucular: PPTX (`zipfile`+XML `<a:t>`, `--slides`), CSV, HTML, ODT, EPUB ve HWPX (eni iyi cabayla). Eski `.doc/.ppt/.xls/.xlsb/.hwp/.dot/.rtf` icin acik "desteklenmiyor" uyarisi; carpma veya uydurma metin yok.
+- Yeni bayraklar: `--slides`, `--engine auto|rapidocr|marker`; v0.2.0 bayraklari (`--pages/--sheets/--max-chars/--no-ocr`) korundu.
+- marker-pdf kurulumu DENENDI ve BASARISIZ oldu: Python 3.14 icin Pillow cp314 wheel yok, kaynak derlemede jpeg header eksigi (`PIP_EXIT=1`). Sahte basari yok: `--engine marker` uyarı verip rapidocr'a dusiuyor; tam kurulum komutu uyarida yazili. 26 GB bos alan mevcut; sorun disk degil Python 3.14 uyumlulugu.
+- Dogrulama: py_compile, PPTX/CSV/HTML/ODT/EPUB/HWPX fixture'lari, legacy .doc uyarisi, taranmis PDF'de rapidocr OCR (82 satir, ort. %91) ve marker fallback, CSB PDF ve DOCX/XLSX regresyonu — tumu exit 0. v0.2.0 OCR govdesi v0.3.0 ile bayt bayt ayni.
+- Sonuc: opendockit eklentisi kurulmadi; yerel docread v0.3.0 vault'ta surumlu, Faz 0/1/2 tamamlandi.
