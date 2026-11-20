@@ -356,3 +356,9 @@
 - Nota'nın kalıcı hafızası olarak `/opt/data/Alfredx/ceviri/terminoloji.yaml` oluşturuldu; bu işte onaylanan terim ve üslup kuralları (КГУ, КГКП, ГРАМОТА, is awarded to, Tabigatty ayala, Education Department...) ve değişiklik geçmişi yazıldı.
 - Skill'ler: `technical-translation` oluşturuldu (Nota rolü + öğrenme döngüsü); `alfred-conventions` ve `ru-en-translation-docs` iş dağılımıyla güncellendi; `agents_list.md` Nota bölümü yeni skill ve glossary ile güncellendi.
 - Kural: her çeviri öncesi glossary okunur, her onaylı düzeltme sonrasında glossary'ye eklenir; bir sonraki iş sıfırdan öğrenmez.
+
+## [2026-11-20] decision | Delegasyon: adlı ajanlar ve şeffaf devir
+- Şef kararı: ajanlar için ayrı profil açılmaz, mevcut rol yapısı korunur. Her görev adlı ajanlara devredilir: Byte (hazırlık/kod), Nota (çeviri), Davinci (CAD), Atlas (takip).
+- Jenerik/leaf alt ajan yalnızca adlı ajan yetersizse ve Şef önceden onay verirse kullanılır.
+- Devrederken Şef'e ajan adıyla bilgi verilir: "Görev Byte ajanına devredildi." / "Görev Nota ajanına devredildi." — genel "alt ajana devredildi" ifadesi kullanılmaz.
+- `alfred-conventions` skill'i ve kalıcı hafıza bu kurala güncellendi.
