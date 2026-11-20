@@ -326,3 +326,8 @@
 - Çözüm (yerel, `--user`): surya 0.23.0 tekerleğinin METADATA'sında `pillow<11` → `pillow<14` ve `opencv-python-headless==4.11.0.86` → `>=4.11.0.86` değiştirilip `--no-deps` kuruldu; CPU torch (`torch<3,>=2.7.0`, pytorch cpu indeksi) ve ardından `marker-pdf` kuruldu. Sonuç: **marker-pdf 2.2.0**, torch 2.15.0+cpu, native Python 3.14 site-packages. `docread.py` değiştirilmedi.
 - Doğrulama: `docread.py scanned_test.pdf --pages 1 --engine marker` → exit 0, `motor: marker`, uyarı yok, gerçek OCR metni (`The LinnSequencer...`); CSB PDF'sinde `--engine rapidocr` çıktısı önceki v0.3.0 çıktısıyla bayt bayt aynı; Pillow 13.0.0 / cv2 5.1.0 / pymupdf / rapidocr importları sağlam.
 - Not: `pip check` tek uyarısı `rapidocr-onnxruntime requires opencv-python` (headless kurulu) — önceden var, çalışmayı etkilemiyor. `/opt/data/cache/scratch/marker-venv` (~1.4 GB, Python 3.12) artık gereksiz; silme onay bekliyor. Yamalı surya tekerleği de scratch'te; scratch 24 saat sonra temizlenir, gerekirse tarif buradan tekrarlanabilir.
+
+## [2026-11-20] infra | scratch temizligi: marker-venv silindi
+- Şef'in madde madde onayıyla yalnızca `/opt/data/cache/scratch/marker-venv` (1,4 GB, Python 3.12 uv sanal ortamı) silindi. Öncesinde gerçek dizin ve scratch içi yol doğrulandı.
+- Doğrulama: yol artık yok; native marker-pdf 2.2.0 (Python 3.14.9) import'u ve `docread.py --version` (0.3.0) exit 0. Scratch toplamı ~1,5 GB'tan **63 MB**'a indi; kalan MB mertebesindeki log/fixture/probe dosyaları 24 saatlik idle-prune'a bırakıldı, dokunulmadı.
+- Vault `git status` temiz; kurulum tarifi ve kararlar `Wiki/log.md`'de korunuyor.
