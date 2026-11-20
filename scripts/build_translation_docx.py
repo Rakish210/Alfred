@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build a 2-page translation .docx (original page + English page) from a JSON spec.
+"""Build a translation .docx from a JSON spec.
+
+Default: 2 pages (original page + English page) with a forced page break.
+``--single-page``: only the spec's ``page2`` blocks, printed as one page
+with no page-break paragraph.  All other behaviour is unchanged.
 
 The helper is deliberately generic: it never reads the certificate JPEGs and
 contains no document-specific text.  A caller supplies a JSON spec describing
@@ -16,7 +20,7 @@ Verification (on by default, disable with --no-verify):
   * docx_read.py --structure   (outline / counts as JSON)
   * docx_validate.py           (package health-check)
   * if GOTENBERG_URL is set: gotenberg_convert.py office -> PDF, then
-    PyMuPDF page_count must be exactly 2.
+    PyMuPDF page_count must be exactly 2 (1 with --single-page).
 
 Example spec (dummy text only -- replace with real content in the real task):
 
@@ -63,6 +67,7 @@ the same keys.
 Usage examples:
   python3 build_translation_docx.py spec.json --name dummy
   python3 build_translation_docx.py spec.json --name dummy --no-verify
+  python3 build_translation_docx.py spec.json --name dummy --single-page --verify
   python3 build_translation_docx.py --help
 """
 from __future__ import annotations
@@ -319,7 +324,7 @@ def get_pages(spec: dict):
     return p1, p2
 
 
-def build(spec: dict, output: Path) -> dict:
+def build(spec: dict, output: Path, single_page: bool = False) -> dict:
     page1, page2 = get_pages(spec)
     doc = Document()
 
@@ -344,21 +349,24 @@ def build(spec: dict, output: Path) -> dict:
         bind_font_on_style(dpf)
     doc.styles["Normal"].font.name = FONT
 
-    for block in page1:
-        add_block(doc, block)
+    # Backward-compatible default: page 1, a forced page break, then page 2.
+    # --single-page: print only page2 as one page; no break paragraph at all.
+    if not single_page:
+        for block in page1:
+            add_block(doc, block)
 
-    # Forced page break between the two pages (a dedicated break paragraph).
-    brk = doc.add_paragraph()
-    brk_run = brk.add_run()
-    brk_run.add_break(WD_BREAK.PAGE)
-    bind_font_on_run(brk_run)
+        brk = doc.add_paragraph()
+        brk_run = brk.add_run()
+        brk_run.add_break(WD_BREAK.PAGE)
+        bind_font_on_run(brk_run)
 
     for block in page2:
         add_block(doc, block)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(output))
-    return {"output": str(output), "page1_blocks": len(page1),
+    return {"output": str(output), "single_page": bool(single_page),
+            "page1_blocks": 0 if single_page else len(page1),
             "page2_blocks": len(page2)}
 
 
@@ -381,8 +389,10 @@ def count_page_breaks(docx_path: Path) -> int:
                             "[@" + qn("w:type") + "='page']"))
 
 
-def verify(output: Path, want_pdf: bool = True) -> dict:
+def verify(output: Path, want_pdf: bool = True, single_page: bool = False) -> dict:
     py = sys.executable
+    expected_pages = 1 if single_page else 2
+    expected_breaks = 0 if single_page else 1
     checks = []
 
     for flag in ("--text", "--structure"):
@@ -416,10 +426,10 @@ def verify(output: Path, want_pdf: bool = True) -> dict:
         gotenberg_error = "GOTENBERG_URL is not set; PDF verification skipped"
 
     breaks = count_page_breaks(output)
-    ok = (all(c["ok"] for c in checks) and breaks == 1 and
-          (page_count == 2 if (want_pdf and not gotenberg_error) else True))
+    ok = (all(c["ok"] for c in checks) and breaks == expected_breaks and
+          (page_count == expected_pages if (want_pdf and not gotenberg_error) else True))
     if want_pdf and page_count is not None:
-        ok = ok and page_count == 2
+        ok = ok and page_count == expected_pages
 
     # First readable lines of docx_read --text output, for a compact report.
     first_lines = []
@@ -428,7 +438,8 @@ def verify(output: Path, want_pdf: bool = True) -> dict:
         first_lines = text_check["stdout"].splitlines()[:4]
 
     return {"ok": bool(ok), "page_count": page_count,
-            "page_break_count": breaks, "checks": checks,
+            "expected_pages": expected_pages, "page_break_count": breaks,
+            "expected_page_breaks": expected_breaks, "checks": checks,
             "gotenberg_error": gotenberg_error,
             "docx_read_first_lines": first_lines,
             "pdf_path": str(pdf_path) if pdf_path.exists() else None}
@@ -441,9 +452,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="build_translation_docx.py",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        description=("Build a 2-page A4 .docx from a JSON spec: page 1 original "
-                     "text, page 2 translation, forced page break, Times New "
-                     "Roman bound on all four rFonts at style and run level."),
+        description=("Build an A4 .docx from a JSON spec. Default: page 1 original "
+                     "text, page 2 translation, forced page break. With "
+                     "--single-page: only page2 blocks, one page, no page break. "
+                     "Times New Roman bound on all four rFonts at style and run "
+                     "level."),
         epilog=("Spec example and accepted block types: see the module docstring "
                 "at the top of this file.\n"
                 "Output: /opt/data/Alfredx/Belgeler/Translate_RU-EN_<name>.docx\n"
@@ -459,6 +472,10 @@ def main(argv=None) -> int:
                     help="skip all verification after building")
     ap.add_argument("--no-pdf", dest="want_pdf", action="store_false", default=True,
                     help="verify docx only; do not convert to PDF even if GOTENBERG_URL is set")
+    ap.add_argument("--single-page", action="store_true", default=False,
+                    help="print only spec 'page2' as one page; no page-break "
+                         "paragraph; verification expects page_count == 1 and "
+                         "page_break_count == 0 (default: 2-page build unchanged)")
     args = ap.parse_args(argv)
 
     spec_path = Path(args.spec)
@@ -476,7 +493,7 @@ def main(argv=None) -> int:
     output = Path(args.out_dir) / f"Translate_RU-EN_{name}.docx"
 
     try:
-        built = build(spec, output)
+        built = build(spec, output, single_page=args.single_page)
     except Exception as exc:
         print(json.dumps({"ok": False, "error": f"build failed: {exc}"},
                          ensure_ascii=False), file=sys.stderr)
@@ -484,7 +501,7 @@ def main(argv=None) -> int:
 
     report = {"ok": True, **built}
     if args.verify:
-        v = verify(output, want_pdf=args.want_pdf)
+        v = verify(output, want_pdf=args.want_pdf, single_page=args.single_page)
         report["verify"] = v
         if not v["ok"]:
             report["ok"] = False

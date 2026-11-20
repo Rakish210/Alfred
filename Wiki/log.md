@@ -344,3 +344,9 @@
 - 1. sayfa: orijinal metin Kazakça kelimelerle birlikte birebir. 2. sayfa: yalnızca Rusça kısımlardan profesyonel İngilizce; Kazakça metin hiçbir çeviride tekrar edilmedi (sayfa2'de Kiril karakter 0).
 - Tek font Times New Roman (ascii/hAnsi/eastAsia/cs), tek renk (document.xml'de 0 `w:color`), görsel/arka plan/doğrulama PDF'i Belgeler'de yok; el yazısı imzalar literal `<Signature>` ile temsil edildi.
 - Kayıtlı belirsizlikler: kaşe/imza içi okunamadı; 3.jpeg Kazakça logo bulanık ( Şef referansı kullanıldı); 4.jpeg'de `Творческая личности` 1. sayfada orijinal bozuk hâliyle, İngilizcede `Creative Personality` olarak düzeltildi; okul adı varyantları 1. sayfada korundu, İngilizcede `Auazova` normalize edildi.
+
+## [2026-11-20] decision | Translate RU-EN: tek sayfa ve çeviri düzeltmeleri
+- 5 docx'in orijinal Rusça+Kazakça 1. sayfası tamamen kaldırıldı; her dosya yalnızca İngilizce çeviri sayfası (5/5 `page_count=1`, XML page-break=0).
+- `build_translation_docx.py` geriye uyumlu `--single-page` modu kazandı (varsayılan 2 sayfa davranışı korundu).
+- Şefin düzeltmeleri uygulandı: КГУ → `Communal State Institution`, КГКП → `Communal State Treasury Enterprise`; "is awarded to Anel Valikhanova..." dilbilgisi düzeltmeleri; 1'de ödül gerekçesi yeniden yazıldı; 3'te New Year's Ball cümlesi ve Most Creative Pair kategorisi; 4'te `Creative Individual and School Self-Government Leader`; 5'te `Tabigatty ayala` forum adı ve `Education Department for Ust-Kamenogorsk, East Kazakhstan Region` eklendi. İmzalar `<Signature>` olarak kaldı.
+- Doğrulama: 5/5 dosyada Kiril karakter 0, Times New Roman (4 rFonts), 0 renk, 0 görsel, Gotenberg+PyMuPDF `page_count=1`.
