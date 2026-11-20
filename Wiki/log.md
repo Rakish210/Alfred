@@ -380,3 +380,8 @@
 - Korunan 11 madde doğrulandı: KK, adlı ajan delegasyonu, model seçim, script/git, terminal-pane, silme onayı, mail güvenliği, VPS sudo, docread ve Wiki/log convention.
 - Hafıza kullanımı %81 → **%49** (2.157/4.400, 11 madde).
 - Aşama 2 (südo/docread sıkıştırması, terminal-pane ve script/git birleştirme) Şef onayı bekliyor. %34 hedefi gereksiz bulundu, yapılmayacak.
+
+## [2026-11-20] decision | Hafıza Aşama 2 (sıkıştırma)
+- VPS sudo maddesi kısaltıldı (dx/dc yardımcıları korundu), docread maddesi tek satıra indirildi (ayrıntılar Wiki/log.md ve skill'lerde), terminal-pane uyarısı kısaltıldı, script yönetimi + git sync tek maddeye birleştirildi.
+- Korunan 10 madde doğrulandı: KK, adlı ajan delegasyonu, model seçim, script/git, terminal-pane, silme onayı, mail güvenliği, VPS sudo, docread, Wiki/log convention.
+- Hafıza kullanımı %49 → **%36** (1.627/4.400, 10 madde). Önceki %55-60 hedef tahmininden daha düşük çıktı; Şef Aşama 3'ü istemediği için daha fazla sıkıştırma yapılmadı.
