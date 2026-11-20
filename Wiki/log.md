@@ -338,3 +338,9 @@
 - Dummy test: `page_count=2`, `page_break_count=1`, tüm kontroller exit 0. `/opt/data/Alfredx/Belgeler/` oluşturuldu; **5 gerçek çıktı üretilmedi, çeviri yapılmadı**.
 - Planlanan çıktı: `Translate_RU-EN_1.docx` … `Translate_RU-EN_5.docx`; 1. sayfa orijinal metin, 2. sayfa profesyonel İngilizce çeviri. Mevcut terim sözlüğü yok; tutarlılık için küçük bir sözlük kullanılacak. Dekoratif çerçeve/kaşe/logolar tek fontla birebir yapılamaz, ortalanma/boşlukla yaklaşık temsil edilecek.
 - Şef onayı bekleniyor; onay olmadan teslim dosyaları oluşturulmayacak.
+
+## [2026-11-20] decision | Translate RU-EN: 5 belge teslim edildi
+- `/opt/data/Alfredx/Belgeler/` altında `Translate_RU-EN_1.docx` … `Translate_RU-EN_5.docx` üretildi; her biri 2 sayfa (toplam 10 sayfa). Gotenberg→PDF + PyMuPDF ile 5/5 `page_count=2`, XML'de 1 zorunlu page-break.
+- 1. sayfa: orijinal metin Kazakça kelimelerle birlikte birebir. 2. sayfa: yalnızca Rusça kısımlardan profesyonel İngilizce; Kazakça metin hiçbir çeviride tekrar edilmedi (sayfa2'de Kiril karakter 0).
+- Tek font Times New Roman (ascii/hAnsi/eastAsia/cs), tek renk (document.xml'de 0 `w:color`), görsel/arka plan/doğrulama PDF'i Belgeler'de yok; el yazısı imzalar literal `<Signature>` ile temsil edildi.
+- Kayıtlı belirsizlikler: kaşe/imza içi okunamadı; 3.jpeg Kazakça logo bulanık ( Şef referansı kullanıldı); 4.jpeg'de `Творческая личности` 1. sayfada orijinal bozuk hâliyle, İngilizcede `Creative Personality` olarak düzeltildi; okul adı varyantları 1. sayfada korundu, İngilizcede `Auazova` normalize edildi.
