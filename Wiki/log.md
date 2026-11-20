@@ -298,3 +298,8 @@
 - PDF: pymupdf + pymupdf4llm, `--pages 1-3,5,8-`; metin katmanı olmayan sayfa uyarılır, OCR yok, uydurma metin üretilmez. DOCX: başlıklar/tablolar. XLSX: `--sheets` ve birleşik hücre değerlerinin satırlara tekrarı.
 - Doğrulama: 134 sayfalık Kasım 2026 CSB PDF'sinde `--pages 1-3,5` ve `--pages 130-140`, sentetik DOCX/XLSX ve `py_compile` — tümü exit 0. Alfred'in kendi testinde bulduğu `UYARI: None` hatası düzeltildi ve yeniden doğrulandı.
 - Karar: opendockit eklentisi kurulmadı (uvx yok, OCR yok); kendi sürümümüz vault'ta git ile sürümleniyor. Faz 1 OCR (rapidocr_onnxruntime veya vision_analyze fallback) ve Faz 2 marker-pdf/HWP için onay bekleniyor.
+
+## [2026-11-20] infra | docread Faz 1: OCR eklendi
+- `docread.py` 0.2.0: metin katmanı olmayan PDF sayfaları 300 dpi render + `rapidocr_onnxruntime` ile OCR; çıktıda `OCR ile okundu` imzası, satır sayısı ve ortal güven, düşük güven uyarısı. `--no-ocr` eklendi; motor yoksa/başarısızsa uyarı + boş sayfa, asla uydurma metin yok.
+- Gerçek taranmış test dosyası: `https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/main/tests/resources/skew.pdf` (76.013 bayt, 1 sayfa, 0 metin karakteri, 1 görüntü). `--pages 1` → 82 satır, ort. güven %91; `The LinnSequencer`, `Linn Electronics` ifadeleri görüntü transkripsiyonuyla doğrulandı. `--no-ocr` → uyarı ve boş sayfa.
+- Bağımlılık: `python3 -m pip install --user rapidocr_onnxruntime opencv-python-headless` (`libGL.so.1` hatası nedeniyle headlessopencv). Kasım 2026 CSB PDF'sinde regresyon testi exit 0, OCR imzası yok.

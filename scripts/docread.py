@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-"""docread - yerel PDF/DOCX/XLSX okuyucu (Faz 0). Çıktı: Markdown -> stdout.
+"""docread - yerel PDF/DOCX/XLSX okuyucu (Faz 1). Çıktı: Markdown -> stdout.
 
 Kullanım:
     python3 docread.py DOSYA [--pages 1-3,5] [--sheets "Sayfa1,2"] [--max-chars 20000]
+                        [--no-ocr]
 
     --pages   yalnızca PDF: 1-tabanlı sayfa listesi/aralığı (orn. "1-3,5,8-").
     --sheets  yalnızca XLSX: virgulle ayrilmis sayfa adlari veya 1-tabanlı indeksler.
     --max-chars N  N>0 ise çıktıyi güvenli bir satır sinirinda kirkar; 0 = sınırsız.
+    --no-ocr  PDF'de metin katmanı olmayan sayfalarin OCR'unu kapatir.
 
 Desteklenen uzantılar: .pdf, .docx, .xlsx (.xlsm).
-Yeni bağımlılık kurulmaz: yalnızca pymupdf / pymupdf4llm / python-docx /
-openpyxl ve standart kutuphane kullanilir. MCP veya yapılandırma değişmez.
 
-OCR BU FAZDA YOKTUR: metin katmanı olmayan PDF sayfalari icin acik uyari
-basılır; asla uydurma metin üretilmez. XLSX'te birleşmiş hücrelerin degeri
-kapsadığı tüm satırlara tekrarlanır (opendockit davranışı).
+OCR (Faz 1): metin katmanı olmayan ve görüntü içeren PDF sayfalari 300 dpi'da
+render edilip rapidocr_onnxruntime ile okunur; çıktıda "OCR ile okundu" imzası
+ve güven bilgisi basılır. OCR motoru yoksa/hatalıysa açık uyari basılır ve sayfa
+BOŞ bırakılır - asla uydurma metin üretilmez. pymupdf4llm'in kendi gizli OCR'i
+(use_ocr=False) kapatılır; böylece hangi metnin OCR'den geldiği bellidir.
+XLSX'te birleşmiş hücrelerin degeri kapsadığı tüm satırlara tekrarlanır.
+MCP veya yapılandırma değişmez.
 """
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ import re
 import sys
 from datetime import date, datetime
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 # --------------------------------------------------------------------------- #
@@ -47,6 +51,105 @@ def _quiet_pymupdf4llm():
         os.dup2(saved, 1)
         os.close(saved)
         os.close(devnull)
+
+
+# --------------------------------------------------------------------------- #
+# OCR (Faz 1) - yalnızca metin katmanı olmayan sayfalar için
+# --------------------------------------------------------------------------- #
+_OCR_DPI = 300
+_LOW_CONF = 0.60          # sayfa ortalaması için uyarı eşiği
+_LOW_LINE_CONF = 0.50     # tek satır için uyarı eşiği
+_OCR_ENGINE = None
+_OCR_TRIED = False
+_OCR_ERROR = ""
+
+
+def _get_ocr_engine():
+    """RapidOCR motorunu tembel olarak yükler; yoksa açık hata fırlatır."""
+    global _OCR_ENGINE, _OCR_TRIED, _OCR_ERROR
+    if _OCR_TRIED:
+        if _OCR_ENGINE is None:
+            raise RuntimeError("OCR motoru kullanılamıyor: " + _OCR_ERROR)
+        return _OCR_ENGINE
+    _OCR_TRIED = True
+    try:
+        with _quiet_pymupdf4llm():
+            from rapidocr_onnxruntime import RapidOCR
+
+            _OCR_ENGINE = RapidOCR()
+    except Exception as exc:
+        _OCR_ERROR = (
+            f"{type(exc).__name__}: {exc} | kurulum: "
+            "python3 -m pip install --user rapidocr_onnxruntime "
+            "opencv-python-headless"
+        )
+        raise RuntimeError("OCR motoru başlatılamadı: " + _OCR_ERROR) from None
+    return _OCR_ENGINE
+
+
+def _page_needs_ocr(page) -> bool:
+    """Metin katmanı yok ama görüntü var mı? (boş sayfa değil)."""
+    if page.get_text("text").strip():
+        return False
+    try:
+        if page.get_images(full=True):
+            return True
+    except Exception:
+        pass
+    try:
+        return bool(page.get_image_info())
+    except Exception:
+        return False
+
+
+def _ocr_page(page, engine):
+    """Sayfayı 300 dpi render edip OCR'lar. Uydurma yapmaz, hata fırlatabilir.
+
+    Donüş: (metin, ortalama_güven_0-1, satır_sayısı, düşük_güvenli_satır_sayısı)
+    """
+    import numpy as np
+    import pymupdf
+
+    pix = page.get_pixmap(dpi=_OCR_DPI, colorspace=pymupdf.csRGB, alpha=False)
+    img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(
+        pix.height, pix.width, pix.n
+    )
+    with _quiet_pymupdf4llm():
+        result, _elapse = engine(img)
+    if not result:
+        return "", 0.0, 0, 0
+    lines, scores, low = [], [], 0
+    for item in result:
+        try:
+            text = str(item[1]).strip()
+            score = float(item[2])
+        except (IndexError, TypeError, ValueError):
+            continue
+        if not text:
+            continue
+        lines.append(text)
+        scores.append(score)
+        if score < _LOW_LINE_CONF:
+            low += 1
+    if not lines:
+        return "", 0.0, 0, 0
+    return "\n".join(lines), sum(scores) / len(scores), len(lines), low
+
+
+def _pdf_markdown(doc, pages):
+    """pymupdf4llm ile Markdown üretir; onun gizli OCR'ini kapatır.
+
+    Eski pymupdf4llm sürümleri ``use_ocr`` bilmiyorsa ikinci deneme yapılır.
+    """
+    import pymupdf4llm
+
+    kwargs = {"pages": pages, "use_ocr": False}
+    with _quiet_pymupdf4llm():
+        try:
+            return pymupdf4llm.to_markdown(doc, **kwargs)
+        except TypeError:
+            kwargs.pop("use_ocr", None)
+            return pymupdf4llm.to_markdown(doc, **kwargs)
 
 
 def _cell(value) -> str:
@@ -109,7 +212,7 @@ def _parse_pages(spec: str, page_count: int):
 # --------------------------------------------------------------------------- #
 # PDF
 # --------------------------------------------------------------------------- #
-def read_pdf(path: str, pages_spec: str | None):
+def read_pdf(path: str, pages_spec: str | None, ocr_enabled: bool = True):
     import pymupdf
 
     doc = pymupdf.open(path)
@@ -117,35 +220,93 @@ def read_pdf(path: str, pages_spec: str | None):
         total = doc.page_count
         idxs, notes = _parse_pages(pages_spec or "", total)
         warnings = list(notes)
+        blocks, ocr_done = [], []
 
-        empty = [i + 1 for i in idxs if not doc[i].get_text("text").strip()]
-        if empty:
-            pages = ", ".join(str(p) for p in empty)
-            warnings.append(
-                f"{pages}. sayfa(lar) metin katmanı içermiyor (taranmış/görüntü "
-                "olabilir). Bu fazda OCR yoktur; metin uydurulmaz."
-            )
+        for i in idxs:
+            page = doc[i]
+            plain = page.get_text("text").strip()
 
-        text = None
-        try:
-            import pymupdf4llm
+            if plain:
+                # Normal metin katmanı: pymupdf4llm (kendi gizli OCR'i kapalı).
+                try:
+                    md = _pdf_markdown(doc, [i])
+                except Exception:
+                    md = ""
+                md = (md or "").strip()
+                blocks.append(md if md else plain)  # güvenli yedek, uydurma yok
+                continue
 
-            with _quiet_pymupdf4llm():
-                text = pymupdf4llm.to_markdown(doc, pages=idxs)
-        except Exception:
-            text = None
-        if not text or not text.strip():
-            # güvenli yedek: düz metin; boş sayfaya yine hiçbir şey yazılmaz
-            blocks = []
-            for i in idxs:
-                t = doc[i].get_text("text").strip()
-                if t:
-                    blocks.append(f"### Sayfa {i + 1}\n\n{t}")
-            text = "\n\n".join(blocks)
+            if not _page_needs_ocr(page):
+                blocks.append(
+                    f"### Sayfa {i + 1}\n\n_(Boş sayfa; metin katmanı ve görüntü yok.)_"
+                )
+                warnings.append(f"{i + 1}. sayfa boş (metin katmanı ve görüntü yok).")
+                continue
 
+            if not ocr_enabled:
+                blocks.append(
+                    f"### Sayfa {i + 1}\n\n_(OCR devre dışı; metin uydurulmaz.)_"
+                )
+                warnings.append(
+                    f"{i + 1}. sayfa metin katmanı içermiyor; --no-ocr olduğu için "
+                    "okunmadı (metin uydurulmaz)."
+                )
+                continue
+
+            try:
+                engine = _get_ocr_engine()
+                text, conf, nlines, low = _ocr_page(page, engine)
+            except Exception as exc:
+                blocks.append(
+                    f"### Sayfa {i + 1}\n\n_(OCR başarısız; sayfa boş bırakıldı, "
+                    "metin uydurulmaz.)_"
+                )
+                warnings.append(
+                    f"{i + 1}. sayfa OCR edilemedi ({type(exc).__name__}: {exc}); "
+                    "sayfa boş bırakıldı, metin uydurulmaz."
+                )
+                continue
+
+            if not text:
+                blocks.append(
+                    f"### Sayfa {i + 1}\n\n_(OCR ile metin bulunamadı; "
+                    "metin uydurulmaz.)_"
+                )
+                warnings.append(
+                    f"{i + 1}. sayfa görüntü içeriyor ama OCR ile metin "
+                    "bulunamadı; metin uydurulmaz."
+                )
+                continue
+
+            note = f"_OCR: {nlines} satır, ort. güven %{conf * 100:.0f}"
+            if low:
+                note += f", {low} düşük güvenli satır"
+            low_conf = conf < _LOW_CONF or low > 0
+            heading = f"### Sayfa {i + 1} — OCR ile okundu"
+            if low_conf:
+                heading += " (DÜŞÜK GÜVEN)"
+            block = f"{heading}\n\n{note}\n\n"
+            if low_conf:
+                block += (
+                    "> ⚠ **[docread] OCR UYARISI:** OCR sonucu düşük güvenli "
+                    f"(ort. %{conf * 100:.0f}, {low} satır <%{_LOW_LINE_CONF * 100:.0f}); "
+                    "metin hatalı olabilir, kaynakla kontrol edin.\n\n"
+                )
+                warnings.append(
+                    f"{i + 1}. sayfa OCR güveni düşük (ort. %{conf * 100:.0f}); "
+                    "sonuç kontrol edilmeli."
+                )
+            blocks.append(block + text)
+            ocr_done.append(i + 1)
+
+        text = "\n\n".join(blocks)
         meta = f"PDF | seçilen {len(idxs)}/{total} sayfa"
         if pages_spec and pages_spec.strip():
             meta += f" | --pages {pages_spec}"
+        if ocr_done:
+            meta += " | OCR: " + ", ".join(str(p) for p in ocr_done) + ". sayfa"
+        if not ocr_enabled:
+            meta += " | OCR kapalı"
         return text.rstrip() + "\n", warnings, meta
     finally:
         doc.close()
@@ -282,13 +443,16 @@ def read_xlsx(path: str, sheets_spec: str | None):
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="docread.py",
-        description="PDF/DOCX/XLSX dosyasını Markdown olarak stdout'a basar (Faz 0).",
+        description="PDF/DOCX/XLSX dosyasını Markdown olarak stdout'a basar (Faz 1).",
         epilog=(
             "Örnekler:\n"
             "  python3 docread.py rapor.pdf --pages 1-3,5 --max-chars 20000\n"
             '  python3 docread.py tablo.xlsx --sheets "Sayfa1,2"\n'
             "  python3 docread.py notlar.docx\n"
-            "\nOCR yoktur: metin katmanı olmayan sayfalar uyarılır, metin uydurulmaz."
+            "  python3 docread.py taranmis.pdf --pages 1 --no-ocr\n"
+            "\nMetin katmanı olmayan PDF sayfaları 300 dpi'da OCR ile okunur "
+            "('OCR ile okundu' imzası basılır). OCR yoksa/başarısızsa sayfa boş "
+            "bırakılır, metin uydurulmaz."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -306,6 +470,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="çıktıyi N karakterde kırp (0 = sınırsız, varsayılan)",
     )
     parser.add_argument(
+        "--no-ocr", action="store_true",
+        help="PDF'de metin katmanı olmayan sayfaların OCR'unu kapat (boş bırak)",
+    )
+    parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
     return parser
@@ -321,7 +489,7 @@ def main(argv=None) -> int:
     ext = os.path.splitext(path)[1].lower()
     try:
         if ext == ".pdf":
-            content, warnings, meta = read_pdf(path, args.pages)
+            content, warnings, meta = read_pdf(path, args.pages, not args.no_ocr)
         elif ext == ".docx":
             content, warnings, meta = read_docx(path)
             if args.pages:
