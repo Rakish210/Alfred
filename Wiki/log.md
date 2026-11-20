@@ -362,3 +362,9 @@
 - Jenerik/leaf alt ajan yalnızca adlı ajan yetersizse ve Şef önceden onay verirse kullanılır.
 - Devrederken Şef'e ajan adıyla bilgi verilir: "Görev Byte ajanına devredildi." / "Görev Nota ajanına devredildi." — genel "alt ajana devredildi" ifadesi kullanılmaz.
 - `alfred-conventions` skill'i ve kalıcı hafıza bu kurala güncellendi.
+
+## [2026-11-20] infra | Maliyet raporu düzeltildi (uydurma tarife kaldırıldı)
+- `cost_tracker.py`: `$3/1M` varsayılan tarife tamamen kaldırıldı. Maliyet önce `actual_cost_usd`, yoksa `estimated_cost_usd`; hepsi 0 ve modeller `*:free` ise `$0.0000 (ücretsiz modeller)` yazılıyor. DB `mode=ro` açılıyor, `--db` test argümanı eklendi.
+- Rapor artık UTC+7 bazında üç bölüm: GÜNLÜK (son 24 saat), HAFTALIK (ISO hafta + Pazartesi–Pazar aralığı), AYLIK (ay adı-yıl). Her bölümde token dökümü, maliyet, ücretli model varsa model/provider/token/maliyet detayı ve `cost_status` eksikliği uyarısı.
+- Gerçek tarife yalnızca yerel kaynaktan (`/opt/hermes/agent/usage_pricing.py::_OFFICIAL_DOCS_PRICING`, `models_pricing.py`, `model_cost_guard.py`); eşleşme yoksa 'tarife bilgisi yerel kaynakta yok' deniyor, birim fiyat uydurulmuyor. Sentetik testte gpt-4o için $2.50/$10.00/1M doğru okundu; bilinmeyen ücretli modelde 'tarife yok' yazıldı.
+- Cron prompt'u (`c957c165cd2f`) güncellendi: script çıktısını değiştirmeden, kırpmadan/özetlemeden gönderiyor. Gerçek DB doğrulaması: tüm bölümler $0.0000, ücretli model yok. 19 Kasım'daki $1.3487 sahte uyarı artık oluşmaz.
