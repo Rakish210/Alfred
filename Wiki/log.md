@@ -331,3 +331,10 @@
 - Şef'in madde madde onayıyla yalnızca `/opt/data/cache/scratch/marker-venv` (1,4 GB, Python 3.12 uv sanal ortamı) silindi. Öncesinde gerçek dizin ve scratch içi yol doğrulandı.
 - Doğrulama: yol artık yok; native marker-pdf 2.2.0 (Python 3.14.9) import'u ve `docread.py --version` (0.3.0) exit 0. Scratch toplamı ~1,5 GB'tan **63 MB**'a indi; kalan MB mertebesindeki log/fixture/probe dosyaları 24 saatlik idle-prune'a bırakıldı, dokunulmadı.
 - Vault `git status` temiz; kurulum tarifi ve kararlar `Wiki/log.md`'de korunuyor.
+
+## [2026-11-20] decision | Translate RU-EN görevi hazırlığı (onay bekliyor)
+- `attachments/Translate RU-EN.zip` içindeki 5 JPEG (1-5.jpeg, 1200x1600) analiz edildi: Kazakça/Rusça karışık `Грамота/Мадактама` takdir belgeleri; süslü çerçeve, logo, kaşe ve el yazısı imzalar. Metin çıkarma yolu `vision_analyze`; `rapidocr` Kiril'de 0 satır okudu, güvenilmez.
+- Hazırlık: `/opt/data/Alfredx/scripts/build_translation_docx.py` eklendi. A4, 20 mm marj, zorunlu page break, Times New Roman dört `rFonts` alanında (ascii/hAnsi/eastAsia/cs) hem stil hem run seviyesinde; doğrulama `docx_read`/`docx_validate`/Gotenberg→PDF + `page_count==2`.
+- Dummy test: `page_count=2`, `page_break_count=1`, tüm kontroller exit 0. `/opt/data/Alfredx/Belgeler/` oluşturuldu; **5 gerçek çıktı üretilmedi, çeviri yapılmadı**.
+- Planlanan çıktı: `Translate_RU-EN_1.docx` … `Translate_RU-EN_5.docx`; 1. sayfa orijinal metin, 2. sayfa profesyonel İngilizce çeviri. Mevcut terim sözlüğü yok; tutarlılık için küçük bir sözlük kullanılacak. Dekoratif çerçeve/kaşe/logolar tek fontla birebir yapılamaz, ortalanma/boşlukla yaklaşık temsil edilecek.
+- Şef onayı bekleniyor; onay olmadan teslim dosyaları oluşturulmayacak.
