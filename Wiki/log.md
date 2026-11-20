@@ -292,3 +292,9 @@
 - **Düzeltme:** script artık öncelikle `session_model_usage` (model bazlı, `estimated_cost_usd` dolu) tablosundan `input+output+reasoning` token ve `SUM(estimated_cost_usd)` okuyor; tablo yoksa/boşsa `sessions` fallback'i var. Faturalanmayan `cache_read_tokens` ayrı satırda gösteriliyor. Commit `4b2404c`, `main` push edildi.
 - **Gerçek veri (16 Kas 2026):** faturalanan token ~7,09 M (giriş 5,58 M + çıkış 0,93 M + reasoning 0,57 M), tahmini maliyet **$0,2677** (büyük kısmı `gemini-3-flash-preview`); cache okuma ~150 M (düşük tarifeli, ayrı). $1 eşiğinin altında → uyarı yok.
 - **Not:** `sessions` tablosunda 16/59 satırda `estimated_cost_usd` NULL; `session_model_usage` 98 satırın hepsinde dolu — rapor için usage tablosu daha güvenilir.
+
+## [2026-11-20] infra | Yerel docread okuyucusu (Faz 0)
+- `/opt/data/Alfredx/scripts/docread.py` eklendi: PDF/DOCX/XLSX → Markdown, tek argparse CLI; yeni bağımlılık, MCP veya config değişikliği yok.
+- PDF: pymupdf + pymupdf4llm, `--pages 1-3,5,8-`; metin katmanı olmayan sayfa uyarılır, OCR yok, uydurma metin üretilmez. DOCX: başlıklar/tablolar. XLSX: `--sheets` ve birleşik hücre değerlerinin satırlara tekrarı.
+- Doğrulama: 134 sayfalık Kasım 2026 CSB PDF'sinde `--pages 1-3,5` ve `--pages 130-140`, sentetik DOCX/XLSX ve `py_compile` — tümü exit 0. Alfred'in kendi testinde bulduğu `UYARI: None` hatası düzeltildi ve yeniden doğrulandı.
+- Karar: opendockit eklentisi kurulmadı (uvx yok, OCR yok); kendi sürümümüz vault'ta git ile sürümleniyor. Faz 1 OCR (rapidocr_onnxruntime veya vision_analyze fallback) ve Faz 2 marker-pdf/HWP için onay bekleniyor.
