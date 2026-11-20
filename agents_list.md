@@ -57,7 +57,9 @@
   | Zor | reflection/beam-1.0-501b |
   | Çok Zor | gemini-2.5-pro veya ornith/ornith-1.5-122b |
 - **Kurallar:** Orijinal mektubu oku, ana noktaları çıkar, cevap taslağı hazırla (onay öncesi gönderme), teknik terimleri her dilde doğru kullan, mektupları `/opt/data/Alfredx/Projeler/ProjeXXX/Correspondence/` klasörüne kaydet
-- **Skill:** technical-translation (görev sırasında gelişir)
+- **Skill:** technical-translation (kalıcı; bu dosya + glossary ile gelişir), ru-en-translation-docs (taranmış belge → Word akışı)
+- **Kalıcı hafıza:** `/opt/data/Alfredx/ceviri/terminoloji.yaml` — her çeviride okunur, her Şef onaylı düzeltmeden sonra güncellenir
+- **İş dağılımı:** hazırlık/betik/altyapı → **Byte**; çevirinin kendisi → **Nota**
 
 ---
 

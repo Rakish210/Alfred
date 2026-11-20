@@ -350,3 +350,9 @@
 - `build_translation_docx.py` geriye uyumlu `--single-page` modu kazandı (varsayılan 2 sayfa davranışı korundu).
 - Şefin düzeltmeleri uygulandı: КГУ → `Communal State Institution`, КГКП → `Communal State Treasury Enterprise`; "is awarded to Anel Valikhanova..." dilbilgisi düzeltmeleri; 1'de ödül gerekçesi yeniden yazıldı; 3'te New Year's Ball cümlesi ve Most Creative Pair kategorisi; 4'te `Creative Individual and School Self-Government Leader`; 5'te `Tabigatty ayala` forum adı ve `Education Department for Ust-Kamenogorsk, East Kazakhstan Region` eklendi. İmzalar `<Signature>` olarak kaldı.
 - Doğrulama: 5/5 dosyada Kiril karakter 0, Times New Roman (4 rFonts), 0 renk, 0 görsel, Gotenberg+PyMuPDF `page_count=1`.
+
+## [2026-11-20] decision | Çeviri işleri: Byte hazırlık, Nota çeviri + kalıcı öğrenme
+- Şef kararı: hazırlık/betik/altyapı işlerini **Byte**, tüm TR/EN/RU çeviri işlerini **Nota** yapacak; bu iki kategori için jenerik adsız alt ajan kullanılmayacak.
+- Nota'nın kalıcı hafızası olarak `/opt/data/Alfredx/ceviri/terminoloji.yaml` oluşturuldu; bu işte onaylanan terim ve üslup kuralları (КГУ, КГКП, ГРАМОТА, is awarded to, Tabigatty ayala, Education Department...) ve değişiklik geçmişi yazıldı.
+- Skill'ler: `technical-translation` oluşturuldu (Nota rolü + öğrenme döngüsü); `alfred-conventions` ve `ru-en-translation-docs` iş dağılımıyla güncellendi; `agents_list.md` Nota bölümü yeni skill ve glossary ile güncellendi.
+- Kural: her çeviri öncesi glossary okunur, her onaylı düzeltme sonrasında glossary'ye eklenir; bir sonraki iş sıfırdan öğrenmez.
