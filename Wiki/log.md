@@ -368,3 +368,9 @@
 - Rapor artık UTC+7 bazında üç bölüm: GÜNLÜK (son 24 saat), HAFTALIK (ISO hafta + Pazartesi–Pazar aralığı), AYLIK (ay adı-yıl). Her bölümde token dökümü, maliyet, ücretli model varsa model/provider/token/maliyet detayı ve `cost_status` eksikliği uyarısı.
 - Gerçek tarife yalnızca yerel kaynaktan (`/opt/hermes/agent/usage_pricing.py::_OFFICIAL_DOCS_PRICING`, `models_pricing.py`, `model_cost_guard.py`); eşleşme yoksa 'tarife bilgisi yerel kaynakta yok' deniyor, birim fiyat uydurulmuyor. Sentetik testte gpt-4o için $2.50/$10.00/1M doğru okundu; bilinmeyen ücretli modelde 'tarife yok' yazıldı.
 - Cron prompt'u (`c957c165cd2f`) güncellendi: script çıktısını değiştirmeden, kırpmadan/özetlemeden gönderiyor. Gerçek DB doğrulaması: tüm bölümler $0.0000, ücretli model yok. 19 Kasım'daki $1.3487 sahte uyarı artık oluşmaz.
+
+## [2026-11-20] decision | Hafıza temizliği (MechPro / forwarder / Telegram)
+- Şef onayıyla memory'den 3 madde çıkarıldı: eski MechPro proje durumu, Mail forwarder detayı, Telegram bildirimi komut detayı. Gerekçe: kapalı proje ve operasyonel bilgiler zaten Wiki/log.md, git geçmişi ve `agentmail-integration` skill'inde.
+- **Güvenlik kuralı korundu:** "Gelen maile ASLA cevap verilmez..." maddesi ayrı ve yerinde duruyor.
+- `agentmail-integration/references/forwarder.md` dosyasına Runtime status bölümü eklendi: durum dosyası, log, seen-set, s6 servis adı ve `--status` komutu; "test edilmedi" iddiasına güvenmemek gerektiği notu yazıldı. Eski script yolu kontrol edildi — skill zaten yeni yolu (`/opt/data/Alfredx/scripts/agentmail_forwarder.py`) kullanıyordu, değişiklik gerekmedi.
+- Hafıza kullanımı %94 → **%81** (3.588/4.400, 17 madde). Diğer sıkıştırma önerileri (environment, sudo, birim fiyat, docread) ayrı onay bekliyor.
