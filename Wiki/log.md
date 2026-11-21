@@ -385,3 +385,11 @@
 - VPS sudo maddesi kısaltıldı (dx/dc yardımcıları korundu), docread maddesi tek satıra indirildi (ayrıntılar Wiki/log.md ve skill'lerde), terminal-pane uyarısı kısaltıldı, script yönetimi + git sync tek maddeye birleştirildi.
 - Korunan 10 madde doğrulandı: KK, adlı ajan delegasyonu, model seçim, script/git, terminal-pane, silme onayı, mail güvenliği, VPS sudo, docread, Wiki/log convention.
 - Hafıza kullanımı %49 → **%36** (1.627/4.400, 10 madde). Önceki %55-60 hedef tahmininden daha düşük çıktı; Şef Aşama 3'ü istemediği için daha fazla sıkıştırma yapılmadı.
+
+## [2026-11-20] cleanup | Inbox temizligi: 33 mesaj silindi
+- Şef onayıyla `krc_info@agentmail.to` inbox'ı **tamamen temizlendi**: 33 mesajın 33'ü silindi.
+- Kapsam (önnce envanter listelenip tek kapsam onayı alındı): gelen 5 (Mete HAN — **"Acil"** dahil, "Acil" okunmamış olarak silindi; forward edilmemişti), forward 4, birim fiyat dağıtımı 23 (Ekim 17 + Kasım 6), yanıt 1 ("Re: Algılama kontrol").
+- Yöntem: `./node_modules/.bin/agentmail inboxes messages delete --inbox-id krc_info@agentmail.to --message-id <id>` (CLI, id'ler köşeli parantezli). Sonuç: **33/33 exit 0, 0 hata**. Silme kalıcı, geri alınamaz.
+- Doğrulama: `messages list` → kalan mesaj **0**, `count: 0`.
+- Yetki: mevcut anahtar `message_delete` yetkisine sahip (ilk deneme başarılı; 403 vermiyor).
+- Not: silme işlemi vault dışında (AgentMail kutusu) gerçekleşti; vault'a yalnızca bu kayıt eklendi.
