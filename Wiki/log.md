@@ -393,3 +393,20 @@
 - Doğrulama: `messages list` → kalan mesaj **0**, `count: 0`.
 - Yetki: mevcut anahtar `message_delete` yetkisine sahip (ilk deneme başarılı; 403 vermiyor).
 - Not: silme işlemi vault dışında (AgentMail kutusu) gerçekleşti; vault'a yalnızca bu kayıt eklendi.
+
+## [2026-11-21] research | Rakım / ilçe iklim verisi lisans ve mühendislik sınırları
+- Copernicus DEM GLO-30/GLO-90 "Full, Free & Open" lisansı: ücretsiz, dünya çapında, süresiz; çoğaltma/dağıtma/değiştirme hakkı var, **atıf zorunlu**. SRTM 1"/3" USGS: **Public Domain**, ücretsiz/ticari serbest, atıf takdiri. HGM/MGM ücretsiz indirilenleri ticari dışı; MGM arşiv verisi ticari amaçlı ücretli. Open-Meteo ücretsiz API **non-commercial** — ticari üründe ücretli plan gerekir.
+- DEM doğruluğu: GLO-30 <4 m LE90, SRTM 16 m LE90. ~100 m'de 1 m yükseklik hatası ≈0,12 hPa; 4 m DEM hatası ≈0,5 hPa ve psikrometride ≈0,02 kJ/kg. Baskın hata DEM değil **irtifa düzeltmesinin yapılmaması**: 1000 m'de deniz seviyesi grafiği W'yi 1,75 g/kg, h'yi 4,46 kJ/kg eksik hesaplar. Diğer riskler: koordinat yuvarlama (2 ondalık ≈1 km), DSM↔DTM, EGM2008/EGM96/elipsoid datum farkı, istasyon↔ilçe merkezi mesafesi.
+- HVAC/psikrometri için GLO-30 yeterli; tıbbi/havacılık/navigasyon/kadastro/kritik proses için tek başına değil. Her satırda `z_m_EGM2008`, `dem_kaynağı`, `datum`, `P_kPa`, `belirsizlik_bandi` tutulmalı.
+
+## [2026-11-21] decision | İlçe DH/KT/YT veri altyapısı görevi İPTAL
+- `Rakım.zip` incelendi: 973 satır, 16 kolon; DH/KT/YT **province_fallback** (il değerinin ilçelere kopyası), 965 kayıt bu yöntemle, Düzce'nin 8 ilçesi boş. `mgm_station_id` 973/973 boş, `mgm_validation_status=not_verified`, rakım OpenTopoData SRTM90m yaklaşık. "ASHRAE/TSE" etiketi hak edilmiyor; doğru ad: "ön boyutlandırma değeri".
+- DH/KT/YT tanımı: ASHRAE soğutma %0,4/%1/%2, ısıtma %99,6/%99 yıllık yüzdelikler; en az ~8-13 yıllık saatlik gözlem gerekir. DEM'den veya idari sınırdan üretilemez.
+- Erişim denetimi: MGM `/kurumsal/istasyonlarimiz.aspx` ölü (aspxerrorpath → ana sayfa); sadece `istasyon_no.pdf` (81 il no) açık. Bölge `gozlem-sebekesi` sayfalarında ~350 istasyon/koordinat var ama aktiflik/tarih yok. MEVBİS üyelikli, özel sektör ücretli, portal bakımda; anonim saatlik/günlük arşiv YOK. CDS ERA5-Land hesapsız değil (token gerekli). Open-Meteo Archive çalışıyor ama ticari üründe lisanssız. 973×3=2919 istasyon gerekir, Türkiye'de 1717 OMGİ var → **3 aday istasyon şartı sayısal olarak imkânsız**.
+- Şef görevi iptal etti. Sahte veri üretilmedi, teslim dosyası oluşturulmadı, vault/git değişmedi.
+
+## [2026-11-21] cleanup | İptal edilen görevin artefaktları ve ekler silindi
+- Scratch: `rakim_check` (ZIP kopyası), `byte_probe` (erişim probeleri), `dem_research` (doğruluk/PDF/hesap dosyaları) silindi; toplam ~17,5 MB.
+- Geçici kurulum: `numpy` 2.5.4 ve `rasterio` 1.5.2 (`--user`) yalnızca bu görev için kurulmuştu; kaldırıldı.
+- Ekler: `/opt/data/attachments/Rakım.zip`, `Pasted content (13.0 KB)` ve `Translate RU-EN.zip` Şef onayıyla silindi; `attachments/` boş. Kopyalar Şef'in yerel bilgisayarında.
+- Dokunulmadı: araçların `/opt/data/cache/web/` önbelleği, orijinal çeviri çıktıları (`Belgeler/Translate_RU-EN_*.docx`), script'ler ve vault git geçmişi. `git status --short` temiz.
