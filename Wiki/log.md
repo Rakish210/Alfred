@@ -424,3 +424,9 @@
 - 78/78 SKILL.md vault'ta, eski dizinde 0; yedekle `cmp` ile özdeş. Doğrulama: `skills_list`, `skill_view`, config, dosya sayımı.
 - Yan etki: `skills_list` kategori etiketleri `null`, `categories: []` oldu (katalog düzleşti); skill içerikleri ve erişim sağlam.
 - Geri alma: `hermes config set skills.create_dir ''` ve `cp -a /opt/data/skills_backup_20261123/. /opt/data/skills/`.
+
+## [2026-11-23] note | Oturum kapanışı ve kalan işler
+- Şef lokal bilgisayarı kapatmak için onay istedi; onay verildi. Kalan işlere sonra devam edilecek.
+- Bu oturum: Byte doğrulama döngüsü 4 skill'e işlendi; 78 skill vault'a taşındı (tek kaynak); `skills/KATALOG.md` 8 başlık + 78 madde eklendi. Push edilen commit'ler: `1334766`, `6d0ac6a`, `3cc8bde`.
+- Yedek: `/opt/data/skills_backup_20261123` (vault dışı). Hiçbir skill silinmedi, secret okunmadı/paylaşılmadı.
+- Kalan işler (sırayla): (1) `agentmail` ↔ `email/agentmail-integration` çakışması — öneri raporu hazır, Şef onayı bekliyor; (2) 4 macOS skill (`apple-notes`, `apple-reminders`, `findmy`, `imessage`) silme adayı — onay bekliyor; `sdlc-review` SİLİNMEMELİ (kanban toolset'i gerekli); (3) `skills_list` kategori etiketleri `null` — KATALOG.md geçici çözüm, kalıcı düzeltme araştırılmalı; (4) `cron/jobs.json` 6 job tanımı vault'a alınmadı; (5) `skills.create_dir` ayarı `/opt/data/config.yaml`'da, vault dışında — diğer Hermes instance'larında ayrıca ayar gerekir.
