@@ -410,3 +410,11 @@
 - Geçici kurulum: `numpy` 2.5.4 ve `rasterio` 1.5.2 (`--user`) yalnızca bu görev için kurulmuştu; kaldırıldı.
 - Ekler: `/opt/data/attachments/Rakım.zip`, `Pasted content (13.0 KB)` ve `Translate RU-EN.zip` Şef onayıyla silindi; `attachments/` boş. Kopyalar Şef'in yerel bilgisayarında.
 - Dokunulmadı: araçların `/opt/data/cache/web/` önbelleği, orijinal çeviri çıktıları (`Belgeler/Translate_RU-EN_*.docx`), script'ler ve vault git geçmişi. `git status --short` temiz.
+
+## [2026-11-23] decision | Byte doğrulama döngüsü skill'lere işlendi
+- Şef, aktif proje yokken Byte'ı güçlendirmek için doğrulama döngüsünü seçti: TDD + self-review + hata teşhis skill'leri sıkılaştırıldı.
+- `test-driven-development`: "Byte Doğrulama Döngüsü" TEST → KANIT → REVIEW → RAPOR; RED/GREEN/REFACTOR adımlarında gerçek terminal çıktısı kanıtı zorunlu.
+- `systematic-debugging`: hipotez → deney → kanıt; kanıtsız çözüm yasak; hata mesajı/stack trace/kod satırı isteme adımı.
+- `requesting-code-review`: Byte SELF-REVIEW CHECKLIST (diff, yan etki, secret, regression testi, test kanıtı, git checkpoint).
+- `quality-standards`: test sonucu/komut çıktısı uydurma yasak; `agents_list.md` Byte bölümüne protokol referansı eklendi.
+- Amaç: ücretsiz modellerde sezgi yerine doğrulanabilir kanıt. Ücretli modele geçilmedi, izin istenmedi.
