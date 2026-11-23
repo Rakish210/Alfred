@@ -1,0 +1,29 @@
+# Raising free-model output quality
+
+Use when the user wants a named agent's output to reach paid-model grade while staying on free models, or asks how to strengthen an agent before a concrete project exists.
+
+## Priority of levers (highest return first)
+
+1. **Persistent context** — one short context file (AGENTS.md / CLAUDE.md style) with architecture, taboos, test commands, recurring mistakes. Cheap models start cold; this file is their memory. Keep the main file short and move detail to `references/`, because long context degrades cheap models.
+2. **Verification loop** — require real command output as evidence: a failing test must be shown before implementation, GREEN is the minimum code that passes, REFACTOR reruns tests. Never treat a reported result as a result without its output.
+3. **Self-review** — diff-level checklist: side effects, secret leakage, regression test added, test evidence present, rollback point.
+4. **Decomposition** — plan → single-change step → test → commit. Keep architecture decisions with the user, or with a stronger model only on approval.
+5. **Measurement** — log model, prompt/skill, revision count and test pass rate per significant job; report which combination actually worked. Without this, improvement is impression.
+6. **Model routing** — mechanical work to the cheapest model; design and critical decisions to a stronger model only with approval.
+7. **Guardrails** — git checkpoint before edits; no forced history rewrites; ask before adding dependencies.
+
+## Procedure
+
+1. Inventory existing durable rules first — `/opt/data/Alfredx/agents_list.md`, relevant skills, any project context file. General rules often already exist; strengthen them instead of creating duplicates.
+2. If there is no active project, strengthen the general agent skills rather than a project-level context file.
+3. If the user has not picked a direction, offer one focused choice of lever and wait for the answer (standing preference; see `alfred-conventions`).
+4. Delegate the implementation to the owning named agent (code and infrastructure → Byte) with concrete acceptance criteria.
+5. Tighten skills in place: one canonical section plus one-line references from related skills. Do not create a new skill for each improvement.
+
+## Pitfalls
+
+- State the honest ceiling: a free model's judgment cannot be made identical to a paid model's; the realistic target is a large narrowing of the gap via evidence and process, not parity. Do not promise equivalence without that caveat.
+- Do not fabricate or paraphrase test results; the command output is the evidence.
+- For "does it already exist?" questions, inspect the files read-only before answering; report exactly what exists and what is missing rather than answering from memory.
+- Do not add a second copy of a lesson: search the skill and its references for the rule and strengthen the existing one.
+- A delegated agent's self-report is not verification; re-read the changed files before reporting success.

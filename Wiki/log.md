@@ -418,3 +418,9 @@
 - `requesting-code-review`: Byte SELF-REVIEW CHECKLIST (diff, yan etki, secret, regression testi, test kanıtı, git checkpoint).
 - `quality-standards`: test sonucu/komut çıktısı uydurma yasak; `agents_list.md` Byte bölümüne protokol referansı eklendi.
 - Amaç: ücretsiz modellerde sezgi yerine doğrulanabilir kanıt. Ücretli modele geçilmedi, izin istenmedi.
+
+## [2026-11-23] infra | 78 skill vault'a taşındı (tek kaynak)
+- Şef onayıyla Byte kontrollü geçiş yaptı: yedek `/opt/data/skills_backup_20261123`, `skills.create_dir=/opt/data/Alfredx/skills`, tek-skill testi (csb-mekanik-birim-fiyat) vault yolundan okundu.
+- 78/78 SKILL.md vault'ta, eski dizinde 0; yedekle `cmp` ile özdeş. Doğrulama: `skills_list`, `skill_view`, config, dosya sayımı.
+- Yan etki: `skills_list` kategori etiketleri `null`, `categories: []` oldu (katalog düzleşti); skill içerikleri ve erişim sağlam.
+- Geri alma: `hermes config set skills.create_dir ''` ve `cp -a /opt/data/skills_backup_20261123/. /opt/data/skills/`.

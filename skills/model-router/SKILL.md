@@ -1,0 +1,56 @@
+---
+name: model-router
+description: "Use when selecting an AI model by difficulty with fallback."
+version: 1.0.0
+author: Hermes Agent
+license: MIT
+metadata:
+  hermes:
+    tags: [model, router, fallback, free]
+    related_skills: [agentmail-integration, csb-mekanik-birim-fiyat, agentmail]
+---
+
+# Model Router
+
+## When to Use
+
+Use `/opt/data/model_router.py` when a task (cron job, agent run, script) needs to pick a model by difficulty and fall back on errors (context full, unreachable, timeout, API error). Alfred (the chat agent) itself does not switch models mid-session; routing applies to delegated task execution.
+
+## Gateway / proxy evaluation
+
+When comparing inference gateways (LiteLLM, OmniRoute, Portkey, One API...) against calling providers directly, or deciding whether a gateway layer is worth keeping, follow `references/gateway-evaluation.md`: isolated trial install, identical-workload benchmark matrix, tail-latency and quota behavior, RAM cost, and stop-vs-down backup practice.
+
+## Raising free-model output quality
+
+When the user wants free/cheap-model output to rival paid models without switching models, follow `references/free-model-quality.md` — the levers (context, verification, measurement) in priority order and how to delegate the work.
+
+## Standing rules
+
+- Free models: full freedom, no notification needed. Aim for best quality.
+- Paid models: never switch without explicit user approval.
+- Model tables per agent/difficulty live in `/opt/data/Alfredx/agents_list.md` and are mirrored in `MODEL_TABLE` in the router.
+
+## Procedure
+
+1. Invoke from terminal or a cron prompt:
+   ```
+   python3 /opt/data/model_router.py --agent <Byte|Davinci|Nota|Atlas> --difficulty <Kolay|Orta|Zor|Çok Zor> --prompt "..."
+   ```
+   Output: `MODEL: <id>` then the reply text; exit 1 on total failure.
+2. Or import in Python:
+   ```python
+   from model_router import call_model, select_model
+   model, text, err = call_model("Byte", "Zor", prompt, context_tokens=...)
+   ```
+   `call_model` tries primary then fallbacks, returns `(model_used, text, error)`.
+3. `select_model(agent, difficulty, context_tokens=0, attempted=[])` returns `(primary, fallback_list)` for custom orchestration.
+4. `--list-providers` prints available providers/keys (diagnostic).
+
+## Pitfalls
+
+- Model IDs in `MODEL_TABLE` must be **real provider IDs**, not shorthand (`reflection/beam-1.0-501b` → `reflection/beam-1.0-501b-a23b`). Mismatched IDs cause 404/401.
+- Provider routing: try OpenRouter first for all models; Nous only if a valid token exists in `/opt/data/auth.json` (access_token) or env (`NOUS`/`NOUS_API_KEY`). Do not pass the OpenRouter key to Nous — it 401s.
+- On failure inside the provider loop, use `continue` (not `break`) so the Nous fallback is actually attempted.
+- The Nous free model id is `reflection/beam-1.0-501b-a23b` (no `:free` on Nous; `:free` is an OpenRouter suffix).
+- Keys loaded from `/opt/data/.env`; never hardcode.
+- Router uses stdlib `urllib` only.
