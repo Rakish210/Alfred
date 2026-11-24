@@ -4,6 +4,21 @@ Hesaplama aracıdır; veri üretme aracı değildir. Tüm formüller Python
 modüllerindedir, referans değerler yalnızca testlerde ve kaynaklıdır.
 Ücretli model kullanılmaz. Git işlemleri Alfred'e aittir.
 
+## Hızlı başlangıç — ilk adım
+
+1. **`py mvp.py` → arayüz otomatik açılır** (Linux/macOS: `python3 mvp.py`).
+   Tarayıcı `http://127.0.0.1:8765` adresine yönlendirilir; kapatmak için
+   terminalde **Ctrl+C** tuşlarına basın. Hiçbir parametre veya `Help`
+   adımı gerekmez — varsayılan davranış arayüzdür.
+2. Arayüzde `P_kPa` zorunludur. `z_m` (irtifa) girerseniz basınç Modül 4 ile
+   üretilir ve kaynağı ekranda gösterilir.
+
+İkincil seçenekler (yalnızca arayüz gerektirmeyen işler için):
+
+- `py mvp.py --selftest` — 5 modül zinciri + gerçek JSON/XLSX/HTML raporu.
+- `py mvp.py --ornek` — 21 Kas senaryosu + belirsizlik bandı + doğrulanamadılar.
+- `py mvp.py --help` — tüm seçenekler. **İlk adım değildir**; varsayılan zaten arayüzdür.
+
 ## Kurulum
 
 - Python 3.11+ yeterlidir (bu ortamda doğrulanan sürüm: **3.14.9**).
@@ -52,14 +67,20 @@ modüllerle** gerçek çıktı:
 ## CLI kullanımı (mvp.py)
 
 ```bash
-python3 mvp.py --help        # kullanım
-python3 mvp.py --selftest    # 5 modül zinciri + gerçek JSON/XLSX/HTML raporu
-python3 mvp.py --ornek       # 21 Kas senaryosu + belirsizlik bandı + doğrulanamadılar
-python3 mvp.py --serve --port 8765   # Modül 6 arayüzünü başlatır
+python3 mvp.py                       # VARSAYILAN: arayüz + otomatik tarayıcı (8765)
+python3 mvp.py --selftest            # ikincil: 5 modül zinciri + gerçek JSON/XLSX/HTML raporu
+python3 mvp.py --ornek               # ikincil: 21 Kas senaryosu + belirsizlik bandı
+python3 mvp.py --serve --port 8765   # arayüz, tarayıcı açmadan
 python3 mvp.py --serve --port 8765 --host 127.0.0.1
+python3 mvp.py --help                # tüm seçenekler (ilk adım DEĞİL)
 ```
 
-Arayüz açıldıktan sonra `http://127.0.0.1:8765/` adresine gitin. `P_kPa`
+Argümansız çağrı artık help göstermez: doğrudan sunucuyu bağlar, tarayıcıyı
+açar ve konsola `ARAYUZ: http://127.0.0.1:8765 — kapatmak icin Ctrl+C`
+mesajını basar. Başsız ortamda tarayıcı açılamazsa sunucu yine çalışır.
+
+Arayüz açıldıktan sonra `http://127.0.0.1:8765/` adresine gitin (tarayıcı
+zaten açılır). `P_kPa`
 zorunludur; `z_m` (irtifa) girerseniz basınç Modül 4 ile üretilir ve kaynağı
 ekranda gösterilir.
 

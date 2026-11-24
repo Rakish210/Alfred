@@ -1,10 +1,11 @@
 """ProjeMuhendislik MVP — 5 modül zinciri, arayüz ve örnek senaryo.
 
-Kullanım:
-    python3 mvp.py --selftest
-    python3 mvp.py --ornek
-    python3 mvp.py --serve --port 8765
-    python3 mvp.py --help
+Kullanım (varsayılan = arayüz):
+    python3 mvp.py                       # arayüzü başlatır, tarayıcıyı açar
+    python3 mvp.py --selftest            # ikincil: gerçek rapor üret
+    python3 mvp.py --ornek               # ikincil: örnek senaryo
+    python3 mvp.py --serve --port 8765   # arayüz (tarayıcı açmadan)
+    python3 mvp.py --help                # tüm seçenekler
 
 Hesap TEK KAYNAK olarak Modül 1-5 Python modüllerinde yapılır. Bu dosya
 formül içermez; rapor modülünü ve arayüz sunucusunu yalnızca çağırır.
@@ -207,24 +208,49 @@ def ornek() -> int:
     return 0
 
 
+def _arayuzu_baslat(port: int, host: str) -> int:
+    """Varsayılan eylem: sunucuyu BAĞLA, tarayıcıyı aç, Ctrl+C'ye kadar hizmet et.
+
+    Soket önce bağlanır; böylece tarayıcı isteği ``connection refused`` görmez.
+    Başsız (headless) ortamda ``webbrowser.open`` başarısız olabilir veya False
+    dönebilir — bu durum YUTULUR, sunucu yine de çalışmaya devam eder.
+    """
+    sunucu = az.sunucu_olustur(port, host)
+    adres = f"http://{host}:{sunucu.server_port}"
+    print(f"ARAYUZ: {adres} — kapatmak icin Ctrl+C", flush=True)
+    try:
+        import webbrowser
+        webbrowser.open(adres)
+    except Exception:
+        pass  # başsız ortam: tarayıcı yok, sunucu yine ayakta kalır
+    try:
+        sunucu.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sunucu.server_close()
+    return 0
+
+
 def main(argv=None) -> int:
     ayr = argparse.ArgumentParser(
         prog="mvp.py",
-        description="ProjeMuhendislik MVP: 5 modül zinciri, HTML arayüzü ve örnek senaryo.",
+        description="ProjeMuhendislik MVP: 5 modül zinciri, HTML arayüzü ve örnek senaryo. "
+                    "Argümansız çalıştırılınca arayüzü başlatır ve tarayıcıyı açar.",
     )
     ayr.add_argument("--selftest", action="store_true",
                      help="5 modül zincirini çalıştır, gerçek JSON+XLSX+HTML raporu üret")
     ayr.add_argument("--ornek", action="store_true",
                      help="21 Kas senaryosu: hesap + belirsizlik bandı + doğrulanamadılar")
-    ayr.add_argument("--serve", action="store_true", help="Modül 6 arayüz sunucusunu başlat")
-    ayr.add_argument("--port", type=int, default=8765, help="--serve için port (öntanımlı 8765)")
-    ayr.add_argument("--host", default="127.0.0.1", help="--serve için adres")
+    ayr.add_argument("--serve", action="store_true", help="Modül 6 arayüz sunucusunu başlat (tarayıcı açılmaz)")
+    ayr.add_argument("--port", type=int, default=8765, help="arayüz portu (öntanımlı 8765)")
+    ayr.add_argument("--host", default="127.0.0.1", help="arayüz adresi (öntanımlı 127.0.0.1)")
     args = ayr.parse_args(argv)
 
     secilen = [args.selftest, args.ornek, args.serve]
     if sum(secilen) == 0:
-        ayr.print_help()
-        return 0
+        # Varsayılan davranış: HELP DEĞİL, arayüz + otomatik tarayıcı.
+        return _arayuzu_baslat(args.port, args.host)
     if sum(secilen) > 1:
         ayr.error("bir turda yalnızca bir eylem seçin: --selftest | --ornek | --serve")
     if args.selftest:

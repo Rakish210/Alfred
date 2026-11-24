@@ -498,3 +498,9 @@
 - Alfred doğrulaması: düz regresyon 136 passed / 8 skip / 20 subtest; oracle var 144 passed / 39 subtest. `mvp.py --selftest` gerçek JSON (15507 B) + XLSX (10504 B) + HTML (11026 B) üretti; `--ornek` 21 Kas senaryosunu 2138.51 W ve null belirsizlik bandıyla verdi (uydurma yok).
 - Kural: hesap tek kaynak Python'da, JS'te formül yok. `cikti/` regenerable olduğu için `.gitignore`'a eklendi. Görev tanımındaki eski Modül 6 taslağı gerçek uygulamayla uyumlu hale getirildi.
 - Stres testi sonu: 7/7 modül, çalışır MVP, ölçüm tablosu ve öneri listesi teslim.
+
+## [2026-11-24] infra | MVP varsayılan arayüz düzeltmesi (v2)
+- Şef Windows'ta `py mvp.py` çalıştırdı ve yalnızca help ekranı gördü; şikayeti haklı: varsayılan davranış arayüz olmalıydı.
+- `mvp.py` argümansız artık sunucuyu başlatıp `webbrowser.open` ile tarayıcıyı açıyor; `--selftest`, `--ornek`, `--serve`, `--help` korundu. Başsız ortamda tarayıcı hatası yutuluyor.
+- Alfred doğrulaması: argümansız `GET /` → 200, 7337 B HTML, konsol mesajı doğru; regresyon 136 passed / 8 skip / 20 subtest bozulmadı.
+- Yeni ZIP: `/opt/data/ProjeMuhendislik_MVP_v2_20261124.zip` (103060 B, 37 dosya, testzip temiz); eski pakete dokunulmadı.
