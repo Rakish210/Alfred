@@ -486,3 +486,9 @@
 - Öne çıkan sınır: duyarlı infiltrasyon katsayısı 1.146147 ile ASHRAE yuvarlaması 1.23 arasında %6.817 fark; iç kazanç/IAC katsayıları kaynaksız üretilmeyip zorunlu girdi bırakıldı.
 - Tur ölçümü: 10,4 dk, 41 API çağrısı (modül bazında ayrılmadı). Modül 4-7 ve MVP sonraki tur.
 - Concurrent writer: `model-router/references/free-model-quality.md` başka instance'da güncellendi (dış oracle, modül ölçüm tablosu, Alfred'in testleri kendisi çalıştırması kuralı); bu commit'e dahil.
+
+## [2026-11-24] infra | ProjeMuhendislik Modül 4-5 ve doğrulama açığı
+- Modül 4 (irtifa/datum/belirsizlik) ve Modül 5 (JSON+Excel rapor) yazıldı. Alfred doğrulaması: oracle var 119 passed / 39 subtest, oracle yok 111 passed / 8 skip / 20 subtest. Gerçek JSON (15507 B) ve XLSX (10505 B) üretildi/geri okundu.
+- ISA'nın üç ayrı uygulaması 1000 m'de +0,188801 Pa fark verdi; Modül 1 değiştirilmedi, fark `ISA_farki_kPa` ile raporlanıyor. EGM grid'i indirilmediği için noktasal geoid farkı uydurulmadı, band null/geniş bırakıldı.
+- DOĞRULAMA AÇIĞI: Alfred'in düz pytest komutu Modül 4'te `ModuleNotFoundError` verdi (child özel PYTHONPATH ile çalıştırmış). 5 modüle `conftest.py` eklendi; artık tek komutla geçiyor. Ders: child self-report yerine Alfred'in kendi komutu şart.
+- `grounded-citations`'a 2 pitfall, `free-model-quality.md`'ye dış oracle + modül ölçüm + Alfred-test kuralı eklendi; commit'e dahil. Modül 6-7 ve MVP kaldı.

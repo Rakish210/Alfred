@@ -215,6 +215,8 @@ and read the `info: stats:` line to see the counts before picking a number.
 
 ## Pitfalls
 
+- **`--ledger` position.** `--ledger <path>` (and `HERMES_CITATION_LEDGER`) is a global/CLI-level option: put it BEFORE the subcommand (`sources.py --ledger X add URL`, or export the env var). Writing `sources.py add --ledger X URL` fails with `unrecognized arguments: --ledger`.
+- **`quote` minimum length.** `quote --text` rejects snippets shorter than 3 words. Single CSV/data lines often cannot be attached as evidence; quote a longer verbatim passage from the same fetched file instead of shortening the claim.
 - **Registering after writing.** The ledger must be populated from tool output,
   not reconstructed from the draft — that reintroduces exactly the hallucinated
   -URL risk the numbering removes.

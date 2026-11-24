@@ -192,6 +192,8 @@ Confirm:
 - Other tests still pass
 - Output pristine (no errors, warnings)
 
+**Çok modüllü projelerde düz komut şart:** testler proje kökünden özel `PYTHONPATH` olmadan çalışmalı; her modül dizinine `conftest.py` koyup tüm modül dizinlerini `sys.path`'e ekle. Neden: child'ın özel ortamında geçen sibling import'lar (`import psikrometri` gibi), teslim edilen projede düz `pytest` ile `ModuleNotFoundError` verir — gizli ortam ayarı çalışır teslimi bozar.
+
 **Test fails?** Fix the code, not the test.
 
 **Other tests fail?** Fix regressions now.
