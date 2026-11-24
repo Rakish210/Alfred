@@ -40,9 +40,16 @@ Use when asked why skills live outside the vault, what else lives outside `/opt/
 - Moving `jobs.json` into the vault stops the scheduler (fixed path). A symlink does not survive: Hermes writes atomically (temp file + rename), which replaces the symlink with a regular file. A plain copy creates two sources and drift.
 - For "definitions belong in the vault", export a read-only git-tracked copy (or a snapshot script) and label it as a copy; never make it the live store.
 
+### Snapshot pattern for fixed-path live configs
+
+- Copy only definition fields (id, name, prompt, schedule, enabled, delivery, model, skill bindings); strip runtime state (last/next run, status, errors, counters, DB paths, completed counts). Runtime fields churn on every execution and create empty git diffs.
+- Write to a fixed vault path with idempotency: compare generated text to the on-disk file and skip writing when identical. Use `tempfile.NamedTemporaryFile(dir=target.parent)` + `os.replace` for atomic writes.
+- Scan generated text for secret-like tokens (`api_key`, `token`, `password`, `bearer`, key headers) and abort without writing if found. Never modify, move or symlink the live file; do not schedule the snapshot script without separate approval.
+- Reusable implementation: `scripts/cron_jobs_snapshot.py` in the vault.
+
 ## Safe skill migration procedure
 
-1. Make the vault the git-tracked source: `hermes config set skills.create_dir /opt/data/Alfredx/skills` (use the config command, not hand-editing `config.yaml`).
+1. Make the vault the git-tracked source: `hermes config set skills.create_dir /opt/data/Alfredx/skills` (use the config command, not hand-editing `config.yaml`). `hermes config set` expects a YAML list literal for list settings — write `hermes config set skills.external_dirs '[/opt/data/Alfredx/skills]'`; a bare path is rejected as "list expected" and writes nothing. `create_dir` alone leaves `skills_list` categories null; set `external_dirs` to the same vault directory and move root-level skills under category directories to get full category coverage.
 2. Move the existing skill tree into that directory, then **empty `/opt/data/skills`** — otherwise the higher-priority local copy shadows the vault copy and drift returns. The old directory keeps runtime state (`.bundled_manifest`, `.curator_state`, `.usage.json`, `.locks/`); remove the now-empty category subdirectories with `rmdir` (self-guarding — it fails on a non-empty dir) and leave the dotfiles alone.
 3. Migrate ONE skill first; confirm with `skills_list` / `skill_view` that Hermes discovers it from the new path, then move the rest.
 4. Re-check after bundled sync, hub installs and curator activity: those may recreate profile-local skills and restore the shadowing.

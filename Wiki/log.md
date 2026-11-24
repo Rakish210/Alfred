@@ -472,3 +472,10 @@
 - Şef: gateway restart ne önemli ne acil; artık hatırlatılmasın.
 - İleride gateway kendiliğinden (doğal) restart olursa yalnızca Telegram'a kısa bildirim gönderilecek; başka işlem yapılmaz.
 - Otomatik izleme mekanizması kurulmadı; kural kayıt altında.
+
+## [2026-11-24] infra | ProjeMuhendislik Modül 1 tamamlandı (stres testi)
+- Byte 5 dosya üretti: `gorev_tanimi.md` (7 modül), `olcum.md` (10 sütun + Modül 1 satırı + 7 sınır gözlemi), `01_psikrometri/{psikrometri.py,test_psikrometri.py,KAYNAKLAR.md}`.
+- Alfred doğrulaması: `pytest` 20 passed / 2 skipped (oracle yok); child oracle'lı ortamda 22/22 + 13 subtest raporladı. `P_kPa` zorunlu, üretim kodu stdlib-only.
+- Kritik sınır: ASHRAE katsayıları ezberden üretilemedi; PsychroLib 2.5.0 kaynak kodu + ağ doğrulaması gerekli. Dış oracle olmasaydı hatalı katsayı kendi referansıyla "geçebilirdi".
+- Diğer sınırlar: RED çıktısı `FAILED` değil `collection ERROR`; 21 Kas senaryosu kayıtlı olmadığı için "~1,75 / ~4,46" birebir kanıtlanamadı (ölçülen 1,779 g/kg / 4,566 kJ/kg).
+- Modül 2-7 Şef onayı bekliyor. Concurrent writer: `alfred-conventions` ve `skill-storage` başka instance'da güncellendi; bu commit'e dahil edildi.
