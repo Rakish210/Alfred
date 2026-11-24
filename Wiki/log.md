@@ -504,3 +504,8 @@
 - `mvp.py` argümansız artık sunucuyu başlatıp `webbrowser.open` ile tarayıcıyı açıyor; `--selftest`, `--ornek`, `--serve`, `--help` korundu. Başsız ortamda tarayıcı hatası yutuluyor.
 - Alfred doğrulaması: argümansız `GET /` → 200, 7337 B HTML, konsol mesajı doğru; regresyon 136 passed / 8 skip / 20 subtest bozulmadı.
 - Yeni ZIP: `/opt/data/ProjeMuhendislik_MVP_v2_20261124.zip` (103060 B, 37 dosya, testzip temiz); eski pakete dokunulmadı.
+
+## [2026-11-24] cleanup | Demo ProjeMuhendislik silindi
+- Şef talimatı: görev amacı ürün değil, öğrenilen derslerdi. 36 dosya / ~247 KB demo projesi silindi.
+- Kazanımlar korundu: skill'lere işlenen dış oracle, hata/failed ayrımı, Alfred doğrulama kuralı; ölçüm ve karşılaştırma planı log'da.
+- ZIP paketleri Şef'in bilgisayarında; sunucudaki kopyalara dokunulmadı. Yeni gerçek görev bekleniyor.

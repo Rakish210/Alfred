@@ -30,5 +30,3 @@ id_ecdsa*
 # RAG index (regenerable via scripts/rag_query.py)
 rag_index.pkl
 
-# Regenerable MVP outputs (mvp.py --selftest / --ornek)
-Projeler/ProjeMuhendislik/cikti/
