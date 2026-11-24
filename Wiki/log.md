@@ -509,3 +509,9 @@
 - Şef talimatı: görev amacı ürün değil, öğrenilen derslerdi. 36 dosya / ~247 KB demo projesi silindi.
 - Kazanımlar korundu: skill'lere işlenen dış oracle, hata/failed ayrımı, Alfred doğrulama kuralı; ölçüm ve karşılaştırma planı log'da.
 - ZIP paketleri Şef'in bilgisayarında; sunucudaki kopyalara dokunulmadı. Yeni gerçek görev bekleniyor.
+
+## [2026-11-24] decision | Ücretsiz vs güçlü model karşılaştırma protokolü
+- Şef, yeni bir örnek görev verecek: aynı görevi Byte'a (ücretsiz model + skill'ler + doğrulama döngüsü) ve güçlü bir modele (yalnızca görev metni; kurallar/skill'ler YOK) verecek.
+- Karşılaştırma YALNIZCA çıktı kalitesi üzerinden; süre/API ölçümü kapsam dışı. Böylece hem model farkı hem "sistemli vs sistemsiz" farkı görülür.
+- Alfred ücretsiz modeller arasında serbest; ücretli model geçişi sadece Şef'in açık onayıyla.
+- Bu karar yeni oturuma taşınmak üzere kaydedildi; görev verildiğinde doğrudan uygulanacak.
