@@ -97,6 +97,10 @@ python scripts/pdf_meta.py doc.pdf --list-attachments | --extract-attachments di
 8. **Secure.** Encrypt with distinct user/owner passwords and AES-256. To remove a password you know, `--decrypt` writes an unencrypted copy.
 9. **Verify** (see below) before reporting success.
 
+## Unicode text (Turkish and other non-Latin scripts)
+
+When generating with raw reportlab rather than `pdf_create.py` (locale-specific reports, TOC-heavy documents): register a Unicode TTF such as `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf` with `pdfmetrics.registerFont` and pass that font name to **every** `ParagraphStyle` — headings, body, and especially table-of-contents styles. Built-in Helvetica families fold accented characters to ASCII, so TOC entries can be corrupt while body text looks fine. Define TOC styles explicitly instead of relying on unsupported `TableOfContents` keyword arguments such as `pageNumStyle`. Verify by extracting text with `pdf_read.py out.pdf --text` and asserting known accented words; visual inspection alone misses folded glyphs.
+
 ## Pitfalls
 
 - **Scanned PDFs**: empty `extract_text()` plus page images means there is no text layer. Route to `references/ocr-extraction.md`; do not fabricate text.

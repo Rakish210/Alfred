@@ -334,6 +334,7 @@ Before marking work complete:
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
 - [ ] Edge cases and errors covered
+- [ ] For calculation code, one hand-computed end-to-end example was compared with the real output (inputs → expected → actual), so mutually consistent wrong formulas cannot pass
 
 Can't check all boxes? You skipped TDD. Start over.
 

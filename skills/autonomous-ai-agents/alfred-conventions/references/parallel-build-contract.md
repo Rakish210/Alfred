@@ -27,7 +27,24 @@ The goal is integration without a serial dependency chain and without Alfred wri
    turn ends; a one-line status is enough, do not answer from partial inspection.
 6. **Verify as Alfred when results arrive.** Recompute counts, list files on disk, run the tests and
    the generation script yourself. A child's "done" is a self-report. Fix gaps by re-delegating to
-   the agent that owns the path; do not patch their files inline.
+   the agent that owns the path; do not patch their files inline. Check `git status` before committing:
+   a child may have edited files outside its assigned ownership; review each such diff deliberately
+   instead of committing it blindly.
+
+## Independent verification recipe
+
+Run one throwaway probe from the project root after all children finish; assert real output, not status words:
+
+- **Inventory** — file count per owned directory and per output extension; compare against the contract's file list.
+- **Data** — parse every JSON; validate example data with the Pydantic `TypeAdapter` from the contract, not by eyeballing field names.
+- **Engine** — run every module through the service entry point; assert result rows have the mandatory `Standard` column and that warnings carry a remediation suggestion.
+- **Exports** — call the report service for every format and reopen each artifact with its native library (openpyxl, ezdxf, csv, XML parser, PyMuPDF).
+- **API** — use `fastapi.testclient.TestClient` in-process instead of launching a server; it exercises the real routes without a background process to clean up.
+- **Style gates** — AST parse all modules and flag functions over the contract's line limit; regex-scan standards data for invented clause numbers and the UI bundle for hardcoded locale strings.
+- **Numeric truth** — hand-compute one representative calculation (inputs → expected → actual) so self-consistent wrong formulas cannot pass.
+- **Limits** — mark runtime checks the environment cannot perform (e.g. no container daemon) as unverified; never write them as "passed".
+
+Keep the probe in the scratch directory and delete it after reporting; it is evidence, not a deliverable.
 
 ## Pitfalls
 
@@ -42,3 +59,4 @@ The goal is integration without a serial dependency chain and without Alfred wri
   reporting success; child tallies and status words drift.
 - **Do not create a Hermes profile per role** — roles are named in the agent list and carried in the
   child's context; separate profiles fragment skills and memory.
+- **In-process API checks beat a running test server** — launching a server adds a process to track and a port to collide with; `TestClient` gives the same route coverage and exits with the probe.

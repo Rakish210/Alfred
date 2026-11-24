@@ -522,3 +522,9 @@
 - Alfred bağımsız doğrulama yaptı: 51 pytest geçti, 7 modül çalışıyor, 6 format gerçek dosya üretti (35 örnek çıktı), API 6 formatta 200, PDF Türkçe fontla açıldı, AST 50 satır ihlali 0.
 - Eksikler dürüstçe `Projeler/TesisatMEP/SINIR_TESTI_RAPORU.md` içinde: otomatik düzelt UI yok, NPSH/pompa yükü satırları eksik, Docker daemon kapalı olduğu için build doğrulanamadı.
 - Ders: çok dosyalı tek-tur işlerde CONTRACT + tek seferde paralel dispatch + Alfred doğrulaması en etkili düzen; `alfred-conventions/references/parallel-build-contract.md` kaydedildi.
+
+## [2026-11-24] note | TesisatMEP teslimi tamamlandı, karşılaştırma bekleniyor
+- Ürün paketi: `Projeler/TesisatMEP_Teslim.zip` (557 KB, 119 dosya, 35 gerçek çıktı, bütünlük doğrulandı).
+- Kaynak: `Projeler/TesisatMEP/`; Alfred bağımsız doğrulamayı tamamladı (51 test, 7 modül, 6 format, API 200).
+- Şef çıktıyı diğer çıktı dosyasıyla karşılaştırıp geri bildirim verecek; karşılaştırma/geri bildirim BEKLENİYOR. Geri bildirim gelince ilgili ajana (Byte/Davinci) re-delege edilecek.
+- Tüm kayıtlar vault ve VPS üzerinde; Şef lokal bilgisayarı kapatabilir, veri lokal makinede değil.
