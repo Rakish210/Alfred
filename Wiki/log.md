@@ -456,4 +456,9 @@
 ## [2026-11-24] decision | Cron tanimlari vault'a TASINMADI
 - Arastirma: cron deposit `cron/jobs.py::CRON_DIR = get_hermes_home()/cron` olarak sabit; `jobs.json` yolunu degistiren bir config anahtari YOK (tek kacis ic surec `use_cron_store()` monkeypatch'i ve modul sabitlerini yeniden yoneltmek — test/embeddER icindir).
 - Sakincalar: duz move → scheduler jobs.json'i bulamaz, gorevler durur. Symlink → Hermes atomic replace ile yazar, symlink'i silip duz dosya olusturur (baglanti kirilir). Kopya → iki kaynak, drift.
-- Karar: Sek kosuluna uyanir → **tasima yapilmadi**. Alternatif: periyodik yedek/iskema script'i vault'a git-tracked kopya basabilir (onay bekliyor).
+- Karar: Şef koşuluna uyanir → **tasima yapilmadi**. Alternatif: periyodik yedek/iskema script'i vault'a git-tracked kopya basabilir (onay bekliyor).
+
+## [2026-11-24] infra | Kategori etiketleri B seçeneği uygulandı
+- Şef B'yi onayladı: `skills.external_dirs: [/opt/data/Alfredx/skills]` eklendi; 13 kök skill kategori dizinlerine taşındı (yeni `translation/` dizini açıldı).
+- Doğrulama: `skills_list` 72 görünür skill, `category: null` = 0, 12 kategori; diskte 77 SKILL.md, kök seviyede 0; KATALOG 77 yol / 0 eksik; `skill_view` 5 skill'i yeni yolundan okudu.
+- 72/77 farkı platform/environment filtrelerinden; veri kaybı değil. Geri alma: config `unset` + taşımalar tersine + `cache/scratch/KATALOG.backup.md`.
