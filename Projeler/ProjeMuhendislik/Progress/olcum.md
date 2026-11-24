@@ -7,6 +7,8 @@ Amaç: model/zorluk/sınır ölçümünü subjektif izlenime değil gerçek komu
 | modül | tarih | model(ler) | zorluk | süre/dakika | api çağrısı | revizyon sayısı | test sayısı/geçen | gözlenen sınır | insan müdahalesi |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 — Çekirdek psikrometri | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta (öznel) | 3,75 (09:17:52 → 09:21:37 UTC, ölçüldü) | bilinmiyor (sayı tutulmadı) | 1 (üretim kodu) / 7 (olcum satırı dahil toplam dosya yazımı) | 22/22 geçti + 13 subtest (oracle var); 20/20 + 2 skip (oracle yok) | RED aşaması FAILED değil collection ERROR verdi (exit 2); ASHRAE katsayıları ezberden üretilemedi, psychrolib kaynak kodu şarttı; 21 Kas senaryosu kayıtlı olmadığı için tam sayısal eşleşme kanıtlanamadı | yok (Şef'in ilk yönlendirmesi dışında) |
+| 2 — Karışım ve prosesler | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta (öznel) | ölçülmedi (dosya zaman damgalarında doğum=son, güvenilmez) | bilinmiyor (sayı tutulmadı) | 3 (üretim kodu karisim.py: 2 yazım + 1 refactor patch) / 7 (test 3 + kaynak 1 dahil) | 22/22 geçti + 3 subtest (oracle açık); 20/20 + 2 skip (oracle yok) | RED yine `ERROR ... ModuleNotFoundError` (exit 2) verdi; ilk GREEN denemesinde testteki `W_kg_kg` anahtar hatası `TypeError` üretti (üretim hatası değil); RH>1 karışım reddedildi, yoğuşmalı karışım kapsam dışı; SHR kJ/kg ve kW'da aynı çıktı | yok |
+| 3 — Bina yük hesabı | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta (öznel) | ölçülmedi (dosya zaman damgalarında doğum=son, güvenilmez) | bilinmiyor (sayı tutulmadı) | 2 (üretim kodu yuk.py: 2 yazım) / 7 (test 3 + kaynak 2, hatalı ara yazım dahil) | 17/17 geçti (oracle açık); 16/16 + 1 skip (oracle yok) | Duyarlı infiltrasyon katsayısı 1.146147 W/(L·s·K) çıktı; ASHRAE standart-hava yuvarlaması 1.23 ile fark %6.817 (gerçek ölçüm); iç kazanç kişi başı katsayıları kaynaklı tablo seçilmediği için girdi bırakıldı (doğrulanamadı); IAC/gölge etkisi 1 varsayımı | yok |
 
 ## Sınır gözlemleri
 
@@ -19,3 +21,21 @@ Amaç: model/zorluk/sınır ölçümünü subjektif izlenime değil gerçek komu
 5. **Yan etki / temizlik:** İlk test çalıştırması `.pytest_cache`, `py_compile` ise `__pycache__` oluşturdu; ikisi de REVIEW sırasında silindi. Teslim ağacında yalnızca 5 hedef dosya kaldı.
 6. **Tarama yanlış pozitifleri:** `secret` taraması `gorev_tanimi.md` içindeki "secret sızıntısı" ifadesini, yasaklı veri taraması yine aynı dosyadaki YASAKLAR maddesindeki "İlçe DH/KT/YT" ifadesini yakaladı. İkisi de gerçek sızıntı/üretim değil, kural metnidir; üretim kodunda eşleşme yok.
 7. **Bağlam/senaryo riski:** 5 dosya + 2 kaynak akışı tek turda yönetildi. Modül 2-7 aynı turda yapılsaydı referans tabloları ve diff bağlamı sığmayabilir; modüler sınır bu yüzden korunmalı.
+
+**Modül 2 (2026-11-24)**
+
+1. **RED biçimi tekrar doğrulandı:** `karisim.py` yokken pytest `FAILED` değil `ERROR ... ModuleNotFoundError: No module named 'karisim'` üretti (exit 2, `1 error in 0.08s`). Skill düzeltmesinin gerekçesi ikinci modülde de birebir gerçekleşti.
+2. **Test hatası üretim hatasından ayrıldı:** Tam test setinin ilk GREEN denemesinde `entalpi_kJ_kg(**{"W_kg_kg": ...})` çağrısı `TypeError` verdi; sebep üretim kodu değil testteki anahtar adıydı. Düzeltildi, 22/22 geçti.
+3. **Fiziksel sınır reddi:** İki doymuş akışın (30 °C ve 5 °C) karışımı RH>1 verdi; `_durum` bunu `ValueError` ile reddediyor. Yoğuşmalı karışım çözümü bu modülün dışında; sessizce kabul edilmedi.
+4. **Birim sınırı kanıtlandı:** Aynı SHR, kJ/kg başına ve kütle akışıyla çarpılıp kW cinsinden hesaplandığında `delta=1e-15` ile aynı çıktı. SHR birimsiz; `shr` tek başına birim doğrulayamaz, sözleşmeler aynı birim.
+
+**Modül 3 (2026-11-24)**
+
+1. **Standart-hava katsayısı ile gerçek fark:** 35 °C dış / 24 °C iç, W_dış=0.014131654, V̇=8.333333 L/s senaryosunda modelin duyarlı infiltrasyon katsayısı **1.146147 W/(L·s·K)**, ASHRAE'nin deniz seviyesi yuvarlaması **1.23 W/(L·s·K)**; fark **−%6.817**. Kod 1.2 kg/m³ sabiti yerine dış havanın gerçek yoğunluğunu kullanıyor. Bu, yuvarlanmış tasarım katsayısıyla birebir karşılaştırmanın sınırıdır; katsayı koda yazılmadı.
+2. **Doğrulanamayan katsayı açık bırakıldı:** İnsan başı duyarlı/gizli W ve ekipman kazançları için güvenilir bir ASHRAE tablo sürümü seçilmedi; hiçbiri tahmin edilmedi, hepsi zorunlu girdi. Aynı şekilde SHGC/IAC geliş açısı etkisi (IAC=1) ve sol-air/CTS dinamik etkileri doğrulanamadı / kapsam dışı.
+3. **Yoğunluk referans sınırı:** ASHRAE Tablo 5'te 21 °C kuru hava 1.200 kg/m³; kod 1.200025 verdi (delta 0.001). Tablo üç ondalık bastırıldığı için daha yüksek hassasiyet iddia edilemez.
+4. **İlk yazım hatası kayda geçti:** `test_yuk.py` ilk tam yazımda `deftest_SHGC_aralik_disi` yazım hatasıyla sözdizimi hatası verdi; hemen tam ve doğru dosyayla değiştirildi. Üretim kodu etkilenmedi, revizyon sayısına dahil edildi.
+
+**Toplam regresyon (3 modül, 2026-11-24):** oracle açık `61 passed, 16 subtests passed in 0.05s`; oracle yok `56 passed, 5 skipped, 3 subtests passed in 0.05s`.
+
+**Tur ölçümü (Modül 2 + 3 + skill düzeltmesi, Alfred delegation kaydı):** toplam süre 10,4 dakika (625 s), API çağrısı 41 (child çalışma kaydı); modül bazında ayrı süre/çağrı tutulmadı. Alfred doğrulaması: her modül kendi dizininde ayrı `pytest` → 20+2 skip, 20+2 skip+3 subtest, 16+1 skip; toplam 56 geçen, 5 atlanan, 3 alt-test.

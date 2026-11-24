@@ -5,10 +5,10 @@ Use when the user wants a named agent's output to reach paid-model grade while s
 ## Priority of levers (highest return first)
 
 1. **Persistent context** — one short context file (AGENTS.md / CLAUDE.md style) with architecture, taboos, test commands, recurring mistakes. Cheap models start cold; this file is their memory. Keep the main file short and move detail to `references/`, because long context degrades cheap models.
-2. **Verification loop** — require real command output as evidence: a failing test must be shown before implementation, GREEN is the minimum code that passes, REFACTOR reruns tests. Never treat a reported result as a result without its output.
+2. **Verification loop** — require real command output as evidence: a failing test must be shown before implementation, GREEN is the minimum code that passes, REFACTOR reruns tests. Never treat a reported result as a result without its output. For numeric/engineering constants, require an external oracle (published formula source or reference library); a cheap model cannot recall exact coefficients, and self-generated reference values let wrong constants pass their own tests. Divide complex work into modules: one module per child run, rerun every earlier module's tests as regression, and stop between modules to re-anchor context.
 3. **Self-review** — diff-level checklist: side effects, secret leakage, regression test added, test evidence present, rollback point.
 4. **Decomposition** — plan → single-change step → test → commit. Keep architecture decisions with the user, or with a stronger model only on approval.
-5. **Measurement** — log model, prompt/skill, revision count and test pass rate per significant job; report which combination actually worked. Without this, improvement is impression.
+5. **Measurement** — log model, prompt/skill, revision count and test pass rate per significant job; report which combination actually worked. Without this, improvement is impression. For a multi-module task keep a per-module table with these columns: module | date | model | difficulty | duration | api calls | revisions | tests passed | observed limit | human intervention. Write "unknown" where a value was not actually measured — a guessed metric is fabrication.
 6. **Model routing** — mechanical work to the cheapest model; design and critical decisions to a stronger model only with approval.
 7. **Guardrails** — git checkpoint before edits; no forced history rewrites; ask before adding dependencies.
 
@@ -27,3 +27,4 @@ Use when the user wants a named agent's output to reach paid-model grade while s
 - For "does it already exist?" questions, inspect the files read-only before answering; report exactly what exists and what is missing rather than answering from memory.
 - Do not add a second copy of a lesson: search the skill and its references for the rule and strengthen the existing one.
 - A delegated agent's self-report is not verification; re-read the changed files before reporting success.
+- Run the tests yourself as Alfred, not only inside the child: the child may report an oracle-rich result that your environment cannot reproduce (e.g. tests skipped without a locally installed reference library). Report both counts with their cause rather than repeating the child's number.

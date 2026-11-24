@@ -25,7 +25,7 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 Her kod görevinde bu 4 adımı sırayla uygula; atlanan adım = kanıtsız çıktı.
 
-1. **TEST** — Değişiklikten önce ilgili testi/komutu çalıştır, gerçek çıktıyı kaydet. Neden: ölçmediğin durumdan emin olamazsın.
+1. **TEST** — Değişiklikten önce ilgili testi/komutu çalıştır, gerçek çıktıyı kaydet (RED çıktısı `error` veya `failed` olabilir; modül yoksa `ERROR ... ModuleNotFoundError`, exit 2). Neden: ölçmediğin durumdan emin olamazsın.
 2. **KANIT** — Test çıktısını, hata mesajını ve diff'i `terminal`/`read_file` ile oku; tahmin etme. Neden: sezgi yerine gerçek kanıt, ücretsiz modelin en güçlü kaldıracıdır.
 3. **REVIEW** — Diff'i, yan etkileri, secret sızıntısını ve regression testini kontrol et; `requesting-code-review` skill'ine bak. Neden: kendi hatanı taze bağlam olmadan göremezsin.
 4. **RAPOR** — Yalnızca çalıştırıp okuduğun çıktıyı raporla; görmediğin sonucu yazma. Neden: uydurma test sonucu, doğrulanmış iş sanısını bozar.
@@ -113,18 +113,27 @@ pytest tests/test_feature.py::test_specific_behavior -v
 ```
 
 Confirm:
-- Test fails (not errors from typos)
-- Failure message is expected
+- Test fails or errors because the feature is missing (not from typos)
+- Failure/error message is expected
 - Fails because the feature is missing
 
-**Kural:** `terminal` çıktısını değiştirmeden kaydet. Neden: "başarısız olmalı" ifadesi kanıt değil; gerçek `FAILED` satırı kanıttır.
+**Kural:** `terminal` çıktısını değiştirmeden kaydet. Neden: "başarısız olmalı" ifadesi kanıt değil; gerçek `FAILED` ya da `ERROR ... ModuleNotFoundError` satırı kanıttır (error/failed ayrımı uygulama yokken ortaya çıkar).
 
-Beklenen çıktı (RED kanıtı):
+Beklenen çıktı (RED kanıtı — uygulama yoksa collection `ERROR`, davranış eksikse `FAILED`):
 ```text
+# Uygulama hiç yokken (collect aşaması, exit 2):
+tests/test_feature.py:3: in <module>
+    import feature
+E   ModuleNotFoundError: No module named 'feature'
+ERROR collecting tests/test_feature.py
+1 error in 0.11s
+
+# Uygulama var ama davranış eksikken:
 tests/test_feature.py::test_specific_behavior FAILED [ 50%]
 E   AssertionError: assert 0 == 3
 1 failed in 0.11s
 ```
+
 
 **Test passes immediately?** You're testing existing behavior. Fix the test.
 

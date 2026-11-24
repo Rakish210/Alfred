@@ -479,3 +479,10 @@
 - Kritik sınır: ASHRAE katsayıları ezberden üretilemedi; PsychroLib 2.5.0 kaynak kodu + ağ doğrulaması gerekli. Dış oracle olmasaydı hatalı katsayı kendi referansıyla "geçebilirdi".
 - Diğer sınırlar: RED çıktısı `FAILED` değil `collection ERROR`; 21 Kas senaryosu kayıtlı olmadığı için "~1,75 / ~4,46" birebir kanıtlanamadı (ölçülen 1,779 g/kg / 4,566 kJ/kg).
 - Modül 2-7 Şef onayı bekliyor. Concurrent writer: `alfred-conventions` ve `skill-storage` başka instance'da güncellendi; bu commit'e dahil edildi.
+
+## [2026-11-24] infra | ProjeMuhendislik Modül 2-3 ve TDD düzeltmesi
+- Byte TDD skill'inde RED çıktısını "error veya failed" olarak genelleştirdi; collection ERROR örneği eklendi.
+- Modül 2 (karışım/proses/SHR) ve Modül 3 (bina yükü) 6 dosyayla yazıldı. Alfred her modülü ayrı dizinde `pytest` ile doğruladı: toplam 56 geçen, 5 atlanan, 3 alt-test (oracle olmadığı için atlananlar).
+- Öne çıkan sınır: duyarlı infiltrasyon katsayısı 1.146147 ile ASHRAE yuvarlaması 1.23 arasında %6.817 fark; iç kazanç/IAC katsayıları kaynaksız üretilmeyip zorunlu girdi bırakıldı.
+- Tur ölçümü: 10,4 dk, 41 API çağrısı (modül bazında ayrılmadı). Modül 4-7 ve MVP sonraki tur.
+- Concurrent writer: `model-router/references/free-model-quality.md` başka instance'da güncellendi (dış oracle, modül ölçüm tablosu, Alfred'in testleri kendisi çalıştırması kuralı); bu commit'e dahil.
