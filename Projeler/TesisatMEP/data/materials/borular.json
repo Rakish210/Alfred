@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "category": "boru",
+    "name": "Boru Kataloğu",
+    "version": "1.0",
+    "author": "Atlas",
+    "units": {
+      "dn_mm": "mm",
+      "outer_diameter_mm": "mm",
+      "wall_thickness_mm": "mm",
+      "inner_diameter_mm": "mm",
+      "roughness_mm": "mm",
+      "max_pressure_bar": "bar",
+      "max_temp_c": "°C",
+      "quantity": "m"
+    },
+    "note": "İç çap = dış çap − 2×et kalınlığı. Pürüzlülük Darcy-Weisbach/Colebrook hesabı içindir. Standart atıfları yalnızca standart adıdır; madde numarası içermez."
+  },
+  "items": [
+    {
+      "id": "ppr-pn20-dn50",
+      "name": "PPR PN20 Boru DN50",
+      "material": "PPR",
+      "dn_mm": 50,
+      "outer_diameter_mm": 63.0,
+      "wall_thickness_mm": 6.9,
+      "inner_diameter_mm": 49.2,
+      "roughness_mm": 0.0015,
+      "max_pressure_bar": 20.0,
+      "max_temp_c": 80.0,
+      "unit": "m",
+      "standard": "TS EN 805",
+      "note": "Soğuk/sıcak sıhhi su, kaynaklı bağlantı."
+    },
+    {
+      "id": "ppr-pn20-dn65",
+      "name": "PPR PN20 Boru DN65",
+      "material": "PPR",
+      "dn_mm": 65,
+      "outer_diameter_mm": 75.0,
+      "wall_thickness_mm": 8.2,
+      "inner_diameter_mm": 58.6,
+      "roughness_mm": 0.0015,
+      "max_pressure_bar": 20.0,
+      "max_temp_c": 80.0,
+      "unit": "m",
+      "standard": "TS EN 805",
+      "note": "Ana kolon/dağıtım hattı; DN50'ye göre daha düşük sürtünme kaybı."
+    },
+    {
+      "id": "celik-galvanizli-dn50",
+      "name": "Galvanizli Çelik Boru DN50",
+      "material": "Galvanizli çelik",
+      "dn_mm": 50,
+      "outer_diameter_mm": 60.3,
+      "wall_thickness_mm": 3.2,
+      "inner_diameter_mm": 53.9,
+      "roughness_mm": 0.15,
+      "max_pressure_bar": 16.0,
+      "max_temp_c": 120.0,
+      "unit": "m",
+      "standard": "TS EN 805",
+      "note": "Rijit, dişli/flanşlı bağlantı; yüksek pürüzlülük."
+    },
+    {
+      "id": "celik-galvanizli-dn65",
+      "name": "Galvanizli Çelik Boru DN65",
+      "material": "Galvanizli çelik",
+      "dn_mm": 65,
+      "outer_diameter_mm": 76.1,
+      "wall_thickness_mm": 3.2,
+      "inner_diameter_mm": 69.7,
+      "roughness_mm": 0.15,
+      "max_pressure_bar": 16.0,
+      "max_temp_c": 120.0,
+      "unit": "m",
+      "standard": "TS EN 805",
+      "note": "Yangın ve sıhhi tesisat ana hatları."
+    },
+    {
+      "id": "bakar-dn28",
+      "name": "Bakır Boru 28 mm",
+      "material": "Bakır",
+      "dn_mm": 25,
+      "outer_diameter_mm": 28.0,
+      "wall_thickness_mm": 1.0,
+      "inner_diameter_mm": 26.0,
+      "roughness_mm": 0.0015,
+      "max_pressure_bar": 40.0,
+      "max_temp_c": 150.0,
+      "unit": "m",
+      "standard": "TS EN 805",
+      "note": "Sıcak su ve ısıtma bağlantıları, lehimli."
+    },
+    {
+      "id": "pe100-dn90",
+      "name": "PE100 Boru DN90",
+      "material": "PE100",
+      "dn_mm": 90,
+      "outer_diameter_mm": 90.0,
+      "wall_thickness_mm": 8.2,
+      "inner_diameter_mm": 73.6,
+      "roughness_mm": 0.0015,
+      "max_pressure_bar": 10.0,
+      "max_temp_c": 40.0,
+      "unit": "m",
+      "standard": "TS EN 805",
+      "note": "Yeraltı şebeke bağlantı hattı."
+    }
+  ]
+}

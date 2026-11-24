@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "name": "3 Katlı Konut Sıhhi Tesisat Örneği",
+    "revision": "A",
+    "author": "Alfred",
+    "created_at": "2026-11-24T00:00:00Z",
+    "assumptions": {
+      "kat_sayisi": 3,
+      "kat_yuksekligi_m": 3.0,
+      "fixture_per_floor": 8,
+      "supply_type": "soğuk şebeke suyu",
+      "note": "Statik yükseklik 9 m; eşzamanlılık 0.5. DN50 ve DN65 alternatifleri karşılaştırılmıştır."
+    }
+  },
+  "scenarios": {
+    "default": {
+      "name": "3 Katlı Konut — DN50 (Referans)",
+      "module": "sihhi",
+      "inputs": {
+        "fixture_count": 24,
+        "fixture_unit": "adet",
+        "flow_per_fixture_lps": 0.2,
+        "pipe_length_m": 45.0,
+        "pipe_diameter_mm": 50.0,
+        "material": "PPR PN20",
+        "supply_temp_c": 12.0,
+        "demand_temp_c": 15.0,
+        "simultaneity": 0.5,
+        "static_height_m": 9.0,
+        "pump_efficiency": 0.7,
+        "elevation_m": 0.0
+      }
+    },
+    "dn65": {
+      "name": "3 Katlı Konut — DN65 (Düşük Kayıp Alternatifi)",
+      "module": "sihhi",
+      "inputs": {
+        "fixture_count": 24,
+        "fixture_unit": "adet",
+        "flow_per_fixture_lps": 0.2,
+        "pipe_length_m": 45.0,
+        "pipe_diameter_mm": 65.0,
+        "material": "PPR PN20",
+        "supply_temp_c": 12.0,
+        "demand_temp_c": 15.0,
+        "simultaneity": 0.5,
+        "static_height_m": 9.0,
+        "pump_efficiency": 0.7,
+        "elevation_m": 0.0
+      }
+    },
+    "dusuk_ezamanlilik": {
+      "name": "3 Katlı Konut — DN50, Eşzamanlılık 0.35",
+      "module": "sihhi",
+      "inputs": {
+        "fixture_count": 24,
+        "fixture_unit": "adet",
+        "flow_per_fixture_lps": 0.2,
+        "pipe_length_m": 45.0,
+        "pipe_diameter_mm": 50.0,
+        "material": "PPR PN20",
+        "supply_temp_c": 12.0,
+        "demand_temp_c": 15.0,
+        "simultaneity": 0.35,
+        "static_height_m": 9.0,
+        "pump_efficiency": 0.7,
+        "elevation_m": 0.0
+      }
+    }
+  },
+  "active": "default"
+}

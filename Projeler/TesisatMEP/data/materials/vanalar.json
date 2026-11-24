@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "category": "vana",
+    "name": "Vana Kataloğu",
+    "version": "1.0",
+    "author": "Atlas",
+    "units": {
+      "dn_mm": "mm",
+      "k_factor": "birimsiz",
+      "max_pressure_bar": "bar",
+      "quantity": "adet"
+    },
+    "note": "k_factor tam açık konum için yerel kayıp katsayısıdır. Standart atıfları yalnızca standart adıdır."
+  },
+  "items": [
+    {
+      "id": "kuresel-vana-dn50",
+      "name": "Küresel Vana DN50",
+      "type": "kuresel",
+      "dn_mm": 50,
+      "material": "Pirinç",
+      "k_factor": 0.05,
+      "max_pressure_bar": 25.0,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Aç/kapat; tam açıkta çok düşük kayıp."
+    },
+    {
+      "id": "surgu-vana-dn50",
+      "name": "Sürgü Vana DN50",
+      "type": "surgu",
+      "dn_mm": 50,
+      "material": "Döküm",
+      "k_factor": 0.15,
+      "max_pressure_bar": 16.0,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Ana hat izolasyon vanası."
+    },
+    {
+      "id": "kelebek-vana-dn65",
+      "name": "Kelebek Vana DN65",
+      "type": "kelebek",
+      "dn_mm": 65,
+      "material": "Döküm",
+      "k_factor": 0.3,
+      "max_pressure_bar": 16.0,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Hızlı kapatma, kompakt yapı."
+    },
+    {
+      "id": "cek-valf-dn50",
+      "name": "Çek Valf DN50",
+      "type": "cek_valf",
+      "dn_mm": 50,
+      "material": "Pirinç",
+      "k_factor": 2.0,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Geri akışı önler; nispeten yüksek kayıp."
+    },
+    {
+      "id": "basinc-dusurucu-dn50",
+      "name": "Basınç Düşürücü Vana DN50",
+      "type": "basinc_dusurucu",
+      "dn_mm": 50,
+      "material": "Pirinç",
+      "k_factor": 3.0,
+      "max_pressure_bar": 25.0,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Şebeke basıncını kullanım noktasında sınırlar."
+    }
+  ]
+}

@@ -515,3 +515,10 @@
 - Karşılaştırma YALNIZCA çıktı kalitesi üzerinden; süre/API ölçümü kapsam dışı. Böylece hem model farkı hem "sistemli vs sistemsiz" farkı görülür.
 - Alfred ücretsiz modeller arasında serbest; ücretli model geçişi sadece Şef'in açık onayıyla.
 - Bu karar yeni oturuma taşınmak üzere kaydedildi; görev verildiğinde doğrudan uygulanacak.
+
+## [2026-11-24] decision | TesisatMEP tek turda teslim (sözleşmeli paralel üretim)
+- Şef'in şartnamesiyle TesisatMEP platformu 5 ajana bölündü: Byte-A (çekirdek/şema), Byte-B (hesaplama/servis/test), Davinci (6 çıktı formatı), Byte-C (API/arayüz/konteyner), Atlas (veri/doküman).
+- Kök: `Projeler/TesisatMEP/`. Paralel üretimden önce `CONTRACT.md` donduruldu; dosya sahipliği çakışmasız bölündü; bağımlılıklar merkezi kuruldu.
+- Alfred bağımsız doğrulama yaptı: 51 pytest geçti, 7 modül çalışıyor, 6 format gerçek dosya üretti (35 örnek çıktı), API 6 formatta 200, PDF Türkçe fontla açıldı, AST 50 satır ihlali 0.
+- Eksikler dürüstçe `Projeler/TesisatMEP/SINIR_TESTI_RAPORU.md` içinde: otomatik düzelt UI yok, NPSH/pompa yükü satırları eksik, Docker daemon kapalı olduğu için build doğrulanamadı.
+- Ders: çok dosyalı tek-tur işlerde CONTRACT + tek seferde paralel dispatch + Alfred doğrulaması en etkili düzen; `alfred-conventions/references/parallel-build-contract.md` kaydedildi.

@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "category": "fitting",
+    "name": "Fitting Kataloğu",
+    "version": "1.0",
+    "author": "Atlas",
+    "units": {
+      "dn_mm": "mm",
+      "k_factor": "birimsiz",
+      "quantity": "adet"
+    },
+    "note": "k_factor yerel kayıp katsayısıdır; Δp = k · ρ · v² / 2 hesabında kullanılır. Standart atıfları yalnızca standart adıdır."
+  },
+  "items": [
+    {
+      "id": "dirsek-90-dn50",
+      "name": "90° Dirsek DN50",
+      "type": "dirsek_90",
+      "dn_mm": 50,
+      "material": "PPR",
+      "k_factor": 0.9,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Standart dönüş, kaynaklı."
+    },
+    {
+      "id": "dirsek-45-dn50",
+      "name": "45° Dirsek DN50",
+      "type": "dirsek_45",
+      "dn_mm": 50,
+      "material": "PPR",
+      "k_factor": 0.4,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Yumuşak dönüş, daha düşük kayıp."
+    },
+    {
+      "id": "tee-dn50",
+      "name": "Tee DN50",
+      "type": "tee",
+      "dn_mm": 50,
+      "material": "PPR",
+      "k_factor": 1.5,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Hat ayrımı; en yüksek yerel kayıplardan biri."
+    },
+    {
+      "id": "reduksiyon-65-50",
+      "name": "Redüksiyon DN65→DN50",
+      "type": "reduksiyon",
+      "dn_mm": 65,
+      "material": "PPR",
+      "k_factor": 0.3,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Çap küçültme, kademeli geçiş."
+    },
+    {
+      "id": "kapak-dn50",
+      "name": "Kapak DN50",
+      "type": "kapak",
+      "dn_mm": 50,
+      "material": "PPR",
+      "k_factor": 0.0,
+      "unit": "adet",
+      "standard": "TS EN 805",
+      "note": "Hat sonu kapatma; akış kaybı yok."
+    }
+  ]
+}

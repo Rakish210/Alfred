@@ -1,0 +1,10 @@
+services:
+  tesisatmep:
+    build: .
+    image: tesisatmep:latest
+    container_name: tesisatmep
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./outputs:/app/outputs
+    restart: unless-stopped

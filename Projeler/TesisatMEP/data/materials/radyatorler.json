@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "category": "radyator",
+    "name": "Radyatör Kataloğu",
+    "version": "1.0",
+    "author": "Atlas",
+    "units": {
+      "height_mm": "mm",
+      "length_mm": "mm",
+      "capacity_w": "W",
+      "delta_t_c": "K",
+      "connection_dn_mm": "mm",
+      "quantity": "adet"
+    },
+    "note": "capacity_w, delta_t_c referans sıcaklık farkında verilen nominal ısıtma gücüdür. Farklı sıcaklık farkında güç orantısal ölçeklenir."
+  },
+  "items": [
+    {
+      "id": "panel-radyator-600-1000",
+      "name": "Panel Radyatör 600×1000 mm",
+      "type": "panel",
+      "height_mm": 600,
+      "length_mm": 1000,
+      "capacity_w": 1530.0,
+      "delta_t_c": 50.0,
+      "connection_dn_mm": 15,
+      "unit": "adet",
+      "note": "Tip 22 panel, doğal konveksiyon."
+    },
+    {
+      "id": "panel-radyator-600-1400",
+      "name": "Panel Radyatör 600×1400 mm",
+      "type": "panel",
+      "height_mm": 600,
+      "length_mm": 1400,
+      "capacity_w": 2140.0,
+      "delta_t_c": 50.0,
+      "connection_dn_mm": 15,
+      "unit": "adet",
+      "note": "Tip 22 panel, geniş açıklık."
+    },
+    {
+      "id": "panel-radyator-300-1200",
+      "name": "Panel Radyatör 300×1200 mm",
+      "type": "panel",
+      "height_mm": 300,
+      "length_mm": 1200,
+      "capacity_w": 1180.0,
+      "delta_t_c": 50.0,
+      "connection_dn_mm": 15,
+      "unit": "adet",
+      "note": "Alçak tip, pencere altı kullanımı."
+    },
+    {
+      "id": "konvektor-900-1000",
+      "name": "Konvektör 900×1000 mm",
+      "type": "konvektor",
+      "height_mm": 900,
+      "length_mm": 1000,
+      "capacity_w": 1980.0,
+      "delta_t_c": 50.0,
+      "connection_dn_mm": 20,
+      "unit": "adet",
+      "note": "Yüksek sıcaklık farkında verimli, ticari alanlar."
+    }
+  ]
+}

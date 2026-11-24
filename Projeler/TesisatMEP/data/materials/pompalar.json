@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "category": "pompa",
+    "name": "Pompa Kataloğu",
+    "version": "1.0",
+    "author": "Atlas",
+    "units": {
+      "max_flow_m3h": "m³/h",
+      "max_head_m": "m",
+      "efficiency": "birimsiz (0-1)",
+      "power_kw": "kW",
+      "connection_dn_mm": "mm",
+      "quantity": "adet"
+    },
+    "note": "Verilen debi ve basınç yüksekliği nominal (BEP) değerleridir. Seçimde sistem eğrisi ile kesişim kontrol edilmelidir."
+  },
+  "items": [
+    {
+      "id": "pompa-santrifuj-10-25",
+      "name": "Santrifüj Pompa 10 m³/h @ 25 m",
+      "type": "santrifuj",
+      "max_flow_m3h": 10.0,
+      "max_head_m": 25.0,
+      "efficiency": 0.7,
+      "power_kw": 1.1,
+      "connection_dn_mm": 50,
+      "unit": "adet",
+      "note": "Küçük konut/ticari dağıtım, tek kademeli."
+    },
+    {
+      "id": "pompa-santrifuj-20-32",
+      "name": "Santrifüj Pompa 20 m³/h @ 32 m",
+      "type": "santrifuj",
+      "max_flow_m3h": 20.0,
+      "max_head_m": 32.0,
+      "efficiency": 0.74,
+      "power_kw": 2.2,
+      "connection_dn_mm": 65,
+      "unit": "adet",
+      "note": "Orta ölçekli dağıtım hattı."
+    },
+    {
+      "id": "pompa-cok-kademeli-5-45",
+      "name": "Çok Kademeli Pompa 5 m³/h @ 45 m",
+      "type": "cok_kademeli",
+      "max_flow_m3h": 5.0,
+      "max_head_m": 45.0,
+      "efficiency": 0.68,
+      "power_kw": 1.1,
+      "connection_dn_mm": 40,
+      "unit": "adet",
+      "note": "Yüksek statik yükseklikli bina beslemesi."
+    },
+    {
+      "id": "pompa-devridamli-15-20",
+      "name": "Devridaim Pompa 15 m³/h @ 20 m",
+      "type": "devridaim",
+      "max_flow_m3h": 15.0,
+      "max_head_m": 20.0,
+      "efficiency": 0.62,
+      "power_kw": 0.75,
+      "connection_dn_mm": 50,
+      "unit": "adet",
+      "note": "Isıtma/soğutma devresi sirkülasyonu."
+    }
+  ]
+}

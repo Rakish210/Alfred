@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "category": "fan",
+    "name": "Fan Kataloğu",
+    "version": "1.0",
+    "author": "Atlas",
+    "units": {
+      "max_flow_m3h": "m³/h",
+      "max_pressure_pa": "Pa",
+      "efficiency": "birimsiz (0-1)",
+      "power_kw": "kW",
+      "diameter_mm": "mm",
+      "quantity": "adet"
+    },
+    "note": "Nominal debi ve statik basınç değerleridir. Kanal ve filtre dirençleri eklenerek sistem eğrisi oluşturulmalıdır."
+  },
+  "items": [
+    {
+      "id": "fan-eksenel-3000",
+      "name": "Eksenel Fan 3000 m³/h",
+      "type": "eksenel",
+      "max_flow_m3h": 3000.0,
+      "max_pressure_pa": 250.0,
+      "efficiency": 0.65,
+      "power_kw": 0.55,
+      "diameter_mm": 400,
+      "unit": "adet",
+      "note": "Düşük basınçlı, yüksek debili havalandırma."
+    },
+    {
+      "id": "fan-santrifuj-4500",
+      "name": "Santrifüj Fan 4500 m³/h",
+      "type": "santrifuj",
+      "max_flow_m3h": 4500.0,
+      "max_pressure_pa": 600.0,
+      "efficiency": 0.72,
+      "power_kw": 1.5,
+      "diameter_mm": 500,
+      "unit": "adet",
+      "note": "Orta basınçlı kanal sistemleri için yaygı seçim."
+    },
+    {
+      "id": "fan-santrifuj-8000",
+      "name": "Santrifüj Fan 8000 m³/h",
+      "type": "santrifuj",
+      "max_flow_m3h": 8000.0,
+      "max_pressure_pa": 850.0,
+      "efficiency": 0.75,
+      "power_kw": 3.0,
+      "diameter_mm": 630,
+      "unit": "adet",
+      "note": "Büyük ofis/kat AHU beslemesi."
+    },
+    {
+      "id": "fan-kutu-1500",
+      "name": "Kutu Fan 1500 m³/h",
+      "type": "kutu",
+      "max_flow_m3h": 1500.0,
+      "max_pressure_pa": 180.0,
+      "efficiency": 0.6,
+      "power_kw": 0.25,
+      "diameter_mm": 250,
+      "unit": "adet",
+      "note": "Yerel egzost / tuvalet havalandırması."
+    }
+  ]
+}

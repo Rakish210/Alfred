@@ -1,0 +1,28 @@
+{
+  "id": "konut-sihhi-3kat",
+  "meta": {
+    "name": "3 Katlı Konut — Sıhhi Tesisat",
+    "description": "Üç katlı, kat başına 8 kullanım noktalı konut için soğuk/yardımcı sıhhi tesisat ön tasarım şablonu.",
+    "category": "konut",
+    "module": "sihhi",
+    "tags": ["sihhi", "konut", "3 kat", "DN50"],
+    "version": "1.0",
+    "author": "Atlas",
+    "notes": "Kat yüksekliği 3 m, toplam statik yükseklik 9 m olarak alınmıştır. Eşzamanlılık katsayısı 0.5'tir (24 armatür)."
+  },
+  "module": "sihhi",
+  "inputs": {
+    "fixture_count": 24,
+    "fixture_unit": "adet",
+    "flow_per_fixture_lps": 0.2,
+    "pipe_length_m": 45.0,
+    "pipe_diameter_mm": 50.0,
+    "material": "PPR PN20",
+    "supply_temp_c": 12.0,
+    "demand_temp_c": 15.0,
+    "simultaneity": 0.5,
+    "static_height_m": 9.0,
+    "pump_efficiency": 0.7,
+    "elevation_m": 0.0
+  }
+}

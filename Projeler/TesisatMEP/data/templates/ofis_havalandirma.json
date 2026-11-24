@@ -1,0 +1,25 @@
+{
+  "id": "ofis-havalandirma-500m2",
+  "meta": {
+    "name": "500 m² Ofis — Havalandırma",
+    "description": "500 m² açık ofis için mekanik havalandırma ön tasarım şablonu (2 hava değişimi/saat, %30 taze hava).",
+    "category": "ofis",
+    "module": "havalandirma",
+    "tags": ["havalandirma", "ofis", "500 m2", "AHU"],
+    "version": "1.0",
+    "author": "Atlas",
+    "notes": "Brüt hacim 1500 m³ (500 m² × 3 m kat yüksekliği). 400×200 mm ana kanal, 12 bağlantı elemanı."
+  },
+  "module": "havalandirma",
+  "inputs": {
+    "room_volume_m3": 1500.0,
+    "air_changes_per_hour": 2.0,
+    "duct_length_m": 60.0,
+    "duct_width_mm": 400.0,
+    "duct_height_mm": 200.0,
+    "fitting_count": 12,
+    "fan_efficiency": 0.7,
+    "outdoor_air_ratio": 0.3,
+    "occupants": 50
+  }
+}

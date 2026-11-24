@@ -1,0 +1,60 @@
+{
+  "pipe_velocity_ms": {
+    "min": 0.5,
+    "max": 2.0,
+    "unit": "m/s",
+    "standard": "TS EN 805",
+    "note": "Sıhhi ve ısıtma borularında önerilen su hızı aralığı."
+  },
+  "duct_velocity_ms": {
+    "min": 2.0,
+    "max": 8.0,
+    "unit": "m/s",
+    "standard": "ASHRAE 62.1",
+    "note": "Ana havalandırma kanallarında önerilen hava hızı aralığı."
+  },
+  "pressure_drop_pa_per_m": {
+    "min": 0.0,
+    "max": 250.0,
+    "unit": "Pa/m",
+    "standard": "Darcy-Weisbach",
+    "note": "Birim boru basınç düşümü üst sınırı."
+  },
+  "npsh_margin_m": {
+    "min": 0.5,
+    "max": 1000.0,
+    "unit": "m",
+    "standard": "TS EN 805",
+    "note": "Mevcut ile gerekli NPSH arasındaki asgari güvenlik payı."
+  },
+  "sprinkler_density_mm_min": {
+    "min": 4.0,
+    "max": 20.0,
+    "unit": "mm/dk",
+    "standard": "NFPA 13",
+    "note": "Yangın tasarım yoğunluğu kabul aralığı."
+  },
+  "gas_velocity_ms": {
+    "min": 0.0,
+    "max": 20.0,
+    "unit": "m/s",
+    "standard": "TS 7363",
+    "note": "Doğalgaz boru hızı üst sınırı."
+  },
+  "temperature_difference_k": {
+    "min": 5.0,
+    "max": 20.0,
+    "unit": "K",
+    "standard": "TS EN 12831",
+    "note": "Isıtma sistemi gidiş-dönüş sıcaklık farkı aralığı."
+  },
+    "cop_min": {"min": 1.0, "max": 50.0, "unit": "-", "standard": "",
+                "note": "Soğutma/ısı pompası COP değeri asgari sınırı."},
+  "value_tolerance": {
+    "min": 0.0,
+    "max": 0.05,
+    "unit": "oransal",
+    "standard": "",
+    "note": "Toplam debi karşılaştırmasında kabul edilen oransal sapma."
+  }
+}
