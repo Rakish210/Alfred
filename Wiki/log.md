@@ -467,3 +467,8 @@
 - Şef onayıyla Byte `scripts/cron_jobs_snapshot.py` + `cron_jobs_snapshot.json` yazdı: canlı jobs.json'den yalnız tanım alanları alınır, çalışma zamanı alanları atılır; idempotent + atomik yazım, secret taraması var.
 - Doğrulama: iki çalıştırma da 'degisiklik yok'; 6 job, yasaklı alan 0; canlı jobs.json SHA256 değişmedi.
 - Script elle çalıştırılır; zamanlayıcıya eklenmedi. Yedek dosyası git-tracked, canlı depo dışarıda.
+
+## [2026-11-24] decision | Gateway restart bildirim kuralı
+- Şef: gateway restart ne önemli ne acil; artık hatırlatılmasın.
+- İleride gateway kendiliğinden (doğal) restart olursa yalnızca Telegram'a kısa bildirim gönderilecek; başka işlem yapılmaz.
+- Otomatik izleme mekanizması kurulmadı; kural kayıt altında.
