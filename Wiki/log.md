@@ -462,3 +462,8 @@
 - Şef B'yi onayladı: `skills.external_dirs: [/opt/data/Alfredx/skills]` eklendi; 13 kök skill kategori dizinlerine taşındı (yeni `translation/` dizini açıldı).
 - Doğrulama: `skills_list` 72 görünür skill, `category: null` = 0, 12 kategori; diskte 77 SKILL.md, kök seviyede 0; KATALOG 77 yol / 0 eksik; `skill_view` 5 skill'i yeni yolundan okudu.
 - 72/77 farkı platform/environment filtrelerinden; veri kaybı değil. Geri alma: config `unset` + taşımalar tersine + `cache/scratch/KATALOG.backup.md`.
+
+## [2026-11-24] infra | Cron snapshot script'i eklendi
+- Şef onayıyla Byte `scripts/cron_jobs_snapshot.py` + `cron_jobs_snapshot.json` yazdı: canlı jobs.json'den yalnız tanım alanları alınır, çalışma zamanı alanları atılır; idempotent + atomik yazım, secret taraması var.
+- Doğrulama: iki çalıştırma da 'degisiklik yok'; 6 job, yasaklı alan 0; canlı jobs.json SHA256 değişmedi.
+- Script elle çalıştırılır; zamanlayıcıya eklenmedi. Yedek dosyası git-tracked, canlı depo dışarıda.

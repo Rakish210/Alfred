@@ -1,0 +1,137 @@
+{
+  "not": "Bu canlı ayar DEGIL, yedek kopyadir. Canli dosya: /opt/data/cron/jobs.json",
+  "jobs": [
+    {
+      "id": "5cb936df76d1",
+      "name": "Mekanik Birim Fiyat Aylık Kontrol",
+      "prompt": "Görev: Bu ayın mekanik birim fiyat listesini CSB'den kontrol et.\n\nOrtam: export PLAYWRIGHT_BROWSERS_PATH=/opt/data/pw-browsers\n\nÖNCE KONTROL (idempotency): /opt/data/Mekanik Birim Fiyat/ klasöründe bu ayın dosyası (mekanik_birim_fiyat_YYYY_MM.json, YYYY bu yıl, MM bu ay, örn. 2026-11) ZATEN VARSA görev bu ay tamamlanmış demektir. Hiçbir indirme/parse/mail işlemi yapma, Telegram'a bildirim de gönderme. Sessizce bitir (local delivery).\n\nDosya yoksa devam et:\nBugünün tarihini kontrol et. Ayın 1-5'i arasında DEĞİLSE bu görevi atla.\n\nAyın 1-5'i arasında ise:\n1. python /opt/data/Alfredx/scripts/csb_birim_fiyat_indir.py <ay> <yil> çalıştır (ay Türkçe küçük harf: ocak..aralik).\n2. Başarılıysa: python /opt/data/Alfredx/scripts/csb_birim_fiyat_parser.py <pdf_yolu> <json_yolu> çalıştır. Klasör: /opt/data/Mekanik Birim Fiyat. Rolling: en eski ayın PDF+JSON dosyalarını sil, max 3 ay (3 PDF + 3 JSON).\n   Sonra: python /opt/data/Alfredx/scripts/send_birim_fiyat_mail.py <yil>-<aynumarası> çalıştır. Bu script alıcıları /opt/data/Alfredx/scripts/send_birim_fiyat_mail.py içindeki RECIPIENTS listesinden yönetir ve PDF+JSON'u ilgili adreslere gönderir; tek mailde göndermeye çalışır, olmazsa ayrı ayrı gönderir.\n3. Telegram'a bildirim: 'X Ayı mekanik birim fiyat listesi indirildi, JSON'a çevrildi ve mail olarak gönderildi.'\n4. Başarısızsa: Telegram'a 'Bu ay için mekanik birim fiyat dosyası yüklenmedi/indirilemedi.' bildirimi gönder (+ hata). Ayın 5'i olup olmamasına bakılmaksızın her gün bildir.\n\nÖNEMLİ: Otomatik yanıt/mail gönderme (forwarder kuralı) yapma. Sadece bu görev.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 1 1-5 * *",
+        "display": "0 1 1-5 * *"
+      },
+      "repeat": {
+        "times": null
+      },
+      "enabled": true,
+      "deliver": "telegram:5439359554",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "skills": [],
+      "skill": null,
+      "no_agent": false,
+      "origin": null
+    },
+    {
+      "id": "20d6b59688a3",
+      "name": "Vault Health Check",
+      "prompt": "Vault sağlık kontrolü yap. /opt/data/Alfredx/scripts/vault_health_check.py aracını çalıştır. Sonuçları kontrol et. Eğer sorun varsa Telegram'a bildir. Sorun yoksa sessizce bitir (local delivery). Git sync durumunu kontrol et (git status). Değişiklik varsa commit ve push yap. Vault path: /opt/data/Alfredx",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 2 * * *",
+        "display": "0 2 * * *"
+      },
+      "repeat": {
+        "times": null
+      },
+      "enabled": true,
+      "deliver": "telegram:5439359554",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "skills": [],
+      "skill": null,
+      "no_agent": false,
+      "origin": null
+    },
+    {
+      "id": "48b748567a13",
+      "name": "Sabah Ozeti",
+      "prompt": "Günlük özet hazırla (sade ve anlaşılır, teknik detay yok). \nKullanıcı Kazakistan saat diliminde (UTC+7).\n\nKritik Talimatlar:\n1. HER ZAMAN `/opt/data/Alfredx` dizininde çalış.\n2. Raporu hazırlamadan önce `git update-index --refresh` komutunu çalıştırarak dosya sistemindeki 'hayalet' silinmiş dosyaları temizle.\n3. Gerçek durumu görmek için `git status` ve `git log -n 5` çıktılarını karşılaştır.\n4. Vault içindeki Projeler/ProjeXXX hiyerarşisini baz al.\n5. Dosya sayısı ve git durumu hakkında 'tahmin' yapma, doğrudan terminal çıktısını oku.\n\nİçerik: (1) Vault sağlık durumu, (2) Bekleyen işler, (3) Mail forwarder durumu.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 1 * * *",
+        "display": "0 1 * * *"
+      },
+      "repeat": {
+        "times": null
+      },
+      "enabled": true,
+      "deliver": "telegram:5439359554",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "skills": [],
+      "skill": null,
+      "no_agent": false,
+      "origin": null
+    },
+    {
+      "id": "755080f05ab4",
+      "name": "Haftalik Review",
+      "prompt": "Haftalık review yap:\n1. `/opt/data/Alfredx` dizininde `git update-index --refresh` yaparak gerçek durumu doğrula.\n2. Bu hafta vault'ta yapılan gerçek değişiklikleri (git log) özetle.\n3. Projeler/ProjeXXX/Progress altındaki dosyalardan (todo, milestones) haftalık ilerlemeyi çek.\n4. AgentMail istatistiklerini ekle.\n5. Önceki haftanın raporuyla (continuity) karşılaştırarak ilerleme yüzdesi ver.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 10 * * 5",
+        "display": "0 10 * * 5"
+      },
+      "repeat": {
+        "times": null
+      },
+      "enabled": true,
+      "deliver": "telegram:5439359554",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "skills": [],
+      "skill": null,
+      "no_agent": false,
+      "origin": null
+    },
+    {
+      "id": "ad00c6ca1c2a",
+      "name": "Vault Yedekleme",
+      "prompt": "Vault yedekleme yap. Script: python /opt/data/Alfredx/scripts/vault_backup.py çalıştır. Sonucu kontrol et. Başarılıysa sessiz bitir, hata varsa Telegram'a bildir.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 16 * * *",
+        "display": "0 16 * * *"
+      },
+      "repeat": {
+        "times": null
+      },
+      "enabled": true,
+      "deliver": "local",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "skills": [],
+      "skill": null,
+      "no_agent": false,
+      "origin": null
+    },
+    {
+      "id": "c957c165cd2f",
+      "name": "Maliyet Raporu",
+      "prompt": "Maliyet raporu hazırla. Script: python /opt/data/Alfredx/scripts/cost_tracker.py çalıştır.\n\nScript çıktısını değiştirmeden olduğu gibi Telegram'a gönder. Çıktıyı özetleme, yeniden biçimlendirme, kırpma veya yalnızca ilk satırları alma; rapor zaten günlük (son 24 saat, UTC+7), haftalık (ISO hafta) ve aylık bölümleri ile tarife kaynağı notunu içeriyor.\n\nScript hata verirse veya çalıştırılamazsa hatayı Telegram'a bildir. Script'e --db argümanı geçme; varsayılan /opt/data/state.db kullanılır.",
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 15 * * *",
+        "display": "0 15 * * *"
+      },
+      "repeat": {
+        "times": null
+      },
+      "enabled": true,
+      "deliver": "telegram:5439359554",
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "skills": [],
+      "skill": null,
+      "no_agent": false,
+      "origin": null
+    }
+  ]
+}
