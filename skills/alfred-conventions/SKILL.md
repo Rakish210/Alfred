@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [alfred, conventions, delegation, kk, model-selection, safety]
-    related_skills: [agentmail-integration, model-router, csb-mekanik-birim-fiyat]
+    related_skills: [agentmail, model-router, csb-mekanik-birim-fiyat]
 ---
 
 # Alfred — Standing Operating Conventions
@@ -139,7 +139,7 @@ Load this skill at the start of any session where Alfred is acting as the user's
 
 ## Related skills
 
-- `agentmail-integration` — AgentMail inbox, forwarding, config sync.
+- `agentmail` — AgentMail inbox: REST/CLI reference, sending, forwarding, cleanup + Alfred kuralları.
 - `model-router` — model selection by difficulty with fallback.
 - `csb-mekanik-birim-fiyat` — monthly CSB birim fiyat task.
 - `hermes-agent` — Hermes setup, CLI, sessions, gateway.

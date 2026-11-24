@@ -430,3 +430,30 @@
 - Bu oturum: Byte doğrulama döngüsü 4 skill'e işlendi; 78 skill vault'a taşındı (tek kaynak); `skills/KATALOG.md` 8 başlık + 78 madde eklendi. Push edilen commit'ler: `1334766`, `6d0ac6a`, `3cc8bde`.
 - Yedek: `/opt/data/skills_backup_20261123` (vault dışı). Hiçbir skill silinmedi, secret okunmadı/paylaşılmadı.
 - Kalan işler (sırayla): (1) `agentmail` ↔ `email/agentmail-integration` çakışması — öneri raporu hazır, Şef onayı bekliyor; (2) 4 macOS skill (`apple-notes`, `apple-reminders`, `findmy`, `imessage`) silme adayı — onay bekliyor; `sdlc-review` SİLİNMEMELİ (kanban toolset'i gerekli); (3) `skills_list` kategori etiketleri `null` — KATALOG.md geçici çözüm, kalıcı düzeltme araştırılmalı; (4) `cron/jobs.json` 6 job tanımı vault'a alınmadı; (5) `skills.create_dir` ayarı `/opt/data/config.yaml`'da, vault dışında — diğer Hermes instance'larında ayrıca ayar gerekir.
+
+## [2026-11-24] cleanup | Bos skill kategori dizileri temizligi
+- `/opt/data/skills/` altindaki **12 bos kategori dizini** silindi: apple, autonomous-ai-agents, creative, devops, email, media, note-taking, productivity, research, social-media, software-development, web. Herbiri 0 dosya; `rmdir` kullanildi (yalnizca bossa siler), dolu olsalardi dokunulmayacakti.
+- Guvenlik: `skills.create_dir=/opt/data/Alfredx/skills` (vault) oldugu icin keşif kaynagi etkilenmedi; vault'ta 26 kategori/skill dizini ve 78 SKILL.md yerinde. Yedek: `/opt/data/skills_backup_20261123`.
+- Dizinin dotfile'lari (`.bundled_manifest`, `.curator_state`, `.curator_ledger.jsonl`, `.usage.json`, `.locks/`) duruyor — runtime durum, "bos kategori dizisi" kapsaminda degil, dokunulmadi.
+
+## [2026-11-24] decision | AgentMail cakismasi cozuldu (tek skill)
+- Onceki oturumdaki oneri uygulandi: `agentmail` korundu; `email/agentmail-integration`'in 4 benzersiz parcasi (imza metni, config-sync adimi, cok alicili gonderim, s6 restart notu) + `Belgeler/` kurali ve forwarder referansi `agentmail`'e tasindi.
+- `agentmail` v2.0.0: tek kaynak; `tags` eklendi (eskiden yoktu), description genisletildi. `references/forwarder.md` iki kopyadan birlesitirilip tek yapildi (138 satir).
+- `email/agentmail-integration/` silindi (SKILL.md + references/forwarder.md). `email/` kategorisi duruyor (email-inbox-triage, himalaya).
+- Referanslar duzeltildi: `alfred-conventions` (related_skills + Related skills satiri), `model-router` (related_skills + vision notlari tasindi), `csb-mekanik-birim-fiyat` (related_skills). KATALOG 77 skill olarak guncellendi.
+- Dogrulama: 77 SKILL.md; `agentmail-integration` referansi yalnizca tarihsel log kayitlarinda + KATALOG notunda.
+
+## [2026-11-24] note | macOS skill'leri silme adayi (simdilik dokunulmadi)
+- `apple-notes`, `apple-reminders`, `findmy`, `imessage`: `platforms: [macos]`; bu Linux konteynerinde ve Windows'ta calistirilamaz. **Silinmedi.**
+- Ileride **kapasite/dosya sayisi** sorunu yasanirsa silme adayi olarak bu kayda basvur. Geri alma: bundled manifest hash'i + `/opt/data/skills_backup_20261123/apple/` + vault gecmisi.
+- `sdlc-review` silme adayi DEGIL (kanban toolset gerektiriyor).
+
+## [2026-11-24] infra | Skill kategori etiketleri
+- 15 kategori dizinine `DESCRIPTION.md` eklendi (Hermes'in kategori baslik etiketini okudugu mekanizma); toplam 25/26.
+- Kok neden: `skills_list`'in kategori alani `tools/skills_tool.py::_get_category_from_path` yalnizca profilli yerel dizini ve `skills.external_dirs`'i soruyor; `skills.create_dir`'i (vault) gormuyor → 78 skill'in hepsinde `category: null`, `categories: []`. Prompt'teki Skills blogu yol tabanli calistigi icin dogru kategorili gorunuyor.
+- Kalici cozum secenegi Sek onayina sunuldu (config `external_dirs` / Hermes yamasi / 13 kopuk skill'in kategori altina tasilmasi).
+
+## [2026-11-24] decision | Cron tanimlari vault'a TASINMADI
+- Arastirma: cron deposit `cron/jobs.py::CRON_DIR = get_hermes_home()/cron` olarak sabit; `jobs.json` yolunu degistiren bir config anahtari YOK (tek kacis ic surec `use_cron_store()` monkeypatch'i ve modul sabitlerini yeniden yoneltmek — test/embeddER icindir).
+- Sakincalar: duz move → scheduler jobs.json'i bulamaz, gorevler durur. Symlink → Hermes atomic replace ile yazar, symlink'i silip duz dosya olusturur (baglanti kirilir). Kopya → iki kaynak, drift.
+- Karar: Sek kosuluna uyanir → **tasima yapilmadi**. Alternatif: periyodik yedek/iskema script'i vault'a git-tracked kopya basabilir (onay bekliyor).

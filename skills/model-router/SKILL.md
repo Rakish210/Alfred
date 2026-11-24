@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [model, router, fallback, free]
-    related_skills: [agentmail-integration, csb-mekanik-birim-fiyat, agentmail]
+    related_skills: [agentmail, csb-mekanik-birim-fiyat]
 ---
 
 # Model Router
@@ -54,3 +54,11 @@ When the user wants free/cheap-model output to rival paid models without switchi
 - The Nous free model id is `reflection/beam-1.0-501b-a23b` (no `:free` on Nous; `:free` is an OpenRouter suffix).
 - Keys loaded from `/opt/data/.env`; never hardcode.
 - Router uses stdlib `urllib` only.
+
+## Vision provider notes
+
+- `gemini-2.5-flash` is no longer available to new users on Google AI Studio; `gemini-3.8-flash` is text-only;
+  `gemini-3.1-flash-image` works but has a 0 free-tier quota (requires billing).
+- OpenRouter vision models (e.g. `nvidia/nemotron-3.5-super-vl:free`) work via direct REST, but the Hermes
+  `vision_analyze` tool's openrouter provider returns 401 "User not found." Workaround: call the OpenRouter
+  REST API directly from a script with a base64-encoded image. Verify the key with a text-only call first.

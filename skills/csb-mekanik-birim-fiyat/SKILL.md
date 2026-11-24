@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [csb, birim-fiyat, monthly, automation]
-    related_skills: [agentmail-integration, model-router, agentmail]
+    related_skills: [agentmail, model-router]
 ---
 
 # CSB Mekanik Birim Fiyat — Monthly Automation

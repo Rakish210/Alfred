@@ -1,6 +1,6 @@
 # Skill Kataloğu
 
-Bu dosya katalogdur; skill dosyaları yerinde kalır, hiçbiri silinmedi/taşınmadı. 78 skill, 8 ana başlık. Katalog yalnızca rehber amaçlıdır; bir SKILL.md dosyası olmadığı için Hermes bunu skill olarak tanımaz.
+Bu dosya katalogdur; skill dosyaları yerinde kalır. 77 skill, 8 ana başlık (2026-11-24: `agentmail-integration` `agentmail` içine birleştirilerek silindi). Katalog yalnızca rehber amaçlıdır; bir SKILL.md dosyası olmadığı için Hermes bunu skill olarak tanımaz.
 
 ## 1. Şef'e özel kurallar ve ajanlar
 
@@ -60,8 +60,7 @@ Bu dosya katalogdur; skill dosyaları yerinde kalır, hiçbiri silinmedi/taşın
 
 ## 5. İletişim, notlar ve planlama
 
-- **agentmail** — Use when reading or sending email via AgentMail inbox. — yolu: agentmail/SKILL.md
-- **agentmail-integration** — Use when handling AgentMail inbox mail. — yolu: email/agentmail-integration/SKILL.md
+- **agentmail** — AgentMail inbox: REST/CLI referansı, gönderim, forward, temizlik + Alfred kuralları. — yolu: agentmail/SKILL.md
 - **email-inbox-triage** — Triage an inbox: prioritize threads, draft replies safely. — yolu: email/email-inbox-triage/SKILL.md
 - **himalaya** — Himalaya CLI: IMAP/SMTP email from terminal. — yolu: email/himalaya/SKILL.md
 - **apple-notes** — Manage Apple Notes via memo CLI: create, search, edit. — yolu: apple/apple-notes/SKILL.md
