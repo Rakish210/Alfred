@@ -81,7 +81,7 @@ Load this skill at the start of any session where Alfred is acting as the user's
 
 - `references/vault-integrity-audit.md` — read-only checklist for vault / progress-file / cron / cost / inbox integrity checks ("kontrol et", "düzensizlik varsa teyidet", "nerde kaldık").
 - `references/aboutme-profile.md` — profile and intake-questionnaire conventions.
-- `references/skill-storage.md` — vault-vs-runtime boundary (`skills/`, cron definitions, secrets, state/cache/binaries) and the safe skill-migration procedure.
+- `references/skill-storage.md` — vault-vs-runtime boundary (`skills/`, cron store, secrets, state/cache/binaries), the safe skill-migration procedure, and category-label / `skills_list` discovery quirks.
 
 ## Pitfalls
 
@@ -124,6 +124,7 @@ Load this skill at the start of any session where Alfred is acting as the user's
 - **"Mümkün mü?" / capability questions:** When the user asks "mümkün mü?", "şansımız var mı?", "yapabilir miyiz?" — they are asking a capability question, not requesting action. Answer yes/no with a brief explanation of how. Do NOT perform the action without explicit confirmation. This is distinct from KK (which asks "can you do X right now?"); "mümkün mü?" asks "is it technically feasible?" Treat as informational only. Similarly, "bunu kodun içine gömme şansımız var mı" → answer yes/no, do not embed unless explicitly told "göm".
 - **Token/secret visibility in commands:** Secrets must never appear in terminal output, chat, or logs. When using tokens in SSH/git commands, read from file via `$(cat /path/to/file)` or shell variable. Never hardcode the secret in a command string. If a secret was accidentally echoed, warn the user to rotate it.
 - **Protected config files:** `patch`/`write_file` refuse `/opt/data/.env` and `/opt/data/config.yaml`. Edit them via terminal (`sed` or Python) instead; approval may be required.
+- **Stale-write guard on long files:** `write_file` refuses to overwrite a file whose last read was paginated ("last read with offset/limit pagination"), even when the whole file came back and re-reading returns "unchanged". Re-read without pagination, use `patch`, or write the content through the terminal (heredoc / Python) — retrying `write_file` unchanged burns turns.
 - **npm global installs:** Under the hermes user, `npm install -g` fails with EACCES on root-owned dirs. Use `python3 -m pip` for Python tools and `npx <tool>` or a project-local install for Node tools.
 - **Memory vs vault (cross-instance continuity):** Session memory and history are per-instance (desktop vs VPS). Only the vault (GitHub repo Alfredx) is shared. Important decisions, preferences, and conversation outcomes must be appended to `/opt/data/Alfredx/Wiki/log.md` (and committed+pushed) so the desktop Alfred sees them. Never rely on memory alone for cross-instance continuity.
 - **Vision model capability:** Some providers/models are text-only. Before relying on image analysis, test with `vision_analyze`; if it fails, switch `auxiliary.vision.provider` in config.yaml and re-test.

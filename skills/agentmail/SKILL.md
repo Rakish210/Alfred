@@ -127,6 +127,18 @@ desktop, VPS). When the user asks for a previously created document, look there 
 
 ## Inbox / outbox cleanup
 
+**Sequence for a cleanup request ("inbox temizle"):** deletion is permanent, so inventory first and
+get the scope approved before deleting anything.
+
+1. Pull the FULL list (paginate `next_page_token`; never stop at the first page) and group it — received
+   vs sent, with subject/timestamp/labels. Report counts per group.
+2. Show the inventory and ask which groups to delete (`clarify`); one approval does not cover the other groups.
+3. Delete only the approved ids, one CLI call each, keeping the angle brackets on `message_id`. Run ONE
+   test delete first — it proves the key has `message_delete` before looping the rest.
+4. Verify by re-listing and confirming the remaining `count` (0, or whatever was intentionally kept), not
+   just the exit codes of the delete calls.
+5. Record it: append a `Wiki/log.md` entry (scope, method, verification) and commit + push.
+
 With an org-scoped key, delete messages via REST:
 
 - `DELETE /v0/inboxes/krc_info%40agentmail.to/messages/{message_id}` → 204 on success.
