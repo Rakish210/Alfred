@@ -492,3 +492,9 @@
 - ISA'nın üç ayrı uygulaması 1000 m'de +0,188801 Pa fark verdi; Modül 1 değiştirilmedi, fark `ISA_farki_kPa` ile raporlanıyor. EGM grid'i indirilmediği için noktasal geoid farkı uydurulmadı, band null/geniş bırakıldı.
 - DOĞRULAMA AÇIĞI: Alfred'in düz pytest komutu Modül 4'te `ModuleNotFoundError` verdi (child özel PYTHONPATH ile çalıştırmış). 5 modüle `conftest.py` eklendi; artık tek komutla geçiyor. Ders: child self-report yerine Alfred'in kendi komutu şart.
 - `grounded-citations`'a 2 pitfall, `free-model-quality.md`'ye dış oracle + modül ölçüm + Alfred-test kuralı eklendi; commit'e dahil. Modül 6-7 ve MVP kaldı.
+
+## [2026-11-24] infra | ProjeMuhendislik tamamlandı — MVP teslim
+- Modül 6 (stdlib HTTP sunucu + bağımlılıksız SVG/JS arayüz), Modül 7 (README, 25 formül-kaynak satırı, bilinmeyenler) ve `mvp.py` (`--selftest`, `--ornek`, `--serve`, `--help`) eklendi; `Progress/gelistirme_onerileri.md` 8 öneri içeriyor.
+- Alfred doğrulaması: düz regresyon 136 passed / 8 skip / 20 subtest; oracle var 144 passed / 39 subtest. `mvp.py --selftest` gerçek JSON (15507 B) + XLSX (10504 B) + HTML (11026 B) üretti; `--ornek` 21 Kas senaryosunu 2138.51 W ve null belirsizlik bandıyla verdi (uydurma yok).
+- Kural: hesap tek kaynak Python'da, JS'te formül yok. `cikti/` regenerable olduğu için `.gitignore`'a eklendi. Görev tanımındaki eski Modül 6 taslağı gerçek uygulamayla uyumlu hale getirildi.
+- Stres testi sonu: 7/7 modül, çalışır MVP, ölçüm tablosu ve öneri listesi teslim.

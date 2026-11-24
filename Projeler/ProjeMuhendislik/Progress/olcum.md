@@ -11,6 +11,8 @@ Amaç: model/zorluk/sınır ölçümünü subjektif izlenime değil gerçek komu
 | 3 — Bina yük hesabı | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta (öznel) | ölçülmedi (dosya zaman damgalarında doğum=son, güvenilmez) | bilinmiyor (sayı tutulmadı) | 2 (üretim kodu yuk.py: 2 yazım) / 7 (test 3 + kaynak 2, hatalı ara yazım dahil) | 17/17 geçti (oracle açık); 16/16 + 1 skip (oracle yok) | Duyarlı infiltrasyon katsayısı 1.146147 W/(L·s·K) çıktı; ASHRAE standart-hava yuvarlaması 1.23 ile fark %6.817 (gerçek ölçüm); iç kazanç kişi başı katsayıları kaynaklı tablo seçilmediği için girdi bırakıldı (doğrulanamadı); IAC/gölge etkisi 1 varsayımı | yok |
 | 4 — İrtifa / datum / belirsizlik | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta–yüksek (öznel; jeodezi + dış kaynak okuma) | ölçülmedi (tur başlangıç zamanı kaydedilmedi) | bilinmiyor (sayı tutulmadı) | 6 (üretim kodu irtifa.py: 1 yazım + 5 düzeltme) / 10 (test 3 + kaynak 1 dahil) | 33/33 geçti + 23 subtest (oracle var); 31/31 + 2 skip + 17 subtest (oracle yok) | Üç ISA uygulaması arasında gerçek fark ölçüldü: Modül 1 − klasik ISA = +0.188801 Pa @1000 m (üs 5.25578774 vs 5.25587981); PsychroLib ASHRAE eş.3 = 89874.519416 Pa. Modül 1 değiştirilmedi. EGM grid'i indirilmediği için noktasal geoid farkı üretilmedi, band null / geniş bırakıldı. | yok |
 | 5 — JSON + Excel raporlama | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta (öznel; dosya I/O + geri okuma doğrulaması) | ölçülmedi (tur başlangıç zamanı kaydedilmedi) | bilinmiyor (sayı tutulmadı) | 2 (üretim kodu rapor.py: 1 yazım + 1 formül düzeltmesi) / 9 (test 6 + kaynak 1 dahil) | 25/25 geçti (oracle var); 24/24 + 1 skip (oracle yok) | openpyxl 3.1.5 zaten kurulu, PEP 668 sorunu yok. Gerçek dosyalar üretildi/geri okundu (JSON 15507 B, XLSX 10505 B, 22 satır, 4 sayfa). openpyxl formül önbelleği null; formüller =B5+B6 / =B5/B7, fullCalcOnLoad açık. | yok |
+| 6 — Web arayüzü (stdlib HTTP + SVG) | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | orta (öznel; gerçek HTTP + tek kaynak denetimi) | ölçülmedi (tur başlangıcı kaydedilmedi) | bilinmiyor (sayı tutulmadı) | 2 (arayuz.py 1 yazım + 1 düzeltme) / 5 (test, HTML, conftest, kaynak dahil) | 11/11 geçti (0,75 s; gerçek soket + urllib) | gorev_tanimi.md taslağı "hesaplama istemcide" diyordu; Şef direktifi tersini getirdi. Test gerçek sokette GET/POST attı; JS'te formül izi taraması geçti. Pyright `log_message` imza uyarısı düzeltildi (statik uyarı, çalışma zamanı hatası değil). | yok |
+| 7 — Dokümantasyon / doğrulama | 2026-11-24 | tencent/hy4-flash:free (ücretsiz; çalışma ortamı bildirimi) | düşük–orta (öznel; dosya okuma + bağlantı doğrulama) | ölçülmedi (tur başlangıcı kaydedilmedi) | bilinmiyor (sayı tutulmadı) | 1 (bilinmeyenler.md "kişi" düzeltmesi) / 4 (README, formül tablosu, bilinmeyenler, test) | 14/14 geçti (0,02 s) | İlk çalıştırmada 2 gerçek RED: `gelistirme_onerileri.md` henüz yoktu (kırık bağlantı) ve "kişi" kelimesi eksikti; ikisi de gerçek çıktı okunarak düzeltildi. Formül tablosunun her satırında Kaynak alanı zorunlu, göreli bağlantılar diskte doğrulandı. | yok |
 
 ## Sınır gözlemleri
 
@@ -63,3 +65,53 @@ Amaç: model/zorluk/sınır ölçümünü subjektif izlenime değil gerçek komu
 **Toplam regresyon (5 modül, 2026-11-24):** oracle açık `119 passed, 39 subtests passed in 0.63s`; oracle yok `111 passed, 8 skipped, 20 subtests passed in 0.75s`. `py_compile` tüm 15 dosyada temiz (exit 0); `.pytest_cache` ve `__pycache__` dizinleri temizlendi.
 
 **Doğrulama açığı (2026-11-24, Alfred düz komutla yakaladı — sınır gözlemi, modül satırı değil):** Doğrulama açığı: Modül 4 import error (Alfred düz komutla yakaladı); sebep PYTHONPATH; conftest.py ile giderildi.
+
+## Modül 6 ve 7 sınır gözlemleri (2026-11-24)
+
+1. **M6 — taslak kural tersine çevrildi:** `gorev_tanimi.md` "tüm hesaplama istemci tarafında" diyordu; bu turun direktifi hesabı Python modüllerine taşıdı. `test_arayuz.py::test_istemcide_formul_portu_yok` HTML dosyasında fiziksel sabitleri tarıyor; 11/11 geçti. Ayrı RED çıktısı alınmadı (kod + test birlikte yazıldı) — bu, öneri listesindeki 5. maddenin bu turda da yaşandığı anlamına gelir.
+2. **M6 — gerçek HTTP kanıtı:** `sunucu_olustur(port=0)` gerçek soket açtı, `urllib` ile GET/POST/404/bozuk-JSON istekleri atıldı; `11 passed in 0.75s`. Ayrıca `python3 mvp.py --serve --port 8765` süreci `subprocess` ile başlatılıp GET `/` → 200 ve POST `/api/hesap` → 200 alındı; `P_kPa` Modül 4'ten üretildi.
+3. **M7 — iki gerçek RED düzeltildi:** ilk çalıştırma `2 failed, 12 passed`: (a) `gelistirme_onerileri.md` henüz yazılmamıştı, README'deki göreli bağlantı kırıktı; (b) `bilinmeyenler.md` içinde "kişi" kelimesi yoktu. İkisi de gerçek çıktı okunarak düzeltildi; sonra `14 passed in 0.02s`.
+4. **MVP — bir gerçek üretim hatası yakalandı:** `mvp.py --selftest` ilk çalıştırmada `TypeError: list.append() takes exactly one argument (2 given)` verdi (HTML raporunda iki argümanlı `append`); `extend` ile düzeltildi, tekrar çalıştırıldı. `--ornek` ve `--help` ilk çalıştırmada geçti.
+5. **Band yine null:** `--ornek` çıktısında `z_bandi_m=None`, `P_bandi_kPa=None`, `durum=veri_yok`, psikrometrik W bandı `None`. EGM model doğrulukları kaynaklı girdi verilmediği için sayı üretilmedi.
+
+## Bu turun toplamı (Modül 6 + 7 + MVP + öneriler)
+
+- Süre: **ölçülmedi** (tur başlangıç zamanı kaydedilmedi).
+- API çağrısı: **bilinmiyor** (sayı tutulmadı).
+- İnsan müdahalesi: yok (Şef'in görev direktifi dışında).
+- Yeni dosyalar: M6 5 dosya, M7 4 dosya, `mvp.py`, `Progress/gelistirme_onerileri.md`, `cikti/` altında 3 gerçek rapor dosyası.
+- Revizyonlar: M6 üretim kodu 2 (1 yazım + 1 düzeltme), MVP 2 (1 yazım + 1 düzeltme), M7 doküman 1 düzeltme.
+
+## Son regresyon (gerçek komut çıktıları)
+
+Alfred'in son doğrulaması (commit `e9def58`, bu tur öncesi taban — korundu):
+
+```
+python3 -m pytest -q moduller/*/test_*.py
+111 passed, 8 skipped, 20 subtests passed in 0.61s
+PYTHONPATH=/opt/data/cache/scratch/psy_lib python3 -m pytest -q moduller/*/test_*.py
+119 passed, 39 subtests passed in 0.59s
+```
+
+Bu tur sonu (M6 + M7 eklendikten sonra, gerçek):
+
+```
+python3 -m pytest -q moduller/*/test_*.py
+136 passed, 8 skipped, 20 subtests passed in 1.21s
+PYTHONPATH=/opt/data/cache/scratch/psy_lib python3 -m pytest -q moduller/*/test_*.py
+144 passed, 39 subtests passed in 1.31s
+python3 -m py_compile mvp.py moduller/*/*.py
+py_compile TEMIZ (exit 0)
+```
+
+Gerçek MVP çıktıları:
+
+```
+python3 mvp.py --selftest  → EXIT=0
+  JSON 15507 B (json_oku roundtrip OK) · XLSX 10505 B (4 sayfa) · HTML 11026 B
+  22 hesap satırı · 6 doğrulanamadı · P_kPa=89.87475171767913 · SHR=0.8849749380529194
+python3 mvp.py --ornek     → EXIT=0
+  q_total_W=2138.506281607269 · band null/veri_yok · 6 doğrulanamadı
+python3 mvp.py --serve --port 8765
+  GET / → 200 · POST /api/hesap → 200 (P_kPa Modül 4'ten) · sunucu kapatıldı
+```

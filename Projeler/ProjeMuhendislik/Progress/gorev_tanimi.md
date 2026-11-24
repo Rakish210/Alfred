@@ -78,16 +78,17 @@
 - [ ] Excel `xlsx` skill kurallarıyla üretilir; formüller hardcoded sonuç değil.
 - [ ] Bilinmeyen alanlar `null` kalır, tahminle doldurulmaz.
 
-## Modül 6 — Arayüz (ONAY BEKLİYOR)
+## Modül 6 — Arayüz (TAMAMLANDI)
 
-**Amaç:** Standalone HTML/JS + Chart.js; İngilizce UI, Türkçe kod yorumları.
+**Amaç:** Python stdlib `http.server` + bağımlılıksız HTML/JS istemci. Hesap TEK KAYNAK olarak Python modüllerinde yapılır; istemci `fetch` ile sonuç alır. İngilizce UI, Türkçe kod yorumları.
 
-**Kabul kriterleri (taslak):**
-- [ ] Harici derleme adımı yok; tek dosya açılır.
-- [ ] Tüm hesaplama istemci tarafında Modül 1 mantığıyla aynı sonucu verir.
-- [ ] Chart.js sürümü ve kaynağı belirtilir; CDN erişilemezse mesaj gösterilir.
+**Kabul kriterleri (uygulanan):**
+- [x] Harici derleme adımı yok; Chart.js/CDN kullanılmadı, çevrimdışı çalışır.
+- [x] JS'te formül/katsayı yok; test ile tarandı (çift kod = drift riski).
+- [x] `P_kPa` zorunlu alan; `z_m` verilirse Modül 4'ten üretilir ve kaynağı gösterilir.
+- [x] Gerçek HTTP GET/POST testi (`urllib`) geçti.
 
-## Modül 7 — Doğrulama ve dokümantasyon (ONAY BEKLİYOR)
+## Modül 7 — Doğrulama ve dokümantasyon (TAMAMLANDI)
 
 **Amaç:** Test suite, README, formül-kaynak tablosu, bilinmeyenler listesi.
 
