@@ -106,3 +106,15 @@ Bu dosya katalogdur; skill dosyaları yerinde kalır. 77 skill, 8 ana başlık (
 ---
 
 Not: 5 skill `skills_list` tarafından gösterilmiyor (macOS-only 4 + sdlc-review); bu dosyada yine listelenir.
+
+## Kurulum — yeni Hermes instance için
+
+Skill'ler vault'ta tek kaynak tutuluyor. Yeni bir instance açıldığında şu iki ayarı çalıştır:
+
+```bash
+hermes config set skills.create_dir /opt/data/Alfredx/skills
+hermes config set skills.external_dirs '[/opt/data/Alfredx/skills]'
+hermes config get skills
+```
+
+Sonra `skills_list` ile kategori alanlarının dolu olduğunu kontrol et. Eski `/opt/data/skills` dizininde skill kopyası BIRAKMA — vault kopyasını gölgeler. Ayrıntı: `alfred-conventions` → `references/skill-storage.md`.
