@@ -56,6 +56,7 @@
 
 - Her üretilen şey için **gerçek komut çıktısı** (çalıştırılmamış sonuç yazılmaz).
 - Tüm route/launch smoke testi: giriş noktası `<giriş>` dahil her endpoint.
+- Görsel çıktı üreten işlerde dosya açılıp gözle incelenir; PDF sayfa görüntüsü PNG'ye çevrilerek kontrol edilir. Görmeden sunum/UX puanı verilmez.
 - Elle/dış kaynakla doğrulama: `<karşılaştırma yöntemi>` (kural 2).
 - Kapılar: ≤50 satır/fonksiyon · ≤4 iç içe · DRY · SRP · type hints · Türkçe docstring.
 - Doğrulama döngüsü: TEST → KANIT → REVIEW → RAPOR (`test-driven-development`).
