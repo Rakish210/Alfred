@@ -551,3 +551,7 @@
 ## [2026-11-25] decision | TesisatMEP deneme görevi temizliği
 - Şef onayıyla silindi: `Projeler/TesisatMEP/` (1.5 MB, 128 dosya), `Projeler/TesisatMEP_Teslim.zip` (558 KB), ve ekler `C.zip` + `TesisatMEP_C_vs_H_karsilastirma_raporu.md` (vault dışı, geri alınamaz).Üç kalem için ayrı ayrı onay alındı.
 - Silinmedi ve korundu: `YONTEM_DEFTERI.md`, `CONTRACT_SABLON.md`, skill'ler, `agents_list.md`, bu log. Deneme görevinin kalıcı kazanımı sistem dosyalarında duruyor; program dosyaları geçmişten (git) geri alınabilir.
+
+## [2026-11-25] note | Kapanış kontrolü / lokal bilgisayar
+- Şef lokal bilgisayarı kapatmadan önce kontrol istedi. Vault temiz, HEAD=origin/main (41df646), fetch sonrası fark yok.
+- Yöntem Defteri, CONTRACT şablonu, ajan listesi, skill'ler ve log mevcut; attachments boş; açık sunucu işlemi yok. VPS açık kalıyor.
