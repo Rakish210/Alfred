@@ -34,7 +34,7 @@ When the user wants free/cheap-model output to rival paid models without switchi
 
 1. Invoke from terminal or a cron prompt:
    ```
-   python3 /opt/data/Alfredx/scripts/model_router.py --agent <Byte|Davinci|Nota|Atlas> --difficulty <Kolay|Orta|Zor|Çok Zor> --prompt "..."
+   cd /opt/data/Alfredx && python3 scripts/model_router.py --agent <Byte|Davinci|Nota|Atlas> --difficulty <Kolay|Orta|Zor|Çok Zor> --prompt "..."
    ```
    Output: `MODEL: <id>` then the reply text; exit 1 on total failure.
 2. Or import in Python:
@@ -48,7 +48,7 @@ When the user wants free/cheap-model output to rival paid models without switchi
 
 ## Pitfalls
 
-- Model IDs in `MODEL_TABLE` must be **real provider IDs**, not shorthand (`reflection/beam-1.0-501b` → `reflection/beam-1.0-501b-a23b`). Mismatched IDs cause 404/401.
+- Model IDs in `MODEL_TABLE` must be **real provider IDs** with the full suffix (e.g. `reflection/beam-1.0-501b-a23b`), never a shorthand without it. Mismatched IDs cause 404/401.
 - Provider routing: try OpenRouter first for all models; Nous only if a valid token exists in `/opt/data/auth.json` (access_token) or env (`NOUS`/`NOUS_API_KEY`). Do not pass the OpenRouter key to Nous — it 401s.
 - On failure inside the provider loop, use `continue` (not `break`) so the Nous fallback is actually attempted.
 - The Nous free model id is `reflection/beam-1.0-501b-a23b` (no `:free` on Nous; `:free` is an OpenRouter suffix).
