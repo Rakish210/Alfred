@@ -547,3 +547,7 @@
 - Şef ile sırayla kararlaştırıldı: (1) ortak yöntem defteri kurulacak, (2) baştan doldurulmayacak — yapılan işlerden büyüyecek, (3) sayfayı ajan yazıp Şef'e sunacak, onayla kalıcı olduktan sonra uygulanacak, (4) her işin başında Alfred defteri açıp ilgili yöntemi CONTRACT'a koyacak, (5) sayfa yoksa ajan kaynak araştırıp yöntemi Şef'e sunacak, onaylırsa uygulayıp deftere yazacak, (6) defter Alfredx vault'ta ajan yönergelerinin yanında duracak, (7) bir sonraki görevden itibaren ZORUNLU.
 - Dört ortak kural Şef onayıyla netleşti: üretimden önce yöntemi yaz; sonucu dış kaynakla doğrula; bağımsız değerlendirmeyi Alfred yapar (Şef'in şartıyla başka ajan değil); kanıtsız iddia yazma, yapılmayanı 'doğrulanamadı' de.
 - Dosya: `/opt/data/Alfredx/YONTEM_DEFTERI.md`. `alfred-conventions` kural 5.7 ve `references/parallel-build-contract.md` adım 2 güncellendi. Programlardan bağımsız; programlar silinse de defter kalır.
+
+## [2026-11-25] decision | TesisatMEP deneme görevi temizliği
+- Şef onayıyla silindi: `Projeler/TesisatMEP/` (1.5 MB, 128 dosya), `Projeler/TesisatMEP_Teslim.zip` (558 KB), ve ekler `C.zip` + `TesisatMEP_C_vs_H_karsilastirma_raporu.md` (vault dışı, geri alınamaz).Üç kalem için ayrı ayrı onay alındı.
+- Silinmedi ve korundu: `YONTEM_DEFTERI.md`, `CONTRACT_SABLON.md`, skill'ler, `agents_list.md`, bu log. Deneme görevinin kalıcı kazanımı sistem dosyalarında duruyor; program dosyaları geçmişten (git) geri alınabilir.
