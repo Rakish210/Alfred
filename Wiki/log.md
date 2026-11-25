@@ -535,3 +535,10 @@
 - Tavsiye listeleri: `Projeler/TesisatMEP/GELISTIRME_TAVSIYELERI.md` (Byte teknik doğrulaması + Atlas süreç dersleri) ve `Projeler/TesisatMEP/SUREC_DOGRELTIMA_TAVSIYELERI.md`.
 - Kalıcı kural değişiklikleri uygulandı: `quality-standards` (mutlak iddia + puan-kanıt disiplini), `test-driven-development` (GET / dahil tüm route smoke testi), `alfred-conventions` 5.6 (ürün önce rapor sonra + sistem/model kazanımı ayrımı).
 - Kod değişiklikleri (PDF font taşınabilirliği, ısıtma modeli, otomatik düzeltme, sabit taşıma, ISO atfı, Alfred yazarı) Şef onayına bırakıldı; onay gelince ilgili ajana devredilecek.
+
+## [2026-11-25] decision | Odak düzeltmesi: ajan geliştirme tavsiyeleri
+- Şef, önceki tavsiye listesinin uygulamaya yönelik olduğunu belirtti; ilgilenilen şey ajanlarımızın gelişimi ve sonraki görevlerde daha kaliteli çıktıdır. Uygulama düzeltmeleri gündemden çıkarıldı.
+- Atlas (süreç/skill/denetim) ve Byte (alan derinliği/ücretsiz model kalitesi) paralel çalıştı; tek liste `Projeler/TesisatMEP/AJAN_GELISTIRME_TAVSIYELERI.md`.
+- Doğrulanan sistem bulguları: `/opt/data/model_router.py` yok (gerçek yol `Alfredx/scripts/model_router.py`); `agents_list.md` model tablosu `MODEL_TABLE` ile uyumsuz; `standards.json` yalnızca name+source içeriyor, yöntem formülü yok.
+- Temel teşhis: kural yokluğu değil, kuralın CONTRACT'a inmemesi + bağımsız denetim zayıflığı; ve sistem disiplini aktarıp alan derinliğini aktaramaması.
+- P0 öneriler: router tek kaynak, yöntem referans kartları (methods.json), derinlik kapısı, üretim öncesi referans analizi, mevcut kuralların CONTRACT'a indirilmesi, mutlak iddia/kanıtsız puan disiplini. Uygulama onay bekliyor.
