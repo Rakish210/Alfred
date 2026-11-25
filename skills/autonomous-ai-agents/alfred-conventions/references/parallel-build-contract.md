@@ -15,7 +15,7 @@ The goal is integration without a serial dependency chain and without Alfred wri
    helper method names and signatures; calculator/service/exporter signatures; API endpoint list;
    data file locations and shapes; method-level acceptance criteria for deep modules; the test command; the style gates (SRP, length/nesting limits,
    no hardcoded values, DRY, type hints, Turkish docstrings, no invented standard clause numbers).
-   Agents import against this contract instead of guessing each other's interfaces.
+   Agents import against this contract instead of guessing each other's interfaces. Start from the reusable domain-neutral contract template kept in the vault root when one exists; keep placeholders (`<KÖK_DİZİN>`, `<GÖREV_ADI>`) so the same template serves ERP, stock, engineering and document tasks alike.
 3. **Put an exclusive file-ownership table in the contract.** Every path belongs to exactly one
    agent, and each child's context repeats: "write only these paths — another agent owns the rest".
    Non-overlapping ownership is what makes concurrent dispatch safe.

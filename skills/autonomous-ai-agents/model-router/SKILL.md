@@ -53,6 +53,7 @@ When the user wants free/cheap-model output to rival paid models without switchi
 - On failure inside the provider loop, use `continue` (not `break`) so the Nous fallback is actually attempted.
 - The Nous free model id is `reflection/beam-1.0-501b-a23b` (no `:free` on Nous; `:free` is an OpenRouter suffix).
 - Keys loaded from `/opt/data/.env`; never hardcode.
+- After changing any document that cites the router, run `cd /opt/data/Alfredx && python3 scripts/model_router.py --self-test` and grep the docs for obsolete paths; a duplicate model ID or stale path silently breaks every delegated model choice.
 - Router uses stdlib `urllib` only.
 
 ## Vision provider notes
