@@ -61,6 +61,10 @@ See `references/geospatial-climate-data-sources.md` for licensing, DEM accuracy,
 
 Never write "none / no / zero / 100%" from a sampled check. Only a full scan (exhaustive file walk, AST over every module, all routes exercised) licenses an absolute claim; otherwise write "no occurrences found in the checked set". Apply the same bar to user-facing docs (README) as to self-reports — an honest self-report does not excuse an overstated README. Scores such as X/10 require direct evidence; an HTTP 200 or a passing TestClient call is not visual-UX evidence, so mark unverified items as unverified instead of scoring them.
 
+## Method-level verification
+
+A correct number is not proof of a correct method. For calculation/domain work, check the formula family and the standard's scope against an external method reference (formula, inputs, coefficients, source), not merely the presence of a standard name. A standard label attached to a different formula is a defect even when the output is numerically self-consistent. Keep method references in a version-controlled glossary so the next task reads the method instead of relying on model memory.
+
 ## Red Flags (Stop and Reassess)
 
 - Writing code that generates fake/random data

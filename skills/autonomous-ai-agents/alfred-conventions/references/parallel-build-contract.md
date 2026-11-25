@@ -9,10 +9,11 @@ The goal is integration without a serial dependency chain and without Alfred wri
    with `importlib.util.find_spec` in one Python probe, install what is missing in a single command,
    then re-check. Parallel agents must not race on a package install or discover a missing import
    halfway through their work.
-2. **Freeze `CONTRACT.md` at the project root before delegating.** It is the only shared truth.
+1a. **Reference sweep before the contract:** read an existing or reference solution in the supplied artifacts before freezing `CONTRACT.md`; convert its method into a short method card (formula, inputs, coefficients, source) and list which methods to keep and which to transfer. Do not start from model memory.
+2. **Open the method notebook, then freeze `CONTRACT.md` at the project root before delegating.** Read `/opt/data/Alfredx/YONTEM_DEFTERI.md` first; if a page matches the task domain, copy its method into the contract. If no page exists, the researching agent presents the derived method to Şef for approval before applying it and writing the page. `CONTRACT.md` is the only shared truth for execution.
    Include: absolute project root; Python version and installed libraries; exact Pydantic field names,
    helper method names and signatures; calculator/service/exporter signatures; API endpoint list;
-   data file locations and shapes; the test command; the style gates (SRP, length/nesting limits,
+   data file locations and shapes; method-level acceptance criteria for deep modules; the test command; the style gates (SRP, length/nesting limits,
    no hardcoded values, DRY, type hints, Turkish docstrings, no invented standard clause numbers).
    Agents import against this contract instead of guessing each other's interfaces.
 3. **Put an exclusive file-ownership table in the contract.** Every path belongs to exactly one

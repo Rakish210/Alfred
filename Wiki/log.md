@@ -542,3 +542,8 @@
 - Doğrulanan sistem bulguları: `/opt/data/model_router.py` yok (gerçek yol `Alfredx/scripts/model_router.py`); `agents_list.md` model tablosu `MODEL_TABLE` ile uyumsuz; `standards.json` yalnızca name+source içeriyor, yöntem formülü yok.
 - Temel teşhis: kural yokluğu değil, kuralın CONTRACT'a inmemesi + bağımsız denetim zayıflığı; ve sistem disiplini aktarıp alan derinliğini aktaramaması.
 - P0 öneriler: router tek kaynak, yöntem referans kartları (methods.json), derinlik kapısı, üretim öncesi referans analizi, mevcut kuralların CONTRACT'a indirilmesi, mutlak iddia/kanıtsız puan disiplini. Uygulama onay bekliyor.
+
+## [2026-11-25] decision | Yöntem Defteri sistemi kuruldu (tek tek sorularla Şef onayı)
+- Şef ile sırayla kararlaştırıldı: (1) ortak yöntem defteri kurulacak, (2) baştan doldurulmayacak — yapılan işlerden büyüyecek, (3) sayfayı ajan yazıp Şef'e sunacak, onayla kalıcı olduktan sonra uygulanacak, (4) her işin başında Alfred defteri açıp ilgili yöntemi CONTRACT'a koyacak, (5) sayfa yoksa ajan kaynak araştırıp yöntemi Şef'e sunacak, onaylırsa uygulayıp deftere yazacak, (6) defter Alfredx vault'ta ajan yönergelerinin yanında duracak, (7) bir sonraki görevden itibaren ZORUNLU.
+- Dört ortak kural Şef onayıyla netleşti: üretimden önce yöntemi yaz; sonucu dış kaynakla doğrula; bağımsız değerlendirmeyi Alfred yapar (Şef'in şartıyla başka ajan değil); kanıtsız iddia yazma, yapılmayanı 'doğrulanamadı' de.
+- Dosya: `/opt/data/Alfredx/YONTEM_DEFTERI.md`. `alfred-conventions` kural 5.7 ve `references/parallel-build-contract.md` adım 2 güncellendi. Programlardan bağımsız; programlar silinse de defter kalır.

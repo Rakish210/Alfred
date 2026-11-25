@@ -14,7 +14,7 @@ metadata:
 
 ## When to Use
 
-Use `/opt/data/model_router.py` when a task (cron job, agent run, script) needs to pick a model by difficulty and fall back on errors (context full, unreachable, timeout, API error). Alfred (the chat agent) itself does not switch models mid-session; routing applies to delegated task execution.
+Use `/opt/data/Alfredx/scripts/model_router.py` when a task (cron job, agent run, script) needs to pick a model by difficulty and fall back on errors (context full, unreachable, timeout, API error). Alfred (the chat agent) itself does not switch models mid-session; routing applies to delegated task execution.
 
 ## Gateway / proxy evaluation
 
@@ -28,13 +28,13 @@ When the user wants free/cheap-model output to rival paid models without switchi
 
 - Free models: full freedom, no notification needed. Aim for best quality.
 - Paid models: never switch without explicit user approval.
-- Model tables per agent/difficulty live in `/opt/data/Alfredx/agents_list.md` and are mirrored in `MODEL_TABLE` in the router.
+- `MODEL_TABLE` in the router is the single source of truth for model IDs; `agents_list.md` references it instead of keeping a duplicate table. Verify the router path exists before invoking it — an obsolete path breaks every routing call.
 
 ## Procedure
 
 1. Invoke from terminal or a cron prompt:
    ```
-   python3 /opt/data/model_router.py --agent <Byte|Davinci|Nota|Atlas> --difficulty <Kolay|Orta|Zor|Çok Zor> --prompt "..."
+   python3 /opt/data/Alfredx/scripts/model_router.py --agent <Byte|Davinci|Nota|Atlas> --difficulty <Kolay|Orta|Zor|Çok Zor> --prompt "..."
    ```
    Output: `MODEL: <id>` then the reply text; exit 1 on total failure.
 2. Or import in Python:
