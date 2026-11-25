@@ -528,3 +528,10 @@
 - Kaynak: `Projeler/TesisatMEP/`; Alfred bağımsız doğrulamayı tamamladı (51 test, 7 modül, 6 format, API 200).
 - Şef çıktıyı diğer çıktı dosyasıyla karşılaştırıp geri bildirim verecek; karşılaştırma/geri bildirim BEKLENİYOR. Geri bildirim gelince ilgili ajana (Byte/Davinci) re-delege edilecek.
 - Tüm kayıtlar vault ve VPS üzerinde; Şef lokal bilgisayarı kapatabilir, veri lokal makinede değil.
+
+## [2026-11-25] decision | TesisatMEP karşılaştırma sonucu ve kalıcı geliştirme kuralları
+- Şef bağımsız C-vs-H raporunu ve C.zip'i teslim etti; performansı "beklentinin üzerinde" değerlendirdi. Arayüzü görsel test etmedi; başlatıcı (.bat/run.py) yokluğunu eksiklik değil, kullanım kolaylığı notu olarak bildirdi.
+- Sonuç: H ≈7.0, C ≈5.6. H: ana sayfa 200, 51 test, olgun PDF, temiz kod. C: ısıtma/havalandırma mühendisliği + otomatik düzeltme + SQLite daha güçlü ama ana sayfa 500 (TemplateResponse imzası, test kapsamı dışı).
+- Tavsiye listeleri: `Projeler/TesisatMEP/GELISTIRME_TAVSIYELERI.md` (Byte teknik doğrulaması + Atlas süreç dersleri) ve `Projeler/TesisatMEP/SUREC_DOGRELTIMA_TAVSIYELERI.md`.
+- Kalıcı kural değişiklikleri uygulandı: `quality-standards` (mutlak iddia + puan-kanıt disiplini), `test-driven-development` (GET / dahil tüm route smoke testi), `alfred-conventions` 5.6 (ürün önce rapor sonra + sistem/model kazanımı ayrımı).
+- Kod değişiklikleri (PDF font taşınabilirliği, ısıtma modeli, otomatik düzeltme, sabit taşıma, ISO atfı, Alfred yazarı) Şef onayına bırakıldı; onay gelince ilgili ajana devredilecek.

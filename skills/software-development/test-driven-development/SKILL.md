@@ -334,6 +334,7 @@ Before marking work complete:
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
 - [ ] Edge cases and errors covered
+- [ ] Every served route, including `GET /`, has a real HTTP smoke test (TestClient or in-process app); a green suite that never calls the entry route is not coverage
 - [ ] For calculation code, one hand-computed end-to-end example was compared with the real output (inputs → expected → actual), so mutually consistent wrong formulas cannot pass
 
 Can't check all boxes? You skipped TDD. Start over.

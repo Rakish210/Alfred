@@ -57,6 +57,10 @@ When the deliverable is a dataset built from external sources, do this before ge
 
 See `references/geospatial-climate-data-sources.md` for licensing, DEM accuracy, and climate-design-data depth.
 
+## Absolute-claim discipline
+
+Never write "none / no / zero / 100%" from a sampled check. Only a full scan (exhaustive file walk, AST over every module, all routes exercised) licenses an absolute claim; otherwise write "no occurrences found in the checked set". Apply the same bar to user-facing docs (README) as to self-reports — an honest self-report does not excuse an overstated README. Scores such as X/10 require direct evidence; an HTTP 200 or a passing TestClient call is not visual-UX evidence, so mark unverified items as unverified instead of scoring them.
+
 ## Red Flags (Stop and Reassess)
 
 - Writing code that generates fake/random data
