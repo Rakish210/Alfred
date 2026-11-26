@@ -562,3 +562,11 @@
 - Silinen: `20261126_093302_220f15` ("Selam Alfed, orda mısın?") ve `20261126_084301_d81133` ("Nerede kaldık Alfred? #2"); ikisi de `hermes sessions delete --yes` ile exit 0, hata yok.
 - Doğrulama: yeniden listelemede 1 oturum kaldı; `hermes sessions stats`: Total sessions 1, 10 messages, DB 41.1 MB (SQLite DELETE sonrası küçülmez; alan kazanımı için `hermes sessions optimize` ayrı iş).
 - Kapsam dışı: disk/package/skill temizliği yapılmadı; dosya silinmedi. Vault'ta yalnızca bu kayıt eklendi (önceden var olan dirty dosyalar commit'e dahil edilmedi).
+
+## [2026-11-26] research | Model değişince kural/hitap kaybının nedeni
+- Şef sorusu: hy4 Flash ile "Şef" hitabı ve ajan delegasyonu çalışıyor, başka modelde ikisi de bozuluyor.
+- Doğrulama 1 (kod/ayar): `memory.memory_enabled=true`, `user_profile_enabled=true`; `build_system_prompt_parts` memory + USER.md'i volatile tier'a ekliyor. Model adına göre blok düşüren bir gate yok. Probe ile 4 model adı için prompt üretildi: hepsinde `MEMORY (your personal notes)`, `USER PROFILE (who the user is)`, "Delegasyon: Alfred" mevcut.
+- Doğrulama 2 (gerçek deneme): aynı kısa soru iki ayrı modelle tek tur `hermes chat -Q` ile soruldu. hy4-flash: "Şef", "Alfred", "ajanlara devrederim". meituan/longcat isteği fallback ile nvidia/nemotron-lightning'e düştü: "Ben Hermes", "işimi kendim yaparım". Test oturumları silindi.
+- Kök neden: kurallar çalışma zamanı zorlaması değil, sistem prompt'undaki doğal metin. "Şef/Alfred" USER.md'de, delegasyon MEMORY.md'de; modellerin talimat takip gücü farklı. Zayıf model aynı promptu alıp SOUL.md'deki varsayılan "Hermes Agent" kimliğine dönüyor ve evrensel "Finishing the job" (işi kendin yap) yönergesini delegasyona tercih ediyor.
+- İkincil etken (kanıtlı ama bu testte devrede değil): `/model` sonrası gateway bir sonraki kullanıcı mesajına "Adjust your self-identification accordingly." notu ekliyor (`gateway/slash_commands_model.py:242-247`); zayıf modeller bunu Alfred kimliğini sıfırlamak gibi yorumlayabilir.
+- Sonuç: operatör hatası değil; modele bağlı prompt uyumu. Kalıcı çözüm için kuralları daha güçlü bir yere (SOUL.md / kısa tekrar / runtime gate) taşımak veya hy4 Flash'i sabitlemek gerekir; Şef onayı bekliyor. Dosya değişmedi.
