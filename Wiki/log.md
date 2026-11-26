@@ -555,3 +555,10 @@
 ## [2026-11-25] note | Kapanış kontrolü / lokal bilgisayar
 - Şef lokal bilgisayarı kapatmadan önce kontrol istedi. Vault temiz, HEAD=origin/main (41df646), fetch sonrası fark yok.
 - Yöntem Defteri, CONTRACT şablonu, ajan listesi, skill'ler ve log mevcut; attachments boş; açık sunucu işlemi yok. VPS açık kalıyor.
+
+## [2026-11-26] cleanup | csa: diğer oturumlar temizlendi
+- Şef "csa" kısayolunu kullandı: diğer tüm oturumlar silinir, aktif konuşma korunur; ayrıca evet/hayır onayı sorulmadı (kısayol ön yetki).
+- Envanter: `hermes sessions list --limit 1000` → 3 oturum. Korunan: `20261126_104810_33816b` ("Temizlik yapalım yine Alfred", aktif).
+- Silinen: `20261126_093302_220f15` ("Selam Alfed, orda mısın?") ve `20261126_084301_d81133` ("Nerede kaldık Alfred? #2"); ikisi de `hermes sessions delete --yes` ile exit 0, hata yok.
+- Doğrulama: yeniden listelemede 1 oturum kaldı; `hermes sessions stats`: Total sessions 1, 10 messages, DB 41.1 MB (SQLite DELETE sonrası küçülmez; alan kazanımı için `hermes sessions optimize` ayrı iş).
+- Kapsam dışı: disk/package/skill temizliği yapılmadı; dosya silinmedi. Vault'ta yalnızca bu kayıt eklendi (önceden var olan dirty dosyalar commit'e dahil edilmedi).
