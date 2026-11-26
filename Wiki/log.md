@@ -570,3 +570,9 @@
 - Kök neden: kurallar çalışma zamanı zorlaması değil, sistem prompt'undaki doğal metin. "Şef/Alfred" USER.md'de, delegasyon MEMORY.md'de; modellerin talimat takip gücü farklı. Zayıf model aynı promptu alıp SOUL.md'deki varsayılan "Hermes Agent" kimliğine dönüyor ve evrensel "Finishing the job" (işi kendin yap) yönergesini delegasyona tercih ediyor.
 - İkincil etken (kanıtlı ama bu testte devrede değil): `/model` sonrası gateway bir sonraki kullanıcı mesajına "Adjust your self-identification accordingly." notu ekliyor (`gateway/slash_commands_model.py:242-247`); zayıf modeller bunu Alfred kimliğini sıfırlamak gibi yorumlayabilir.
 - Sonuç: operatör hatası değil; modele bağlı prompt uyumu. Kalıcı çözüm için kuralları daha güçlü bir yere (SOUL.md / kısa tekrar / runtime gate) taşımak veya hy4 Flash'i sabitlemek gerekir; Şef onayı bekliyor. Dosya değişmedi.
+
+## [2026-11-26] cleanup | alfred-layer.html silindi
+- Şef'in isteğiyle `Alfredx/scripts/alfred-layer.html` (6.405 bayt, SHA-256 `06938106…c187`) silindi; untracked olduğu için git geçmişinde kopyası yok, geri alınamaz.
+- Ön kontrol: vault genelinde `alfred-layer` referansı yalnızca dosyanın kendi içinde (`#alfred-layer` CSS/id); config, script veya skill bağlantısı yok.
+- Doğrulama: `[ -e scripts/alfred-layer.html ]` → "HALA VAR" değil, "silindi". Diğer 7 dirty skill dosyasına dokunulmadı.
+- Not: Bu 7 dosya Şef'in "3 dirty skill" dediği kümeden fazlası; görüşme sırasında curator tarafından güncellendi. İçerikleri incelendi, commit/revert kararı Şef onayında.
