@@ -43,6 +43,11 @@ When a task is cancelled and the user asks to remove its artifacts, inventory ev
 
 ## Pitfalls
 
+- **Commit only the log file when the vault tree has unrelated dirty work.** After a cleanup, `git add Wiki/log.md && git commit -m "log: ..." && git push` records the outcome without bundling unrelated uncommitted skills or scripts; a blanket `git add -A` ships work you never reviewed.
+
+- **A named untracked file needs a reference scan before deletion.** An untracked delete leaves no git trace, so grep the vault for its basename/symbol, record its SHA-256, delete the exact path, then verify absence by `[ -e <path> ]` and log the hash — recovery is otherwise impossible.
+- **"Önce anlayalım" is a read-only inventory request, not a delete.** For dirty tracked files, list `git status --short`, `git diff --stat` and each `git diff`, explain every change in one line, and stop; do not `git checkout --` or `git add -A` until Şef gives a per-file disposition.
+
 - **Root-owned files inside the container cannot be removed by the `hermes` user** (uid 10000, no sudo in-container). Use the host route: `ssh deploy@<vps> 'sudo -n docker exec <container> rm -rf <path>'`. Do not declare a path undeletable before trying the host.
 - **`/tmp` sweeps must preserve runtime items**: `.X11-unix`, `.ICE-unix`, `uv-*.lock`, `scratchpad`, `hermes-runtime`, `lo_out`, `systemd-private-*`. Delete named leftovers only.
 - **`apt-get clean` empties `archives/` AND `pkgcache.bin`/`srcpkgcache.bin`** (verify with `apt-get -s clean` first); the index caches regenerate on the next `apt update`, so it is safe.

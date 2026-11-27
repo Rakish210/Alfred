@@ -20,6 +20,23 @@ Use when the user wants a named agent's output to reach paid-model grade while s
 4. Delegate the implementation to the owning named agent (code and infrastructure → Byte) with concrete acceptance criteria.
 5. Tighten skills in place: one canonical section plus one-line references from related skills. Do not create a new skill for each improvement.
 
+## Persona and standing-rule adherence is model-dependent
+
+USER.md/MEMORY.md content is prompt text, not a runtime gate. After a model switch a weaker model can revert to the default `SOUL.md` identity ("Hermes Agent") and to the universal "Finishing the job" direct-action guidance, dropping the user's "Şef/Alfred" address and the named-agent delegation rule even though the same prompt was sent. Treat this as model adherence, not a memory/profile/config failure.
+
+Diagnose before changing config:
+1. Confirm the prompt is identical for both models — build it locally with `from run_agent import AIAgent` + `from agent.system_prompt import build_system_prompt` (`cd /opt/hermes`, `HERMES_HOME=/opt/data`, `/opt/hermes/.venv/bin/python`) and check that `MEMORY (your personal notes)`, `USER PROFILE (who the user is)` and the standing-rule lines are present for each model name.
+2. Run the same short question through `hermes chat -Q --oneshot -m <model> -q "<question>"` for each model and compare the answers. Delete the probe sessions afterward (`hermes sessions delete --yes <id>`).
+
+A requested model may be silently replaced by a fallback when its provider is unavailable — verify the model actually used in `state.db` (`SELECT model FROM sessions WHERE id=?`) before attributing the result to the requested model.
+
+Secondary trigger: after `/model`, the gateway prepends a note ending in "Adjust your self-identification accordingly." to the next user message (`gateway/slash_commands_model.py`); a weak model may read it as permission to drop the persona. That is a salience effect, not evidence that USER.md/MEMORY.md failed to load.
+
+Fix in order of least invasive, and do not pin a model unless Şef explicitly asks — the user wants fallback and deliberate model switches preserved:
+1. **High-salience text (do this first):** put a one-line persona/rule in `SOUL.md` (stable identity tier) **and** add a per-turn brief. Hermes injects a `pre_llm_call` hook result `{"context": "..."}` into the user message of every turn (`agent/turn_context.py`), and a `hooks:` shell hook can emit that JSON on stdout (`agent/shell_hooks.py`). Keep the brief to 1-2 lines; the user message is more salient to weak models than the volatile memory tail.
+2. **Runtime gate (only if the brief fails and Şef accepts the cost):** there is no built-in "force delegation" setting; `delegation:*` only caps children. A `pre_tool_call` shell hook can block tools (`agent.shell_hooks.py`: exit code 2 or `{"action":"block"}`), e.g. allow only `delegate_task` when `parent_session_id` is empty. Cost: Alfred loses direct terminal/file/web/browser access in the main chat, including read-only diagnosis; whitelisting read-only tools weakens the gate. Discuss the trade-off before building it.
+3. **Model pinning:** only on explicit request; it defeats fallback and deliberate switches.
+
 ## Pitfalls
 
 - Raising the difficulty tier does not supply domain depth: routing to a stronger free model without a method card still produces label-correct, method-wrong output. Supply the reference first, or ask for approval.

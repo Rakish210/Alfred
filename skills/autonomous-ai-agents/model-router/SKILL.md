@@ -22,12 +22,13 @@ When comparing inference gateways (LiteLLM, OmniRoute, Portkey, One API...) agai
 
 ## Raising free-model output quality
 
-When the user wants free/cheap-model output to rival paid models without switching models, follow `references/free-model-quality.md` — the levers (context, verification, measurement) in priority order and how to delegate the work.
+When the user wants free/cheap-model output to rival paid models without switching models, follow `references/free-model-quality.md` — the levers (context, verification, measurement) in priority order and how to delegate the work. The same reference covers diagnosing a model switch that makes the assistant drop "Şef/Alfred" address or named-agent delegation.
 
 ## Standing rules
 
 - Free models: full freedom, no notification needed. Aim for best quality.
 - Paid models: never switch without explicit user approval.
+- Do not fix persona/rule adherence by pinning `model.default` unless Şef explicitly asks. Preserve fallback and deliberate model switches; strengthen `SOUL.md` plus a per-turn brief instead (see `references/free-model-quality.md` → Persona and standing-rule adherence).
 - `MODEL_TABLE` in the router is the single source of truth for model IDs; `agents_list.md` references it instead of keeping a duplicate table. Verify the router path exists before invoking it — an obsolete path breaks every routing call.
 
 ## Procedure
@@ -50,7 +51,29 @@ When the user wants free/cheap-model output to rival paid models without switchi
 
 - Model IDs in `MODEL_TABLE` must be **real provider IDs** with the full suffix (e.g. `reflection/beam-1.0-501b-a23b`), never a shorthand without it. Mismatched IDs cause 404/401.
 - Provider routing: try OpenRouter first for all models; Nous only if a valid token exists in `/opt/data/auth.json` (access_token) or env (`NOUS`/`NOUS_API_KEY`). Do not pass the OpenRouter key to Nous — it 401s.
+NouS token refresh: refresh tokens expire. When expired, `hermes auth status nous` shows `logged out` and `nous` disappears from `hermes auth list` — model calls then fail with 404. Re-authenticate with `hermes auth add nous` (portal: https://portal.nousresearch.com/manage-subscription).
+
+Headless/VPS limitation: In headless server environments (no browser/TTY), `hermes auth add nous` uses a device-code OAuth flow that times out without manual portal completion. The portal UI may show "Hermes is connected" but `auth.json` `last_auth_error` may persist, and `hermes auth list` may still show `nous: []`.
+
+**November 2026 token expiration pattern** (from real VPS session): Refresh tokens expire on a fixed date (25 Kasım 2026 in this session). When expired, `hermes auth status nous` shows `logged out` and `nous` disappears from `hermes auth list` — model calls then fail with 404 Not Found. The `auth.json` `last_auth_error.at` field retains the original expiration timestamp.
+
+**Verification method** (authoritative in headless): Always confirm token status via `cat /opt/data/auth.json` — check that `nous.last_auth_error` is absent or `null`, and that a valid `refresh_token` or equivalent credential is present. The `hermes auth status` UI command may lie in headless setups; the JSON file is authoritative.
+
+**If auth add fails in headless VPS**: When `hermes auth add nous` times out in a headless VPS (device code flow expires before browser interaction), the `nous` provider remains absent from `hermes auth list`. In this case:
+1. Check `auth.json` for any remaining valid credentials
+2. Consider NVIDIA provider (`upstage/solar-mini4` via `NVIDIA_API_KEY`) as fallback — `MODEL_TABLE` entry `google/gemma-4-26b-a4b-it` / `upstage/solar-mini4` still works without OAuth
+3. Do NOT assume the model will work until `hermes auth status nous` shows `Connected` and model router tests succeed
+4. As last resort: copy a known-working `auth.json` from a local/functional Hermes installation
+
+**Headless OAuth workaround**: If a browser is available on the VPS, run `hermes auth add nous` interactively and complete the portal sign-in. If no browser is available, the only reliable paths are (a) copying a functional local `auth.json`, or (b) falling back to the NVIDIA provider with `upstage/solar-mini4`.
+
+**Verification method**: Always confirm token status via `cat /opt/data/auth.json` — check that `nous.last_auth_error` is absent or `null`, and that `nous.refresh_token` or equivalent credential is present. The `hermes auth status` UI command may lie in headless setups; the JSON file is authoritative.
+
+**If auth add fails**: When `hermes auth add nous` times out in a headless VPS, the `nous` provider remains absent from `hermes auth list`. In this case: (a) check `auth.json` for any remaining valid credentials; (b) consider NVIDIA provider (`upstage/solar-mini4` via `NVIDIA_API_KEY`) as fallback; (c) do NOT assume the model will work until `hermes auth status nous` shows `Connected` and model router tests succeed.
 - On failure inside the provider loop, use `continue` (not `break`) so the Nous fallback is actually attempted.
+- The Nous free model id is `reflection/beam-1.0-501b-a23b` (no `:free` on Nous; `:free` is an OpenRouter suffix).
+- **OpenRouter error codes**: `403 Forbidden` means the API key lacks permission for that specific model in OpenRouter — check the OpenRouter dashboard for model access grants. `404 Not Found` means the model ID is incorrect, outdated, or has been removed from OpenRouter — verify the exact ID in `MODEL_TABLE`.
+- After API errors, the router automatically attempts fallbacks in `MODEL_TABLE` — model switching is intentional fallback behavior, not a bug.
 - The Nous free model id is `reflection/beam-1.0-501b-a23b` (no `:free` on Nous; `:free` is an OpenRouter suffix).
 - Keys loaded from `/opt/data/.env`; never hardcode.
 - After changing any document that cites the router, run `cd /opt/data/Alfredx && python3 scripts/model_router.py --self-test` and grep the docs for obsolete paths; a duplicate model ID or stale path silently breaks every delegated model choice.
