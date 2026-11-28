@@ -576,3 +576,9 @@
 - Ön kontrol: vault genelinde `alfred-layer` referansı yalnızca dosyanın kendi içinde (`#alfred-layer` CSS/id); config, script veya skill bağlantısı yok.
 - Doğrulama: `[ -e scripts/alfred-layer.html ]` → "HALA VAR" değil, "silindi". Diğer 7 dirty skill dosyasına dokunulmadı.
 - Not: Bu 7 dosya Şef'in "3 dirty skill" dediği kümeden fazlası; görüşme sırasında curator tarafından güncellendi. İçerikleri incelendi, commit/revert kararı Şef onayında.
+
+## [2026-11-27] note | Oturum veritabanı optimizasyonu ertelendi
+- Karar: 41 MB boyutunun şu an için kritik olmadığına, canlı sistem riskine girilmemesine karar verildi.
+- Not: Bir sonraki sistem bakımı veya servis restartı sırasında `hermes sessions optimize` çalıştırılmalı.
+## [2026-11-27] action | Cyber ders 1 (AI Sistemi Girişi) hazırlandı
+- Öğrenci için somut görev ve mimari çerçeve oluşturuldu.
