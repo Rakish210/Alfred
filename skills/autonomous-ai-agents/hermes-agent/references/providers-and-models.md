@@ -32,6 +32,28 @@ Full docs: https://hermes-agent.nousresearch.com/docs/integrations/providers
 Multiple credentials per provider pool and rotate automatically (`hermes auth`).
 Fallback chain when the primary fails: `hermes fallback add|remove|list`.
 
+**Nous Portal on two machines (desktop + VPS):** never fix a broken VPS login by
+copying `auth.json` from the desktop — that shares one refresh token across both
+machines and refresh-token rotation can knock one offline whenever the other
+refreshes. Give each machine its own device-code login:
+`hermes auth add nous --type oauth --no-browser --label VPS` (prints a URL + code
+to approve in any browser). In practice this replaces the same-email credential
+rather than adding a second row, which is the desired result once each machine
+has its own pair. Verify with `hermes auth list` + `hermes portal status`, and
+confirm the two access tokens carry different `sid` claims (decode the JWT
+payload) before declaring the split done. Do not echo tokens into chat/logs.
+After the switch, send one minimal inference request with each token: if the
+older machine's token stops authenticating, stop and report instead of copying
+tokens back and forth.
+
+**Cron failures that look like a Gemini outage:** jobs with `model: null,
+provider: null` use config.yaml's default provider. If Nous auth is missing,
+the scheduler logs `primary provider resolve failed (auth: ...)` and falls back
+to `fallback_providers` (often Gemini), so a Gemini 429 in `last_error` can be
+a symptom rather than the root cause. Grep the gateway error log for
+`primary provider resolve failed` before blaming the fallback provider; restore
+the primary credential and verify the next scheduled run.
+
 ### User-defined model aliases
 
 Work with `/model <name>` in CLI and every gateway platform. Resolved by

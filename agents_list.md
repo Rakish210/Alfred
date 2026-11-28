@@ -73,3 +73,5 @@
 | 2 | Davinci | Çizim (DXF/CAD) | Genel |
 | 3 | Nota | Resmi Yazışma/Çeviri | Genel |
 | 4 | Atlas | Proje Sekreteri | Genel |
+| 5 | Catia | Rusça Eğitmeni | Eğitim |
+| 6 | Cyber | AI Eğitmeni | Eğitim |

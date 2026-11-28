@@ -588,3 +588,10 @@
 - VPS'te `hermes auth add nous --type oauth --no-browser --label VPS` ile bağımsız device-code girişi yapıldı (Şef onayıyla).
 - Doğrulama: VPS yeni sid (sid_jP4G3K...) aldı; eski lokal token ile de yeni VPS token ile inference API 200 döndü. Artık iki taraf arasında kopyalama gerekmiyor.
 - Not: önceki commit (e19c45b) çalışma ağacında bekleyen 2026-11-27 log satırlarını da içerdi; mesajı bu değişikliği kapsamıyordu.
+
+## [2026-11-28] action | bekleyen vault degisiklikleri commit edildi; cron kokeni
+- Şef onayıyla bekleyen 4 degisiklik commit edildi: agents_list.md (Catia/Cyber), model-router SKILL (cron MODEL_TABLE notu), hermes-agent providers referansi (iki makineli OAuth), Egitim/AI ders dosyalari.
+- Ayni oturumda curator tarafindan eklenen 2 skill dersi de dahil edildi: vault log append'lerde base64 kullanimi ve auth.json icin terminal uzerinden encoded yazima dair security-privacy notu.
+- Cron: 6 isin 5'i 28.11 01:00-02:00 UTC'de hata verdi. Koken: 'No access token found for Nous Portal login' -> Gemini fallback (429, kota tukendi). Nous auth 09:44'te duzeltildi; bir sonraki cron calismasi henuz dogrulanmadi.
+- Yedek: son basarili vault_backup 26.11 16:00 UTC; 27-28 Kasim kacirildi. Bir sonraki deneme bugun 16:00 UTC.
+- Maliyet (UTC+7): gun $0.1367, ay $0.2949; tamami gemini-3-flash-preview. state.db 41 MB, optimize bakima ertelendi.

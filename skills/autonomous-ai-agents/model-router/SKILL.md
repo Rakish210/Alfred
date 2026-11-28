@@ -82,7 +82,7 @@ Headless/VPS limitation: In headless server environments (no browser/TTY), `herm
 - After changing any document that cites the router, run `cd /opt/data/Alfredx && python3 scripts/model_router.py --self-test` and grep the docs for obsolete paths; a duplicate model ID or stale path silently breaks every delegated model choice.
 - Router uses stdlib `urllib` only.
 
-## Vision provider notes
+- **Cron model default**: When cron jobs set `model: null, provider: null` (as in `/opt/data/cron/jobs.json`), they execute using the `config.yaml` default model rather than the model-router's `MODEL_TABLE` selection. The router's primary/fallback model chain is not active for these jobs. If a cron job requires router-based model selection, the model router must be called explicitly via the job's prompt or associated script. This design choice prevents unintended fallback behavior during scheduled execution but means router-level token or permission issues will not auto-trigger.
 
 - `gemini-2.5-flash` is no longer available to new users on Google AI Studio; `gemini-3.8-flash` is text-only;
   `gemini-3.1-flash-image` works but has a 0 free-tier quota (requires billing).

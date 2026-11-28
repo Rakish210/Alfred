@@ -65,6 +65,16 @@ Some shell-hook integrations require explicit allowlisting before they fire. Man
 
 Never accept or echo a secret (API key, bot token, PAT, password) that a user pastes into the conversation — it lands in chat history and logs. Instead: (1) tell the user the value is now exposed and should be revoked/rotated, (2) instruct them to write it directly into `.env` (not `config.yaml`) from their own terminal, (3) if the value already landed in a paste/file artifact, move it into `.env` and delete the artifact without printing the value, (4) verify the config line is active (uncommented) and the gateway restarted, without echoing the secret. Confirm success by masked prefix/suffix only.
 
+### Credential store files (`auth.json`)
+
+`auth.json` is a protected credential store: `read_file` refuses it and
+`write_file` refuses to overwrite it without a prior full read. Prefer a
+provider CLI login over writing tokens by hand. For an explicit,
+user-authorized credential replacement, write through the terminal from an
+encoded payload so shell escaping cannot corrupt the JSON, then verify with
+`hermes auth list` and `hermes portal status` instead of reading the token
+values back.
+
 ### Disabling the web/browser/image-gen tools
 
 To keep the model away from network or media tools entirely, open `hermes tools` and toggle per-platform. Takes effect on next session (`/reset`). See `references/configuration.md` for the toolset list.
