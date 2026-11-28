@@ -628,3 +628,10 @@
 - Yeni format: 1 başlık + günlük/haftalık/aylık birer satır = toplam 4 satır, en uzun 139 karakter. Token M/K kısaltması, maliyet 2 ondalık, ücretsiz kota ve :free tek alanda, veri eksikliği tek uyarıda. Gemini yine ücretli hesaptan ayrı.
 - Cron prompt'u da güncellendi: "çıktıyı genişletme/yeniden biçimlendirme"; eski tarife-notu beklentisi kaldırıldı.
 - Doğrulama: script 4 satır çıktı; `hermes cron run c957c165cd2f` succeeded, `last_status=ok`, teslimat hatası yok.
+
+## [2026-11-28] action | Maliyet raporu sadeleştirildi: sadece tutar
+- Şef geri bildirimi: çağrı sayısı/token/"17 satır, 6 ücretli eksik" gibi detaylar anlaşılmaz, işe yaramıyor.
+- Yeni çıktı (5 satır): başlık + Günlük/Haftalık/Aylık tutar + tek not satırı (Gemini ücretsiz kota; varsa okunamayan ücretli model uyarısı). Çağrı, token, model listesi ve satır sayısı kaldırıldı.
+- Ücretsiz kota ayrımı korundu: Gemini faturalanmıyor, ücretli toplama giriyor değil.
+- Cron prompt'u güncellendi: çıktı genişletilemez, çağrı/token/model listesi eklenemez.
+- Doğrulama: `hermes cron run c957c165cd2f` succeeded, `last_status=ok`, teslimat hatası yok.

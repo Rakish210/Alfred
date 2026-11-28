@@ -23,15 +23,6 @@ FREE_TIER_LANES = (
 )
 
 
-def fmt_compact(n):
-    n = int(n or 0)
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}".replace(".", ",") + "M"
-    if n >= 1_000:
-        return f"{n / 1_000:.0f}K"
-    return str(n)
-
-
 def fmt_cost(c):
     c = float(c or 0)
     if c == 0 or c >= 0.01:
@@ -91,50 +82,27 @@ def fetch_rows(con):
     ).fetchall())
 
 
-def render_line(title, rows):
-    calls = tin = tout = 0
+def summarize(rows):
+    """(ücretli tutar, ücretsiz kota kullanıldı mı, maliyeti okunamayan ücretli model sayısı)."""
     paid_cost = 0.0
-    paid_zero = 0
-    missing_status = 0
-    free_calls = 0
-    lanes = {}
-
+    has_free_lane = False
+    unknown_paid = set()
     for row in rows:
-        c = row["api_call_count"] or 0
-        calls += c
-        tin += row["input_tokens"] or 0
-        tout += row["output_tokens"] or 0
-        status = (row["cost_status"] or "").strip().lower()
-        if status in ("", "null", "unknown"):
-            missing_status += 1
         cost = row_cost(row)
-        lane = free_tier_lane(row)
-        if lane:
-            lanes[lane] = lanes.get(lane, 0) + c
+        if free_tier_lane(row):
+            has_free_lane = True
             continue
         if is_free(row["model"]):
-            free_calls += c
             paid_cost += cost
             continue
         paid_cost += cost
         if cost == 0.0:
-            paid_zero += 1
+            unknown_paid.add(row["model"])
+    return paid_cost, has_free_lane, len(unknown_paid)
 
-    bits = [f"{calls} çağrı", f"{fmt_compact(tin)}/{fmt_compact(tout)} token",
-            f"ücretli {fmt_cost(paid_cost)}"]
-    free_bits = [f"{name} {c}" for name, c in sorted(lanes.items())]
-    if free_calls:
-        free_bits.append(f":free {free_calls}")
-    if free_bits:
-        bits.append("ücretsiz: " + ", ".join(free_bits))
-    warn = []
-    if missing_status:
-        warn.append(f"{missing_status} satır")
-    if paid_zero:
-        warn.append(f"{paid_zero} ücretli")
-    if warn:
-        bits.append("⚠ eksik: " + ", ".join(warn))
-    return f"{title}: " + " | ".join(bits)
+
+def render_line(title, rows):
+    return f"{title}: {fmt_cost(summarize(rows)[0])}"
 
 
 def main():
@@ -173,6 +141,15 @@ def main():
     print(render_line("Günlük", daily))
     print(render_line(f"Haftalık ({today.isocalendar()[1]}. hafta)", weekly))
     print(render_line("Aylık", monthly))
+
+    _, has_free_lane, unknown_paid = summarize(monthly)
+    notes = []
+    if has_free_lane:
+        notes.append("Gemini ücretsiz kotada, fatura yok.")
+    if unknown_paid:
+        notes.append(f"⚠ {unknown_paid} ücretli modelin maliyeti okunamadı; toplam eksik olabilir.")
+    if notes:
+        print(" ".join(notes))
     return 0
 
 
