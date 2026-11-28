@@ -616,3 +616,9 @@
 - Düzeltme: `hermes config set` ile `model.default`, `model.auxiliary.*`, gerçek okunan blok `auxiliary.*` ve fallback zinciri güncellendi. Birincil `tencent/hy4-flash:free` (nous), yedek `stepfun/step-3.7-flash:free` (nous) → gemini (ikinci sırada). config.yaml elle düzenlenmedi.
 - Doğrulama: Nous model listesi ve CLI turlari (MODEL_OK, FALLBACK_OK); `hermes cron run c957c165cd2f` → completed/ok, last_error=None, failure_streak=0, teslimat hatası yok; `hermes send --to telegram:5439359554` → "sent"; yeni loglarda 404/429 yok. Aktif oturum modeli state.db'de tencent/hy4-flash:free (nous).
 - Kalan: Telegram adapter'inda ~01:11 UTC civarinda günlük tekrar eden network-recovery disconnect var; 10-20 sn içinde polling healthy oluyor, mesaj alimini etkilemiyor. Gemini free-tier kotasi hâlâ dolu; fallback'te ikinci sırada.
+
+## [2026-11-28] action | Maliyet raporu kısaltıldı + ücretsiz kota ayrımı
+- Şef talebi: günlük gönderim ve günlük/haftalık/aylık veriler kalsın; her bölüm 1-2 satır olsun. Gemini ücretsiz limitten kullanıldı, fiyat hesabı yapılmamalı.
+- Yöntem/kaynak: `session_model_usage` içinde `billing_provider=gemini` + `billing_base_url=generativelanguage.googleapis.com` satırları ücretsiz kota kanalı sayıldı. Kanıt: errors.log'ta GOOGLE_API_KEY için `generate_content_free_tier_requests` 429 (kota tükendi) + Şef bildirimi. `actual_cost_usd>0` olan satır otomatik ücretli; Google'da faturalandırma açılırsa `FREE_TIER_LANES` kaldırılmalı.
+- Uygulama: `scripts/cost_tracker.py` yeniden yazıldı — her bölüm başlık + 1 özet satır; `:free` modeller özeti, ücretsiz kota tarife tahmini "fatura yok" notuyla, ücretli modeller ayrı. Cron prompt'una dokunulmadı ("çıktıyı olduğu gibi gönder" zaten geçerli).
+- Doğrulama: script çıktısı 10 satır; `hermes cron run c957c165cd2f` → succeeded, `last_status=ok`, `last_error=None`, teslimat hatası yok.

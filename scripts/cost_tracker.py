@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Maliyet raporu: state.db icindeki GERCEK kullanım satırlarından, UTC+7 bazında.
+"""Kısa maliyet raporu: state.db'deki GERÇEK kullanımdan, UTC+7 bazında.
 
 Kurallar:
-  * Uydurma / yansıtıcı birim fiyat YOK (eski sabit birim fiyat fallback'i kaldirildi).
-  * Maliyet once actual_cost_usd, yoksa estimated_cost_usd; ikisi de 0 ve tum
-    modeller *:free ise "$0.0000 (ücretsiz modeller)".
-  * Ucretli model varsa model/provider/token/maliyet ayri satırda; gercek
-    tarife yalnızca yerel Hermes kaynaklarından okunur, bulunamazsa
-    "tarife bilgisi yerel kaynakta yok" denir. Birim fiyat uydurulmaz.
+  * Uydurma birim fiyat YOK. Maliyet yalnızca DB'deki actual_cost_usd /
+    estimated_cost_usd alanlarından gelir.
+  * ":free" modeller ve Şef onaylı ücretsiz-kota kanalları (aşağıda
+    FREE_TIER_LANES) ücretli hesaba KATILMAZ; tarife tahmini ayrıca ve
+    açıkça "faturalanmadı" olarak belirtilir.
+  * Google AI Studio ücretsiz kotası kaynağı: 28.11.2026 Şef bildirimi +
+    errors.log'ta GOOGLE_API_KEY için "generate_content_free_tier_requests"
+    429 (kota tükendi) kanıtı. Faturalandırma açılırsa FREE_TIER_LANES'ten
+    kaldırılmalı; actual_cost_usd > 0 olan satır zaten otomatik ücretli sayılır.
   * Veritabanı her zaman salt-okunur (mode=ro) açılır.
 """
 import argparse
@@ -30,9 +33,12 @@ PRICE_SOURCES = (
     "/opt/hermes/hermes_cli/model_cost_guard.py",
 )
 
-# Yerel fiyat tablosunu SURETLE dogrudan okuyan, ag I/O yapmayan probe.
-# usage_pricing modulunu dis python'dan (venv) içe aktarir: cozumdeki sistem
-# python'larinda ruamel.yaml eksik oldugu icin venv kullanilir.
+# (billing_provider, base_url içeren parça) -> raporda gösterilecek ad.
+# Yalnızca Şef tarafından ücretsiz kota olduğu doğrulanmış kanallar buraya girer.
+FREE_TIER_LANES = (
+    ("gemini", "generativelanguage.googleapis.com", "Google AI Studio ücretsiz kota"),
+)
+
 _PRICE_PROBE = r'''
 import json, sys
 sys.path.insert(0, "/opt/hermes")
@@ -44,40 +50,22 @@ try:
 except Exception as exc:
     print(json.dumps({"found": False, "error": str(exc)}))
     raise SystemExit(0)
-if entry is None:
-    print(json.dumps({"found": False}))
-else:
-    print(json.dumps({
-        "found": True,
-        "input": str(entry.input_cost_per_million),
-        "output": str(entry.output_cost_per_million),
-        "cache_read": None if entry.cache_read_cost_per_million is None else str(entry.cache_read_cost_per_million),
-        "cache_write": None if entry.cache_write_cost_per_million is None else str(entry.cache_write_cost_per_million),
-        "version": entry.pricing_version or "",
-        "url": entry.source_url or "",
-        "source": entry.source or "",
-        "route_provider": route.provider,
-        "billing_mode": route.billing_mode,
-    }))
+print(json.dumps({"found": entry is not None,
+                  "version": (entry.pricing_version or entry.source or "") if entry else ""}))
 '''
 
 _tariff_cache = {}
 
 
 def lookup_tariff(model, provider, base_url):
-    """Yerel Hermes fiyat tablosundan GERCEK birim fiyat; bulunamazsa found=False.
-
-    Hicbir durumda tahmini birim fiyat uretilmez."""
+    """Yerel Hermes fiyat tablosundan sürüm adı; bulunamazsa bilinmiyor."""
     key = (model or "", provider or "", base_url or "")
     if key in _tariff_cache:
         return _tariff_cache[key]
-    result = {"found": False}
-    candidates = [VENV_PY, sys.executable]
-    seen = set()
-    for py in candidates:
-        if not py or py in seen or not os.path.exists(py):
+    result = {"found": False, "version": ""}
+    for py in (VENV_PY, sys.executable):
+        if not py or not os.path.exists(py):
             continue
-        seen.add(py)
         try:
             proc = subprocess.run(
                 [py, "-c", _PRICE_PROBE, key[0], key[1], key[2]],
@@ -87,31 +75,33 @@ def lookup_tariff(model, provider, base_url):
                 result = json.loads(proc.stdout.strip().splitlines()[-1])
                 if result.get("found"):
                     break
-        except Exception as exc:  # yerel kaynak okunamadi -> bilinmiyor
-            result = {"found": False, "error": str(exc)}
+        except Exception as exc:
+            result = {"found": False, "version": ""}
     _tariff_cache[key] = result
     return result
-
-
-def tariff_text(tariff):
-    if not tariff.get("found"):
-        return "Tarife bilgisi yerel kaynakta yok (yerel Hermes fiyat tablolarında eşleşme bulunamadı)."
-    parts = []
-    for label, key in (("girdi", "input"), ("çıktı", "output"),
-                       ("cache-okuma", "cache_read"), ("cache-yazma", "cache_write")):
-        if tariff.get(key) is not None:
-            parts.append(f"{label} ${tariff[key]}/1M")
-    ver = tariff.get("version") or tariff.get("source") or "?"
-    return ("Tarife (yerel kaynak): " + ", ".join(parts)
-            + f" — kaynak: /opt/hermes/agent/usage_pricing.py::_OFFICIAL_DOCS_PRICING ({tariff.get('source', 'official_docs_snapshot')}, {ver})")
 
 
 def is_free(model):
     return (model or "").strip().lower().endswith(":free")
 
 
+def free_tier_lane(row):
+    """Ücretsiz kota kanalıysa kısa adı, değilse None döner."""
+    try:
+        if float(row["actual_cost_usd"] or 0) > 0:
+            return None  # gerçek fatura varsa ücretsiz sayma
+    except (TypeError, ValueError):
+        pass
+    provider = (row["billing_provider"] or "").strip().lower()
+    base = (row["billing_base_url"] or "").strip().lower()
+    for lane_provider, lane_base, label in FREE_TIER_LANES:
+        if provider == lane_provider and lane_base in base:
+            return label
+    return None
+
+
 def row_cost(row):
-    """Once actual_cost_usd, yoksa estimated_cost_usd. Ikisi de 0/None -> 0."""
+    """Önce actual_cost_usd, yoksa estimated_cost_usd; ikisi de yoksa 0."""
     for field in ("actual_cost_usd", "estimated_cost_usd"):
         try:
             val = row[field]
@@ -153,12 +143,11 @@ def open_db(path):
 
 
 def fetch_rows(con):
-    cur = con.cursor()
     if not con.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_model_usage'"
     ).fetchone():
         return []
-    return list(cur.execute(
+    return list(con.execute(
         "SELECT model, billing_provider, billing_base_url, api_call_count, "
         "input_tokens, output_tokens, reasoning_tokens, cache_read_tokens, cache_write_tokens, "
         "actual_cost_usd, estimated_cost_usd, cost_status, cost_source, last_seen "
@@ -166,82 +155,70 @@ def fetch_rows(con):
     ).fetchall())
 
 
-def render_section(title, window_text, rows):
-    lines = ["", f"=== {title} ===", f"Pencere: {window_text}"]
-    if not rows:
-        lines += ["Kayıt: 0 satır", "Token: girdi 0 | çıktı 0 | reasoning 0 | cache: okuma 0, yazma 0",
-                  "Maliyet: $0.0000 (ücretsiz modeller)", "Ücretli model: yok",
-                  "Veri eksikliği: cost_status NULL/unknown: 0 satır — sorun yok."]
-        return lines
-
-    tin = tout = treason = tcache_r = tcache_w = 0
-    calls = 0
+def render_section(title, rows):
+    """Başlık + en fazla 2 satır özet üretir."""
+    tin = tout = calls = unknown_status = 0
     total_cost = 0.0
-    paid = {}          # (model, provider) -> aggregated
-    unknown_status = 0
-    paid_zero_cost = 0
+    paid = {}       # (model, provider) -> {cost, calls, base, source}
+    free_models = {}  # model -> çağrı
+    lanes = {}      # kota adı -> {calls, estimate}
 
     for row in rows:
+        c = row["api_call_count"] or 0
+        calls += c
         tin += row["input_tokens"] or 0
         tout += row["output_tokens"] or 0
-        treason += row["reasoning_tokens"] or 0
-        tcache_r += row["cache_read_tokens"] or 0
-        tcache_w += row["cache_write_tokens"] or 0
-        calls += row["api_call_count"] or 0
         status = (row["cost_status"] or "").strip().lower()
         if status in ("", "null", "unknown"):
             unknown_status += 1
         cost, source_field = row_cost(row)
+        lane = free_tier_lane(row)
+        if lane:
+            acc = lanes.setdefault(lane, {"calls": 0, "estimate": 0.0})
+            acc["calls"] += c
+            acc["estimate"] += cost  # tarife tahmini; fatura değil
+            continue
+        if is_free(row["model"]):
+            free_models[row["model"]] = free_models.get(row["model"], 0) + c
+            total_cost += cost
+            continue
+        k = (row["model"], row["billing_provider"] or "-")
+        acc = paid.setdefault(k, {"cost": 0.0, "calls": 0, "base": row["billing_base_url"] or ""})
+        acc["cost"] += cost
+        acc["calls"] += c
         total_cost += cost
-        if not is_free(row["model"]):
-            k = (row["model"], row["billing_provider"] or "-")
-            acc = paid.setdefault(k, {"tokens": [0, 0, 0, 0, 0], "cost": 0.0,
-                                      "source": None, "base": row["billing_base_url"] or ""})
-            acc["tokens"][0] += row["input_tokens"] or 0
-            acc["tokens"][1] += row["output_tokens"] or 0
-            acc["tokens"][2] += row["reasoning_tokens"] or 0
-            acc["tokens"][3] += row["cache_read_tokens"] or 0
-            acc["tokens"][4] += row["cache_write_tokens"] or 0
-            acc["cost"] += cost
-            if source_field:
-                acc["source"] = source_field
-            if cost == 0.0:
-                paid_zero_cost += 1
 
-    lines.append(f"Kayıt: {len(rows)} satır | API çağrısı: {calls}")
-    lines.append(
-        f"Token: girdi {fmt_tokens(tin)} | çıktı {fmt_tokens(tout)} | "
-        f"reasoning {fmt_tokens(treason)} | cache: okuma {fmt_tokens(tcache_r)}, yazma {fmt_tokens(tcache_w)}"
-    )
+    head = (f"{title}: {len(rows)} satır / {calls} çağrı | "
+            f"girdi {fmt_tokens(tin)}, çıktı {fmt_tokens(tout)} | ücretli maliyet ${total_cost:.4f}")
+
+    details = []
+    if lanes:
+        parts = []
+        for label, acc in sorted(lanes.items()):
+            parts.append(f"{label} {acc['calls']} çağrı (${acc['estimate']:.4f} tarife tahmini, fatura yok)")
+        details.append("Ücretsiz kota: " + "; ".join(parts))
+    if free_models:
+        top_model, top_calls = max(free_models.items(), key=lambda kv: kv[1])
+        details.append(f":free modeller: {len(free_models)} model / "
+                       f"{sum(free_models.values())} çağrı (en çok: {top_model} {top_calls})")
     if paid:
-        lines.append(f"Maliyet: ${total_cost:.4f}")
-        lines.append(f"Ücretli modeller ({len(paid)}):")
+        parts = []
         for (model, provider), acc in sorted(paid.items()):
-            lines.append(f"  • {model} [provider: {provider}]")
-            i, o, r, cr, cw = acc["tokens"]
-            lines.append(f"    Token: girdi {fmt_tokens(i)} | çıktı {fmt_tokens(o)} | reasoning {fmt_tokens(r)} | cache: okuma {fmt_tokens(cr)}, yazma {fmt_tokens(cw)}")
-            src = acc["source"] or "maliyet alanı 0"
-            lines.append(f"    Maliyet: ${acc['cost']:.4f} ({src})")
-            lines.append("    " + tariff_text(lookup_tariff(model, provider, acc["base"])))
-    elif total_cost == 0.0:
-        lines.append("Maliyet: $0.0000 (ücretsiz modeller)")
-        lines.append("Ücretli model: yok")
-    else:
-        lines.append(f"Maliyet: ${total_cost:.4f}")
-        lines.append("Ücretli model: yok")
-
+            tariff = lookup_tariff(model, provider, acc["base"])
+            src = tariff.get("version") or "yerel tarife bulunamadı"
+            flag = " ⚠ maliyet verisi eksik" if acc["cost"] == 0.0 else ""
+            parts.append(f"{model} [{provider}] {acc['calls']} çağrı ${acc['cost']:.4f} "
+                         f"(tarife: {src}){flag}")
+        details.append("Ücretli: " + "; ".join(parts))
     if unknown_status:
-        lines.append(f"Veri eksikliği: cost_status NULL/unknown: {unknown_status} satır — ⚠️ maliyet verisi eksik.")
-    else:
-        lines.append("Veri eksikliği: cost_status NULL/unknown: 0 satır — sorun yok.")
-    if paid_zero_cost:
-        lines.append(f"⚠️ maliyet verisi eksik: {paid_zero_cost} ücretli satırda maliyet alanı 0/None.")
-    return lines
+        details.append(f"⚠ veri eksikliği: cost_status unknown/NULL {unknown_status} satır")
+
+    return [head, "  " + " | ".join(details)] if details else [head]
 
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Gerçek state.db kullanımından UTC+7 günlük/haftalık/aylık maliyet raporu üretir."
+        description="Gerçek state.db kullanımından kısa UTC+7 günlük/haftalık/aylık maliyet raporu."
     )
     ap.add_argument("--db", default=DEFAULT_DB, help=f"state.db yolu (varsayılan: {DEFAULT_DB})")
     args = ap.parse_args()
@@ -254,13 +231,10 @@ def main():
     month_start = dt.date(today.year, today.month, 1)
 
     print(f"📊 Maliyet Raporu — Bugün {today.strftime('%d.%m.%Y')} (UTC+7)")
-    print(f"Saat dilimi: UTC+7 (Kazakistan) | gün/hafta/ay sınırları UTC+7 bazında | DB: {args.db} (salt okunur)")
-
     con, err = open_db(args.db)
     if con is None:
         print(f"⚠️ {err}")
-        print("Tarife kaynağı (yerel, yalnızca gerçek veri varsa kullanılır): "
-              + "; ".join(PRICE_SOURCES) + ".")
+        print("Tarife kaynağı (yerel): " + "; ".join(PRICE_SOURCES) + ".")
         return 1
     try:
         rows = fetch_rows(con)
@@ -269,9 +243,7 @@ def main():
 
     def in_range(row, start, end):
         ts = row["last_seen"]
-        if ts is None:
-            return False
-        return start <= float(ts) <= end
+        return ts is not None and start <= float(ts) <= end
 
     daily = [r for r in rows if in_range(r, day_start.timestamp(), now.timestamp())]
     week_s = dt.datetime.combine(monday, dt.time.min, TZ7).timestamp()
@@ -280,33 +252,23 @@ def main():
     month_s = dt.datetime.combine(month_start, dt.time.min, TZ7).timestamp()
     monthly = [r for r in rows if in_range(r, month_s, now.timestamp())]
 
-    for line in render_section(
-        "GÜNLÜK (son 24 saat, UTC+7)",
-        f"{fmt_tz(day_start.timestamp())} – {fmt_tz(now.timestamp())} (UTC+7)", daily,
-    ):
-        print(line)
-
     if monday.month == sunday.month:
         week_label = f"{monday.day} {TR_MONTHS[monday.month - 1]} – {fmt_turkish_date(sunday)}"
     else:
         week_label = f"{fmt_turkish_date(monday)} – {fmt_turkish_date(sunday)}"
-    for line in render_section(
-        f"HAFTALIK — {today.isocalendar()[1]}. hafta ({week_label})",
-        f"{monday.strftime('%d.%m.%Y')} 00:00 – {sunday.strftime('%d.%m.%Y')} 23:59 (UTC+7, ISO hafta)",
-        weekly,
-    ):
-        print(line)
 
-    for line in render_section(
-        f"AYLIK — {TR_MONTHS[today.month - 1]}-{today.year}",
-        f"{month_start.strftime('%d.%m.%Y')} 00:00 – {fmt_tz(now.timestamp())} (UTC+7, ay başından bugüne)",
-        monthly,
-    ):
-        print(line)
+    sections = (
+        (f"GÜNLÜK (son 24 saat, {fmt_tz(day_start.timestamp())}–{fmt_tz(now.timestamp())})", daily),
+        (f"HAFTALIK ({today.isocalendar()[1]}. hafta, {week_label})", weekly),
+        (f"AYLIK ({TR_MONTHS[today.month - 1]}-{today.year})", monthly),
+    )
+    for title, section_rows in sections:
+        for line in render_section(title, section_rows):
+            print(line)
 
     print("")
     print("Tarife kaynağı (yerel): " + "; ".join(PRICE_SOURCES) + ".")
-    print("Not: birim fiyat uydurulmaz; eşleşme yoksa 'tarife bilgisi yerel kaynakta yok' yazılır.")
+    print("Not: birim fiyat uydurulmaz; ücretsiz kota kanalları ücretli hesaba dahil edilmez.")
     return 0
 
 
