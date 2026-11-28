@@ -622,3 +622,9 @@
 - Yöntem/kaynak: `session_model_usage` içinde `billing_provider=gemini` + `billing_base_url=generativelanguage.googleapis.com` satırları ücretsiz kota kanalı sayıldı. Kanıt: errors.log'ta GOOGLE_API_KEY için `generate_content_free_tier_requests` 429 (kota tükendi) + Şef bildirimi. `actual_cost_usd>0` olan satır otomatik ücretli; Google'da faturalandırma açılırsa `FREE_TIER_LANES` kaldırılmalı.
 - Uygulama: `scripts/cost_tracker.py` yeniden yazıldı — her bölüm başlık + 1 özet satır; `:free` modeller özeti, ücretsiz kota tarife tahmini "fatura yok" notuyla, ücretli modeller ayrı. Cron prompt'una dokunulmadı ("çıktıyı olduğu gibi gönder" zaten geçerli).
 - Doğrulama: script çıktısı 10 satır; `hermes cron run c957c165cd2f` → succeeded, `last_status=ok`, `last_error=None`, teslimat hatası yok.
+
+## [2026-11-28] action | Maliyet raporu gerçekten 4 satıra indirildi
+- Şef geri bildirimi: önceki "kısa" versiyonda satır sayısı azalsa da satırlar çok uzundu, Telegram'da katlanıyordu.
+- Yeni format: 1 başlık + günlük/haftalık/aylık birer satır = toplam 4 satır, en uzun 139 karakter. Token M/K kısaltması, maliyet 2 ondalık, ücretsiz kota ve :free tek alanda, veri eksikliği tek uyarıda. Gemini yine ücretli hesaptan ayrı.
+- Cron prompt'u da güncellendi: "çıktıyı genişletme/yeniden biçimlendirme"; eski tarife-notu beklentisi kaldırıldı.
+- Doğrulama: script 4 satır çıktı; `hermes cron run c957c165cd2f` succeeded, `last_status=ok`, teslimat hatası yok.
