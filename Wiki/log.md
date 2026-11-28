@@ -582,3 +582,9 @@
 - Not: Bir sonraki sistem bakımı veya servis restartı sırasında `hermes sessions optimize` çalıştırılmalı.
 ## [2026-11-27] action | Cyber ders 1 (AI Sistemi Girişi) hazırlandı
 - Öğrenci için somut görev ve mimari çerçeve oluşturuldu.
+
+## [2026-11-28] action | Nous Portal: VPS ve lokal token çiftleri ayrıldı
+- VPS oturumu bozulduğu için lokal auth.json kopyalanmıştı; bu iki makinede aynı refresh token'ı paylaştırıyordu.
+- VPS'te `hermes auth add nous --type oauth --no-browser --label VPS` ile bağımsız device-code girişi yapıldı (Şef onayıyla).
+- Doğrulama: VPS yeni sid (sid_jP4G3K...) aldı; eski lokal token ile de yeni VPS token ile inference API 200 döndü. Artık iki taraf arasında kopyalama gerekmiyor.
+- Not: önceki commit (e19c45b) çalışma ağacında bekleyen 2026-11-27 log satırlarını da içerdi; mesajı bu değişikliği kapsamıyordu.
