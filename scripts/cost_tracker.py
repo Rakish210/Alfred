@@ -8,6 +8,8 @@ Kurallar:
     GOOGLE_API_KEY için generate_content_free_tier_requests 429 (kota doldu).
     Faturalandırma açılırsa FREE_TIER_LANES'ten kaldır; actual_cost_usd>0
     olan satır zaten otomatik ücretli sayılır.
+  * NVIDIA NIM nemotron-3.5-lightning-30b-a3b: Şef bildirimi 29.11.2026 ile
+    ücretsiz; ":free" eki olmadığı için FREE_MODELS'te tanımlı.
   * DB her zaman salt-okunur (mode=ro).
 """
 import argparse
@@ -19,8 +21,11 @@ import sys
 DEFAULT_DB = "/opt/data/state.db"
 TZ7 = dt.timezone(dt.timedelta(hours=7))
 FREE_TIER_LANES = (
-    ("gemini", "generativelanguage.googleapis.com", "Gemini"),
+    ("gemini", "generativelanguage.googleapis.com", "Gemini (kota)"),
 )
+# Şef bildirimi 29.11.2026: NVIDIA NIM üzerinden kullanılan bu model de ücretsiz.
+# ":free" eki taşımadığı için model adıyla ayrıca tanımlanır.
+FREE_MODELS = ("nvidia/nemotron-3.5-lightning-30b-a3b",)
 
 
 def fmt_cost(c):
@@ -83,22 +88,27 @@ def fetch_rows(con):
 
 
 def summarize(rows):
-    """(ücretli tutar, ücretsiz kota kullanıldı mı, maliyeti okunamayan ücretli model sayısı)."""
+    """(ücretli tutar, ücretsiz kaynak etiketleri, maliyeti okunamayan ücretli model sayısı)."""
     paid_cost = 0.0
-    has_free_lane = False
+    free_labels = set()
     unknown_paid = set()
     for row in rows:
         cost = row_cost(row)
-        if free_tier_lane(row):
-            has_free_lane = True
+        model = (row["model"] or "").strip().lower()
+        lane = free_tier_lane(row)
+        if lane:
+            free_labels.add(lane)
             continue
-        if is_free(row["model"]):
+        if model in FREE_MODELS:
+            free_labels.add("NVIDIA (ücretsiz)")
+            continue
+        if is_free(model):
             paid_cost += cost
             continue
         paid_cost += cost
         if cost == 0.0:
             unknown_paid.add(row["model"])
-    return paid_cost, has_free_lane, len(unknown_paid)
+    return paid_cost, free_labels, len(unknown_paid)
 
 
 def render_line(title, rows):
@@ -142,10 +152,10 @@ def main():
     print(render_line(f"Haftalık ({today.isocalendar()[1]}. hafta)", weekly))
     print(render_line("Aylık", monthly))
 
-    _, has_free_lane, unknown_paid = summarize(monthly)
+    _, free_labels, unknown_paid = summarize(monthly)
     notes = []
-    if has_free_lane:
-        notes.append("Gemini ücretsiz kotada, fatura yok.")
+    if free_labels:
+        notes.append("Ücretsiz: " + ", ".join(sorted(free_labels)) + " — fatura yok.")
     if unknown_paid:
         notes.append(f"⚠ {unknown_paid} ücretli modelin maliyeti okunamadı; toplam eksik olabilir.")
     if notes:

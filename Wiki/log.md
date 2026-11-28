@@ -635,3 +635,9 @@
 - Ücretsiz kota ayrımı korundu: Gemini faturalanmıyor, ücretli toplama giriyor değil.
 - Cron prompt'u güncellendi: çıktı genişletilemez, çağrı/token/model listesi eklenemez.
 - Doğrulama: `hermes cron run c957c165cd2f` succeeded, `last_status=ok`, teslimat hatası yok.
+
+## [2026-11-29] decision | NVIDIA NIM modeli ücretsiz listesine eklendi
+- Şef bildirimi: `nvidia/nemotron-3.5-lightning-30b-a3b` (NVIDIA NIM) de ücretsiz; 26-27 Kasım'da 6 oturum/157 çağrı bu modelle yapılmıştı ve maliyet verisi yoktu.
+- Uygulama: `cost_tracker.py` içinde `FREE_MODELS` allowlist'e eklendi (":free" eki olmadığı için model adıyla). Gemini kota kanalı korundu. Ücretli toplam ve uyarı artık bu modeli içermiyor.
+- Yeni not satırı: "Ücretsiz: Gemini (kota), NVIDIA (ücretsiz) — fatura yok."
+- Doğrulama: script 5 satır; `hermes cron run c957c165cd2f` succeeded, teslimat hatası yok.
