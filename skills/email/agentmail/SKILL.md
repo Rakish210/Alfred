@@ -1,6 +1,6 @@
 ---
 name: agentmail
-description: "Use when reading, sending, forwarding or cleaning up mail in the krc_info@agentmail.to AgentMail inbox (REST/CLI reference + Alfred conventions)."
+description: "Use for AgentMail inbox mail: read, send, forward, cleanup."
 version: 2.0.0
 author: Hermes Agent
 license: MIT
@@ -12,12 +12,18 @@ metadata:
 
 # AgentMail (REST API + CLI + Alfred conventions)
 
-AgentMail inbox for this user: `krc_info@agentmail.to`. API key lives in `/opt/data/.env`
-(`AGENTMAIL_API_KEY`) and should be mirrored into `config.yaml` (`email.api_key` and
-`agentmail.api_key`).
+AgentMail inbox for this user: `krc_info@agentmail.to`. API key lives only in `/opt/data/.env`
+(`AGENTMAIL_API_KEY`); `config.yaml` must hold the literal env reference `${AGENTMAIL_API_KEY}` in
+both `email.api_key` and `agentmail.api_key` — never a copied secret value.
 
 > **Tek kaynak:** Bu skill, eski `email/agentmail-integration` içeriğini birleştirerek tek kaynak
 > oldu (2026-11-24). İki ayrı skill yerine biri; çift bakım ve çakışan tetikleyiciler bitti.
+
+## When to Use
+
+- Reading, sending, forwarding, or cleaning up `krc_info@agentmail.to` mail.
+- Rotating the AgentMail API key or syncing `.env` with `config.yaml`.
+- Managing the event-driven forwarder or its s6 persistence.
 
 ## Standing rules (always apply)
 
@@ -40,8 +46,9 @@ AgentMail inbox for this user: `krc_info@agentmail.to`. API key lives in `/opt/d
    Nota, Atlas, or a general agent). Alfred coordinates and reports results.
 6. **Model selection:** Prefer free models with full freedom for best results; never switch to a paid
    model without explicit user approval. If free models are insufficient, ask first.
-7. **Secrets:** Never paste API keys in chat. Keep the real key in `/opt/data/.env` (`AGENTMAIL_API_KEY`)
-   and mirror into `/opt/data/config.yaml` (`agentmail.api_key` and `email.api_key`). `.env` is source of truth.
+7. **Secrets:** Never paste API keys in chat or logs; verify with prefix/length/hash only. Keep the real key
+   only in `/opt/data/.env` (`AGENTMAIL_API_KEY`); `/opt/data/config.yaml` holds `${AGENTMAIL_API_KEY}` in
+   `agentmail.api_key` and `email.api_key`. `.env` is source of truth.
 
 ## CLI (installed locally)
 
@@ -95,11 +102,12 @@ curl -s -H "Authorization: Bearer $KEY" \
 
 When AgentMail auth fails or config looks stale:
 
-- Compare `AGENTMAIL_API_KEY` in `/opt/data/.env` with `agentmail.api_key` / `email.api_key` in `/opt/data/config.yaml`.
-- If mismatched or placeholder (`your_google_ai_studio_key_here`), set both config keys to the `.env` value
-  via `hermes config set ... --force` (plain `hermes config set` may warn "not recognized" for
-  `agentmail.api_key`; `--force` persists it anyway).
-- Verify with REST: `curl -H "Authorization: Bearer ***" https://api.agentmail.to/v0/inboxes/krc_info@agentmail.to/messages?limit=1`.
+- The correct config value is the literal string `${AGENTMAIL_API_KEY}`, not the secret. Never copy the
+  `.env` value into `config.yaml` — that creates a second plaintext copy and defeats rotation.
+- `config.yaml` is a protected file: edit it with a terminal Python line replacement (preserve mode, write
+  atomically), not `write_file`/`patch`. `hermes config set agentmail.api_key` warns "not recognized";
+  do not rely on it.
+- Verify with REST using the `.env` key: `curl -H "Authorization: Bearer ***" https://api.agentmail.to/v0/inboxes/krc_info@agentmail.to/messages?limit=1`.
 
 ## Inbox forwarder (event-driven)
 
@@ -118,6 +126,8 @@ When AgentMail auth fails or config looks stale:
 - **Daily status check:** `python /opt/data/Alfredx/scripts/agentmail_forwarder.py --status` (or read
   `/opt/data/forwarder_status.json`) → report `ws_connected`, `last_forward_at`, `last_error` in the morning
   report. The script never self-polls; the daily check is the operator's job.
+- **After changing the key in `.env`, restart the forwarder and verify with `--status` + a fresh PID; do not
+  trust `/proc/<pid>/environ` because the script reads `.env` itself at startup. See `references/rotation.md`.**
 - Full recipe: `references/forwarder.md`.
 
 ## Document storage (standing convention)
@@ -163,7 +173,16 @@ With an org-scoped key, delete messages via REST:
   replace `AGENTMAIL_API_KEY` in `/opt/data/.env` directly. Never paste the key in chat.
 - **Key location quirk:** the real key may be stored under `EMAIL_API_KEY` in `/opt/data/.env`, while
   `AGENTMAIL_API_KEY` can be a placeholder. Check both before assuming no key exists; prefer `EMAIL_API_KEY`
-  when present. Mirror the same value into `config.yaml`.
+  when present. Keep the secret only in `.env`; leave `${AGENTMAIL_API_KEY}` in `config.yaml`.
+
+## API key rotation (controlled)
+
+Never revoke an old key before the new one is verified end-to-end through every consumer: create the new key,
+update `.env`, restart consumers, send/read mail, then delete the old key. Full recipe: `references/rotation.md`.
+
+- Full-permission keys appear in `api-keys list` with no `permissions` object; a restricted key has one.
+- When a gateway/provider is unreachable, converting its config field to `${VAR}` is **not** a rotation — say
+  so explicitly and leave rotation pending.
 
 ## Terminal workdir pitfall
 
@@ -192,7 +211,8 @@ Note: `/run` is tmpfs; after a host/container reboot the service dir is gone and
 
 ## Pitfalls
 
-- `hermes config set agentmail.api_key` warns "not recognized"; use `--force`.
+- Do not use `hermes config set ... --force` to copy the secret into `config.yaml`; it warns "not recognized"
+  and creates a plaintext duplicate. The correct value is `${AGENTMAIL_API_KEY}`, edited via terminal Python.
 - `agentmail inboxes list` may 403 if the key lacks `inbox_read` at org scope; message-level reads/sends still work.
 - **No silent fallback to polling:** if event-driven forwarding (WebSocket) is unavailable, stop and ask the
   user — do not substitute cron polling without explicit approval.

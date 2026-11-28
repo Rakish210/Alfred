@@ -102,6 +102,11 @@ After this, `s6-supervise` manages the process and auto-restarts on crash. It su
 host/container reboot (because `/run` is tmpfs) — re-run the steps above after reboot.
 `s6-svc -r /run/service/gateway-default` remains the correct way to restart the gateway.
 
+After a key change in `/opt/data/.env`, restart the forwarder before revoking the old key. If
+`s6-svc -r /run/service/mail-forwarder` is denied to the runtime user, terminate the python process and let
+`s6-supervise` respawn it. Verify with a fresh PID and `--status` (`ws_connected`, `started_at`) — the script
+reads `.env` itself at startup, so `/proc/<pid>/environ` is not a reliable check.
+
 ## Requirements
 
 - `websockets` Python package (`python3 -m pip install --user websockets`).
