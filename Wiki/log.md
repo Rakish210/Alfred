@@ -610,3 +610,9 @@
 ## [2026-11-28] action | OmniRoute yedeklerinden sır temizligi ve skill commit
 - `/opt/data/backups/` altindaki config yedeklerinde bulunan OmniRoute anahtari `${OMNIROUTE_API_KEY}` referansiyla degistirildi (5 dosya; 6. dosya zaten mevcut degildi). Backup taramasinda 0 iz kaldi; gercek deger yalnizca `/opt/data/.env` icinde.
 - Onceki salt okunur denetimden kalan 5 skill degisikligi (4 M + 1 untracked `references/runtime-state-audit.md`) Sef onayiyla commit edildi.
+
+## [2026-11-28] action | Cron ve Telegram hatalari: ölü varsayilan model değiştirildi
+- Kök neden: varsayilan model ve yardımcı görevler `meituan/longcat-2.5:free` kullaniyordu; model Nous listesinden kaldirilmis (HTTP 404 "model is no longer available"). 3 deneme sonrasi gateway Telegram'a "Your request was not processed..." mesajini gönderdi; cron isleri ise Gemini free-tier fallback'e (HTTP 429, kota tükendi) düştü. 6 işin 5'i arka arkaya hata verdi.
+- Düzeltme: `hermes config set` ile `model.default`, `model.auxiliary.*`, gerçek okunan blok `auxiliary.*` ve fallback zinciri güncellendi. Birincil `tencent/hy4-flash:free` (nous), yedek `stepfun/step-3.7-flash:free` (nous) → gemini (ikinci sırada). config.yaml elle düzenlenmedi.
+- Doğrulama: Nous model listesi ve CLI turlari (MODEL_OK, FALLBACK_OK); `hermes cron run c957c165cd2f` → completed/ok, last_error=None, failure_streak=0, teslimat hatası yok; `hermes send --to telegram:5439359554` → "sent"; yeni loglarda 404/429 yok. Aktif oturum modeli state.db'de tencent/hy4-flash:free (nous).
+- Kalan: Telegram adapter'inda ~01:11 UTC civarinda günlük tekrar eden network-recovery disconnect var; 10-20 sn içinde polling healthy oluyor, mesaj alimini etkilemiyor. Gemini free-tier kotasi hâlâ dolu; fallback'te ikinci sırada.
