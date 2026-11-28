@@ -595,3 +595,10 @@
 - Cron: 6 isin 5'i 28.11 01:00-02:00 UTC'de hata verdi. Koken: 'No access token found for Nous Portal login' -> Gemini fallback (429, kota tukendi). Nous auth 09:44'te duzeltildi; bir sonraki cron calismasi henuz dogrulanmadi.
 - Yedek: son basarili vault_backup 26.11 16:00 UTC; 27-28 Kasim kacirildi. Bir sonraki deneme bugun 16:00 UTC.
 - Maliyet (UTC+7): gun $0.1367, ay $0.2949; tamami gemini-3-flash-preview. state.db 41 MB, optimize bakima ertelendi.
+
+## [2026-11-28] action | AgentMail anahtar rotasyonu + env referansi
+- `agentmail.api_key` ve `email.api_key`: sabit deger yerine `${AGENTMAIL_API_KEY}`; yeni org-scoped anahtar olusturuldu (prefix am_us_a8dd), `.env` guncellendi.
+- Eski `AgentMailFull` anahtari (prefix am_us_31cd) saglayicida iptal edildi; forwarder yeniden baslatildi, `ws_connected: true`.
+- Dogrulama: yeni anahtarla `melih-karaca@hotmail.com` adresine deneme maili gonderildi (sent kutusunda dogrulandi). IMZA eklendi.
+- `model_aliases.omni.api_key`: `${OMNIROUTE_API_KEY}` cevrildi ve .env'e ayni deger konudu; **rotate edilmedi** — OmniRoute servisi erisilemez, yeni anahtar saglanmadi.
+- Degerler log'a yazilmadi; gecici sır dosyalari cache/scratch altinda.
