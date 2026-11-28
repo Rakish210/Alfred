@@ -641,3 +641,8 @@
 - Uygulama: `cost_tracker.py` içinde `FREE_MODELS` allowlist'e eklendi (":free" eki olmadığı için model adıyla). Gemini kota kanalı korundu. Ücretli toplam ve uyarı artık bu modeli içermiyor.
 - Yeni not satırı: "Ücretsiz: Gemini (kota), NVIDIA (ücretsiz) — fatura yok."
 - Doğrulama: script 5 satır; `hermes cron run c957c165cd2f` succeeded, teslimat hatası yok.
+
+## [2026-11-29] action | Tüm cron işleri denetlendi, sistem ayağa kaldırıldı
+- Kök neden (28.11): ölü varsayılan model (404) → Gemini free-tier fallback (429); 6 işin 5'i üst üste hata verdi. Model config düzeltildikten sonra 6 iş tek tek `hermes cron run` ile tetiklendi: 6/6 succeeded, `last_status=ok`, `last_error=None`, `failure_streak=0`, teslimat hatası yok.
+- Zamanlama doğrulaması: yapılandırılmış timezone Asia/Almaty (UTC+5). `compute_next_run()` sonuçları jobs.json'daki `next_run_at` ile birebir aynı (Sabah 01:00, Health 02:00, Maliyet 15:00, Yedekleme 16:00, Cuma 10:00 Review, ayın 1-5'i 01:00 Mekanik). Legacy UTC offsetleri +05:00 olarak normalize edildi; saat kayması yok.
+- `hermes cron doctor`: 0 issue. 7 eski rate_limit incident'i acknowledged/closed. Gateway PID 5852, ticker 33 sn. Telegram smoke gönderimi "sent".
