@@ -17,17 +17,37 @@ For a long-running process that must survive session ends and auto-restart on cr
 
 ### Delegation (`delegate_task`)
 
-- **Single:** `delegate_task(goal, context)`.
-- **Batch:** `delegate_task(tasks=[{goal, ...}, ...])` runs children in
-  parallel, capped by `delegation.max_concurrent_children` (default 3).
-- **Background:** `delegate_task(background=true)` returns a handle
-  immediately and keeps the parent loop going; the child's result
-  re-enters the conversation as a new turn when it finishes.
-- **Roles:** `leaf` (default; cannot re-delegate) vs `orchestrator`
-  (can spawn its own workers, bounded by `delegation.max_spawn_depth`).
-- **Not durable.** A backgrounded child is still process-local — if the
-  parent process exits, the child is lost. For work that must outlive
-  the process, use `cronjob` or
+- **Single:** `delegate_task(tasks=[{goal, context}])`; a batch sends up to
+  `delegation.max_concurrent_children` tasks (default **10**) and runs them in
+  parallel on worker threads. Exceeding the cap is a runtime error; raising it
+  multiplies API spend, so get approval first.
+- **Top-level delegations are always background** — the `background` flag is
+  deprecated and ignored. Results re-enter as a new message between turns;
+  one-shot/cron sessions with no later consumer get them in the same call.
+  Never poll a transcript: finish independent work, then end the turn.
+- **Child mechanics:** each task builds a fresh `AIAgent` with its own session
+  and the goal as its first user message, making its own API calls. Children
+  see none of the parent's history — pass everything through `context`. They
+  get a *subset* of the parent's tools: `delegate_task`, `clarify`, `memory`,
+  `send_message`, `cronjob_manage` and the `delegation`/`kanban` toolsets are
+  always removed.
+- **Model:** inherited from the parent unless pinned with
+  `delegation.provider` / `delegation.model` (or `delegation.base_url`). The
+  model-facing schema has no per-task model field.
+- **Nested delegation is depth-gated:** role is `orchestrator` only when
+  `delegation.orchestrator_enabled` (default true) AND child depth <
+  `delegation.max_spawn_depth` (default **1**, flat). With defaults every child
+  is `leaf` and cannot call `delegate_task`; raise the depth deliberately.
+- **Result contract:** the parent receives a result entry — `status`,
+  `summary` (child's final text), `api_calls`, `tokens`, `cost_usd`,
+  `tool_trace`, `exit_reason`, `truncated`, optionally `schema_valid` /
+  `schema_errors` — never the child's intermediate reasoning. Treat the
+  summary as an unverified self-report.
+- **Persistence nuance:** live execution is process-local (`/new`, `/stop` or
+  process exit interrupts the tree with partial output), but `state.db`'s
+  `async_delegations` ledger keeps goal/result JSON, parent session id and
+  live transcript paths under `cache/delegation/live/`; those cache logs can
+  be pruned. For work that must outlive the process, use `cronjob` or
   `terminal(background=True, notify_on_complete=True)`.
 
 Config: `delegation.*` in `config.yaml`.

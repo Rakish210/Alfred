@@ -606,3 +606,7 @@
 ## [2026-11-28] decision | Rotasyon sonrasi temizlik ve OmniRoute karari
 - Gecici sır dosyalari (`agentmail_newkey.json`, `rotation_backup_20261128/`) Sef onayiyla silindi; geriye sır kopyasi kalmadi.
 - OmniRoute alias'i suan icin `${OMNIROUTE_API_KEY}` env referansiyla birakildi; yeni anahtar saglanana kadar rotate edilmeyecek. Servis erisilemez oldugu icin test yapilamadi.
+
+## [2026-11-28] action | OmniRoute yedeklerinden sır temizligi ve skill commit
+- `/opt/data/backups/` altindaki config yedeklerinde bulunan OmniRoute anahtari `${OMNIROUTE_API_KEY}` referansiyla degistirildi (5 dosya; 6. dosya zaten mevcut degildi). Backup taramasinda 0 iz kaldi; gercek deger yalnizca `/opt/data/.env` icinde.
+- Onceki salt okunur denetimden kalan 5 skill degisikligi (4 M + 1 untracked `references/runtime-state-audit.md`) Sef onayiyla commit edildi.
