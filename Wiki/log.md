@@ -602,3 +602,7 @@
 - Dogrulama: yeni anahtarla `melih-karaca@hotmail.com` adresine deneme maili gonderildi (sent kutusunda dogrulandi). IMZA eklendi.
 - `model_aliases.omni.api_key`: `${OMNIROUTE_API_KEY}` cevrildi ve .env'e ayni deger konudu; **rotate edilmedi** — OmniRoute servisi erisilemez, yeni anahtar saglanmadi.
 - Degerler log'a yazilmadi; gecici sır dosyalari cache/scratch altinda.
+
+## [2026-11-28] decision | Rotasyon sonrasi temizlik ve OmniRoute karari
+- Gecici sır dosyalari (`agentmail_newkey.json`, `rotation_backup_20261128/`) Sef onayiyla silindi; geriye sır kopyasi kalmadi.
+- OmniRoute alias'i suan icin `${OMNIROUTE_API_KEY}` env referansiyla birakildi; yeni anahtar saglanana kadar rotate edilmeyecek. Servis erisilemez oldugu icin test yapilamadi.
