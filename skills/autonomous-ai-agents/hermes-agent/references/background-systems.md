@@ -94,6 +94,10 @@ the `cronjob` tool, the `hermes cron` CLI (`list`, `add`, `edit`,
 
 Before recommending NEW jobs, read the existing definitions from `$HERMES_HOME/cron/jobs.json` (a dict with a `jobs` array; each job has `prompt`, `schedule.expr`, `deliver`, `no_agent`, `script`). `hermes cron list` shows names and timing but not prompts, so reading the prompts is what actually prevents duplicate or overlapping suggestions. For alert-only monitors prefer `hermes cron create ... --monitor-script <script>`: an exact-bytes hash of the script output suppresses the agent run while output is unchanged, so the job speaks only on anomalies.
 
+**Model resolution:** a job with `model: null` inherits `model.default`, and agent jobs also use auxiliary models. A retired default model makes every agent job fail at once even when the scheduler is healthy; a broken chain shows as HTTP 404 on the primary followed by a free-tier 429 on the fallback. Fix the default and the auxiliary config with `hermes config set`, then prove it with a real `hermes cron run` of an affected job. `config.yaml` has TWO auxiliary blocks — `model.auxiliary.*` and the top-level `auxiliary.*` that `auxiliary_client` actually reads; changing only the first leaves title generation and compression failing.
+
+**Health audit recipe:** list jobs + status, verify prompt script paths exist, `hermes cron doctor`, `hermes cron status`, one-off `hermes cron run` for every job, re-read `jobs.json` for `ok`/null-error/zero-streak, compare `compute_next_run()` to stored `next_run_at`, `hermes cron incidents ack` stale incidents, then a delivery smoke test. Cron prompts are in the configured timezone, so legacy UTC-offset `next_run_at` values are normalized on the next run — verify with `compute_next_run()` before calling a shifted offset a bug.
+
 User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 
 ### Curator (skill lifecycle)

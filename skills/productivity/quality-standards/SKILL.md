@@ -31,11 +31,18 @@ metadata:
 **Kod görevleri:** `test-driven-development` → "Byte Doğrulama Döngüsü" (TEST → KANIT → REVIEW → RAPOR) — test/komut çıktısını uydurma, gerçek çıktıyı oku.
 
 ## Cost and usage reporting
-- Never derive a price from a flat token rate: use recorded `actual_cost_usd` first, then `estimated_cost_usd`; report zero when real cost is zero and say why.
-- Unit prices for paid models come only from local authoritative pricing tables; if no match exists, report the tariff as unavailable — never guess a rate.
-- Label the window explicitly (daily/weekly/monthly, timezone) and include counts of missing cost-status rows; a daily report must not silently show cumulative history.
+- Never derive a price from a flat token rate: use recorded `actual_cost_usd` first, then `estimated_cost_usd`.
+- Unit prices for paid models come only from local authoritative pricing tables; if no match exists, the cost is unreadable — never guess a rate and never present an unreadable cost as a confirmed zero. Add one plain-language caveat at the end if that happened.
+- `:free` in the model name is not the only free case: quota-backed tiers (e.g. Google AI Studio, provider free allowances) use ordinary model names. Keep an explicit allowlist keyed by provider + base_url or by model name, confirmed by the user, and exclude those rows from paid totals; show a tariff estimate for them only as "not invoiced", never as spend.
+- Label the window explicitly (daily/weekly/monthly, timezone) in the data model, but keep the user-facing line to the amount.
 - Verify with a copied DB containing a synthetic paid row, never by writing synthetic data into the live DB.
-- See `references/cost-and-usage-reporting.md` for the windowing and verification recipe.
+- See `references/cost-and-usage-reporting.md` for the windowing, output-shape and verification recipe.
+
+### User-facing report shape (this user)
+- A recurring cost report is **one header + one line per period (daily/weekly/monthly) + at most one short note**. No call counts, token counts, model lists, row counts, field names (`cost_status`), tariff-source dumps or explanatory paragraphs — the user reads the amounts and nothing else.
+- When a note is unavoidable, write the consequence in plain language ("one paid model's cost could not be read"), not the diagnostic behind it.
+- Do not shrink a long report by merely shortening each line: cut the fields entirely. If the user says the report is unreadable, remove metrics rather than rephrasing them.
+- Keep the cron prompt enforcing verbatim delivery AND forbidding the agent from expanding, reformatting or adding the removed metrics back.
 
 ## Data Lookup Priority
 
