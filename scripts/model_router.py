@@ -145,9 +145,7 @@ def call_model(agent, difficulty, prompt, context_tokens=0, attempted=None, max_
     for m in order:
         if m in attempted:
             continue
-        providers = ["openrouter"]
-        if _nous_token(env):
-            providers = ["openrouter", "nous"]
+        providers = ["nous", "openrouter"] if _nous_token(env) else ["openrouter"]
         for prov in providers:
             key = _api_key(env, prov)
             if not key:
