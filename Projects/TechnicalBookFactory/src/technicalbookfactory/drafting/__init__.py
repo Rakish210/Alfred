@@ -1,0 +1,1 @@
+"""Sema kontrollu bolum yazimi."""

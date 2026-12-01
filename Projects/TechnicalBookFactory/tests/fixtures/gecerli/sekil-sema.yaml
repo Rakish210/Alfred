@@ -1,0 +1,21 @@
+# TEST FIXTURE — kurgusal şema; gerçek bağlantı/ölçü verisi değildir.
+id: FIG-M00-001
+modul_id: TB-TST-001-M00
+tip: sema
+uretim: kod
+dosya: figures/kurgusal-sema.svg
+aciklama: "TEST FIXTURE — Kurgusal akış şeması"
+kaynaklar: [SRC-901]
+teknik_iddia_tasir: true
+olcu_var: true
+vektor: true
+spec:
+  dugumler:
+    - { id: P-101, etiket: "Kurgusal Pompa", tur: pompa }
+    - { id: V-201, etiket: "Kurgusal Vana", tur: vana }
+    - { id: T-301, etiket: "Kurgusal Tank", tur: tank }
+  kenarlar:
+    - { kaynak: P-101, hedef: V-201, yon: ileri, tur: boru }
+    - { kaynak: V-201, hedef: T-301, yon: ileri, tur: boru }
+  olculer:
+    - { deger: 50, birim: mm, hedef: "Kurgusal hat" }

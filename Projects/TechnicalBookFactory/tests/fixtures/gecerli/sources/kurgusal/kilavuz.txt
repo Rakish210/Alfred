@@ -1,0 +1,3 @@
+TEST FIXTURE — kurgusal kaynak dosyası.
+Bu metin gerçek bir üretici kılavuzundan alınmamıştır.
+Kurgusal cihaz, kullanımdan önce kurgusal ön kontrol gerektirir.

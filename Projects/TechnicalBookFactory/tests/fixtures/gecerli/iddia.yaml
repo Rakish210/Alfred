@@ -1,0 +1,17 @@
+# TEST FIXTURE — kurgusal veridir; gerçek teknik iddia değildir.
+id: CLM-M00-001
+modul_id: TB-TST-001-M00
+metin: "TEST FIXTURE: Kurgusal cihaz, kullanımdan önce kurgusal bir ön kontrol adımı gerektirir."
+tur: olgu
+durum: taslak
+guven: orta
+tespit:
+  yontem: hibrit
+  insan_inceledi: false
+  isaretler: []
+atiflar:
+  - kaynak_id: SRC-901
+    sayfa: 12
+    bolum: null
+    alinti: "Kurgusal cihaz, kullanımdan önce kurgusal ön kontrol gerektirir."
+    ilinti: dogrudan

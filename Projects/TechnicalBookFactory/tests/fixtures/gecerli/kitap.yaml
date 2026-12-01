@@ -1,0 +1,25 @@
+# TEST FIXTURE — kurgusal veridir; gerçek teknik kaynak veya mühendislik verisi değildir.
+id: TB-TST-001
+baslik: "TEST FIXTURE — Kurgusal Örnek Kitap"
+alt_baslik: "Şema doğrulama amaçlı temsilî künye"
+surum: R0
+tarih: 2026-01-01
+dil: tr
+hedef_kitle: [muhendis, teknisyen]
+sayfa_duzeni: A4-dikey
+font_govde: "Source Serif 4"
+font_baslik: "Inter"
+kurum: "Kurgusal Test Kurumu"
+dokuman_no: "TB-TST-001"
+gizlilik: "Dahili"
+
+moduller:
+  - 00-ornek-modul
+
+onaylar:
+  ana_hat: { kisi: "", tarih: "" }
+  teknik:  { kisi: "", tarih: "" }
+  yayin:   { kisi: "", tarih: "" }
+
+revizyonlar:
+  - { rev: R0, tarih: 2026-01-01, aciklama: "Kurgusal ilk taslak", degisen_moduller: [] }

@@ -1,0 +1,39 @@
+# ------------------------------------------------------------------
+# TechnicalBookFactory — sürüm kontrolü dışında tutulanlar
+# ------------------------------------------------------------------
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+
+# Üretilen çıktılar (arşiv ayrıca saklanır)
+build/
+_out/
+
+# dist/ klasörü izlenir, içeriği izlenmez
+dist/*
+!dist/.gitkeep
+
+# Kalite raporları (her derlemede yeniden üretilir)
+qa/reports/*
+!qa/reports/.gitkeep
+
+# Editör / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+~$*
+
+# Geçici dosyalar
+*.tmp
+*.log

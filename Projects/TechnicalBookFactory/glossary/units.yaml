@@ -1,0 +1,20 @@
+# Birim ve Sembol Kuralları
+# Kural: metinde birimler SI + sektör standardı ile yazılır; dönüşüm tabloda verilir.
+
+meta:
+  surum: 0
+  guncelleme: 2026-12-01
+
+birimler:
+  basinc:   { si: Pa,  sektor: bar,  donusum: "1 bar = 100 kPa" }
+  debi:     { si: m3/s, sektor: m3/h, donusum: "1 m3/h = 0.2778 L/s" }
+  guc:      { si: W,   sektor: kW,   donusum: "1 kW = 1000 W" }
+  sicaklik: { si: K,   sektor: "°C", donusum: "T[K] = T[°C] + 273.15" }
+  tork:     { si: N·m, sektor: N·m,  donusum: "" }
+
+yazim_kurallari:
+  - "Sayı ile birim arasında boşluk: 12 bar (12bar YANLIŞ)"
+  - "Ondalık ayırıcı virgül: 3,5 mm"
+  - "Binlik ayırıcı nokta: 1.500 rpm"
+  - "Aralık: 10–20 °C (tire değil, kısa çizgi)"
+  - "Birim sembolleri dik yazılır, değişkenler italik: p = 3 bar"

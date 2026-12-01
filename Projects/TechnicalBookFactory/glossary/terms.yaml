@@ -1,0 +1,46 @@
+# Teknik Terim Sözlüğü — TR / EN / RU
+# Kural: yayın metninde yalnızca bu sözlükteki karşılıklar kullanılır.
+# Yeni terim eklemek için önce şef onayı gerekir.
+
+meta:
+  surum: 0
+  guncelleme: 2026-12-01
+
+terimler:
+  - tr: pompa
+    en: pump
+    ru: насос
+    tanim: "Akışkana mekanik enerji aktaran makine"
+    yasak: [pomp, tulumba]
+
+  - tr: vana
+    en: valve
+    ru: клапан
+    tanim: "Akışı kesen veya düzenleyen eleman"
+    yasak: [valf]
+
+  - tr: debi
+    en: flow rate
+    ru: расход
+    tanim: "Birim zamanda geçen hacim"
+    sembol: Q
+    birim: m3/h
+
+  - tr: basınç
+    en: pressure
+    ru: давление
+    tanim: "Birim alana etkiyen kuvvet"
+    sembol: p
+    birim: bar
+
+  - tr: devreye alma
+    en: commissioning
+    ru: пусконаладка
+    tanim: "Tesisatın çalışır duruma getirilmesi"
+    yasak: [komisyonlama]
+
+  - tr: kablo
+    en: cable
+    ru: кабель
+    tanim: "Elektrik iletkeni demeti"
+    yasak: [kablosuz]        # örnek: yanlış bağlam uyarısı

@@ -1,0 +1,16 @@
+# TEST FIXTURE — kurgusal illüstrasyon künyesi; gerçek görsel değildir.
+id: FIG-M00-002
+modul_id: TB-TST-001-M00
+tip: illustrasyon
+uretim: ai
+dosya: figures/kurgusal-illustrasyon.png
+aciklama: "TEST FIXTURE — Temsili kurgusal illüstrasyon"
+teknik_iddia_tasir: false
+olcu_var: false
+vektor: false
+dpi: 300
+ai_uretim:
+  model: "kurgusal-test-modeli"
+  prompt: "Kurgusal bir eğitim illüstrasyonu; ölçü ve etiket içermez."
+  seed: 42
+  tarih: 2026-03-01

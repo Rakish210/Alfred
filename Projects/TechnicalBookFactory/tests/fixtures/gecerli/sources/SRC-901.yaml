@@ -1,0 +1,26 @@
+# TEST FIXTURE — kurgusal veridir; gerçek teknik kaynak veya mühendislik verisi değildir.
+id: SRC-901
+tur: manuel
+baslik: "TEST FIXTURE — Kurgusal Cihaz Kılavuzu"
+yayinci: "Kurgusal Yayıncı"
+yayin_tarihi: 2026-01-15
+surum: "1.0"
+url: "https://example.invalid/test-fixture"
+erisim_tarihi: 2026-02-01
+sayfa_araligi: "s. 10–14"
+dil: tr
+erisim_durumu: kamuya_acik
+telif_durumu: telifli
+lisans_dayanagi: null
+izinler:
+  atif: true
+  alinti: false
+  cogaltma: false
+  gorsel_cogaltma: false
+dogrulama:
+  durum: dogrulandi
+  yontem: birincil
+  kisi: "Kurgusal Test Doğrulayıcı"
+  tarih: 2026-02-02
+guven: orta
+dosya_yolu: kurgusal/kilavuz.txt

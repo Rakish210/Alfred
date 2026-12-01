@@ -1,0 +1,28 @@
+# Kitap künyesi — şablon
+# Kopyala: books/_template/ → books/TB-XXX-001/
+# Sonra bu dosyayı ve modülleri doldur.
+
+id: TB-XXX-000                 # TB-<ALAN>-<NNN>
+baslik: "Kitap Başlığı"
+alt_baslik: "Alt başlık"
+surum: R0                      # R0 = taslak, R1+ = yayın
+tarih: 2026-01-01
+dil: tr
+hedef_kitle: [muhendis, teknisyen]
+sayfa_duzeni: A4-dikey
+font_govde: "Source Serif 4"
+font_baslik: "Inter"
+kurum: "KRC"
+dokuman_no: "TB-XXX-000"
+gizlilik: "Dahili"             # Dahili | Müşteri | Genel
+
+moduller:
+  - 00-modul-sablonu
+
+onaylar:
+  ana_hat: { kisi: "", tarih: "" }
+  teknik:  { kisi: "", tarih: "" }
+  yayin:   { kisi: "", tarih: "" }
+
+revizyonlar:
+  - { rev: R0, tarih: 2026-01-01, aciklama: "İlk taslak", degisen_moduller: [] }
