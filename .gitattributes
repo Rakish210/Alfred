@@ -1,0 +1,16 @@
+# Satır sonları: her yerde LF (Windows + Linux aynı defteri paylaşıyor)
+* text=auto eol=lf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.dwg binary
+*.dxf binary
+
+# Kabuk betikleri
+*.sh text eol=lf

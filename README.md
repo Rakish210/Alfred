@@ -1,103 +1,42 @@
-# 📨 İkinci Beyin — C:\Alfredx (AgentMail)
+# Alfred — ikinci beyin
 
-Bu klasör, **şefin (Alfred) ikinci beyni** ve **Obsidian vault**'udur.
-Notlar, ayarlar ve kurallar burada saklanır; **AgentMail** ile dış dünyayla
-iletişim kurar.
+Bu depo, Şef'in kişisel ikinci beynidir. Obsidian kasası + Alfred ajanının
+çalışma alanı tek ağaçta durur.
 
----
+## Yapı
 
-## 📫 E-posta (AgentMail) — Yapı
+| Yol | İçerik |
+|---|---|
+| `AlfredObsidian/` | Obsidian kasası (notlar) |
+| `AlfredObsidian/00_Gelen` | Yakalama kutusu — ham notlar |
+| `AlfredObsidian/01_Gunluk` | `YYYY-MM-DD.md` günlük notlar |
+| `AlfredObsidian/02_Notlar` | Kalıcı notlar, düz havuz |
+| `AlfredObsidian/05_Arsiv` | Biten / geçersiz notlar |
+| `AlfredObsidian/90_Sistem` | Kurallar, şablonlar |
+| `.opencode/` | Alfred'in personası, skill'leri, komutları |
+| `AGENTS.md` | Çalışma alanı talimatları |
+| `opencode.jsonc` | OpenCode yapılandırması |
+| `_eski/` | Eski Alfred kurulumu — **dokunulmaz arşiv** |
 
-| Alan | Değer |
-|------|-------|
-| Poşanın adresi | `krc_info@agentmail.to` |
-| Organizasyon ID | `57fe86e1-5dd5-49da-8aa3-9eeeaedab07f` |
-| İstek türü | API tabanlı (dış dünyayla iletişim/denetim) |
-| Gönderim kapasitesi | Ücretli kategorye geçilmeden (varsayılan) sınırlandırılmış |
+## Kurallar
 
-### Nasıl çalışır?
-- Bu klasör (`C:\Alfredx`) **Obsidian vault**'udur.
-- `Wiki/` klasörü LLM Wiki yapısını (raw/, entities/, concepts/, comparisons/, queries/, _archive/) içerir.
-- `agents_list.md` aktif ajanların listesidir.
-- `scripts/` klasörü Python script'leri içerir (git sync ile yedeklenir).
-- `Avatar/` klasörü resim/avatar dosyalarını içerir.
-- AgentMail, bu sv'den gelen e-posta taleplerini kabul eder; istenirse veri
-  akışlarını dış paylaşıma yoneltebilir.
+Tek kaynak: `AlfredObsidian/90_Sistem/AI-Kurallar.md`. Bu dosya OpenCode
+tarafından otomatik yüklenir.
 
----
+## Senkron
 
-## 🖥️ VPS — Hermes Agent (Hostinger, Frankfurt)
+İki uç aynı defteri kullanır:
 
-| Alan | Değer |
-|------|-------|
-| Sağlayıcı | Hostinger VPS (KVM 1 → KVM 2 upgrade edilebilir) |
-| Bölge | Frankfurt, Almanya |
-| İşletim Sistemi | Ubuntu 24.04.5 LTS |
-| IP | `187.126.116.113` |
-| SSH Key | `C:\Users\karac\.ssh\hermes_vps` (ed25519) |
-| Docker Container | `hermes-agent-qnsg-hermes-agent-1` (ghcr.io/hostinger/hvps-hermes-agent:latest) |
-| Reverse Proxy | Traefik (`traefik-traefik-1`) |
-| Port | 4860 (host: 32768) |
-
-### Hermes Agent Konfigürasyonu
-
-| Ayar | Değer |
-|------|-------|
-| Model | `reflection/beam-1.0-501b-a23b:free` (Nous Portal Free tier) |
-| Provider | `nous` (Nous Portal OAuth) |
-| Auth State | `/opt/data/auth.json` (container içinde) |
-| Config | `/opt/data/config.yaml` |
-| Gateway | Running |
-| AgentMail API Key | `email.api_key` → `am_us_inbox_773c...cd901` |
-
-### SSH Bağlantısı (Masaüstünden)
-```bash
-ssh -i C:\Users\karac\.ssh\hermes_vps root@187.126.116.113
+```
+yerel Obsidian  --push-->  GitHub  --pull-->  VPS /srv/alfred
+yerel Obsidian  <--pull---  GitHub  <--push---  Alfred (VPS)
 ```
 
-### Docker Container İçine Giriş
-```bash
-docker exec -it hermes-agent-qnsg-hermes-agent-1 bash
-# veya hPanel → VPS → Manage → Ajan sekmesi → Terminal
-```
+VPS'te Alfred bir Docker container'ı içinde çalışır; zamanlanmış işler
+systemd timer ile yürür. Kasa VPS'te `/srv/alfred` altında bir klondur.
 
----
+## `_eski` hakkında
 
-## 📂 Klasör Yapısı
-
-| Klasör/Dosya | Amacı |
-|--------------|-------|
-| `Wiki/` | LLM Wiki (Karpathy konsepti) — raw/, entities/, concepts/, comparisons/, queries/, _archive/ |
-| `scripts/` | Python script'leri (CSB birim fiyat indirme, parser) |
-| `Avatar/` | Resim/avatar dosyaları |
-| `Kişisel Ajanda/` | Kişisel notlar, görevler, ajanda |
-| `agents_list.md` | Aktif ajanların listesi |
-| `.obsidian/` | Obsidian yapılandırması (tema, eklentiler, çalışma alanı) |
-| `VPS_CONFIG.md` | VPS & Hermes Agent kurulum detayları |
-
----
-
-## 🚀 Kullanım
-
-1. **Yeni not**: Kök dizine veya `Wiki/raw/` klasörüne bırak.
-2. **Bağlantı**: `[[bağlantı]]` biçimini kullan (gesemede çalışır).
-3. **Gönderim**: Gönderiler AgentMail üzerinden yapılır; `C:\Alfredx` klasörü
-   yedeği alınca senkronize olur.
-4. **VPS Sync**: Bu vault `git push` ile GitHub'a yollanır; VPS'de `git pull` ile alınır.
-
----
-
-## 🔄 Senkronizasyon
-
-- `C:\Alfredx` klasörü Obsidian'da **kasas (vault)** olarak açılmalıdır.
-- `.obsidian/` klasörü kök dizinde olduğu için Obsidian ayarlarını burada tutar.
-- Tüm `.md` notlar kök dizin veya `Wiki/` altında düzenlenir.
-- **GitHub Remote**: `https://github.com/Rakish210/Alfredx.git` (private)
-- **Branch**: `main`
-
----
-
-Yapılandırıldı: Alfred  
-Hitap: Şef  
-Obsidian: Etkin (Kök Vault)  
-VPS: Aktif (Hermes Agent + Free Model + Nous Portal)
+Eski kurulum (Hermes Agent, AgentMail, Wiki, 77 skill, 16 Python betiği)
+silinmedi; tek klasörde toplandı. İçinden yeni yapıya taşınacak parçalar
+zamanla seçilerek alınacak. Silmeden önce sorulur.

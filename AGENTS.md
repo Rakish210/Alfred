@@ -1,0 +1,37 @@
+# Alfred — çalışma alanı talimatları
+
+Bu klasör bir kod projesi değil, kişisel ikinci beyin. `AlfredObsidian/` bir Obsidian kasası.
+
+## Harita
+
+| Yol | İçerik |
+|---|---|
+| `AlfredObsidian/00_Gelen` | Yakalama kutusu — ham notlar |
+| `AlfredObsidian/01_Gunluk` | `YYYY-MM-DD.md` günlük notlar |
+| `AlfredObsidian/02_Notlar` | Kalıcı notlar, düz havuz |
+| `AlfredObsidian/05_Arsiv` | Biten / geçersiz notlar |
+| `AlfredObsidian/90_Sistem` | Kurallar, şablonlar, ekler |
+| `.opencode/agents/alfred.md` | Persona (soul) |
+| `.opencode/skills/` | Prosedürler |
+| `.opencode/commands/` | Kısayollar |
+
+## Değişmezler
+
+1. Kasa dışına not yazma.
+2. Silme yok — silinecek not `05_Arsiv`'e taşınır.
+3. Var olan notun gövdesini sessizce değiştirme; önce diff göster.
+4. Yeni klasör açma; ayrım `tur` ve etiketle yapılır.
+5. Her notta frontmatter zorunlu (bkz. AI-Kurallar §4).
+6. Türkçe yaz; dosya adlarında tarih/önek ASCII.
+7. Git hazır olana kadar commit/push yok.
+8. Belirsizlikte sor; tahmin etme.
+9. Basit işi ana ajan doğrudan yapar; karmaşık iş (kod, tablo, görsel, toplu işlem) alt ajana devredilir ve doğrulanır.
+10. "KK" (Koşma–Konuş) işareti varsa hiçbir işlem yapılmaz, hiçbir ajan başlatılmaz; yalnızca cevap verilir.
+
+## Kanonik kural dosyası
+
+`AlfredObsidian/90_Sistem/AI-Kurallar.md` — otomatik yüklenir ve bu dosyayla çelişirse o kazanır.
+
+## Doğrulama
+
+Bir işlemden sonra raporla: taşınan dosya sayısı, eksik frontmatter, bağlantısız not.

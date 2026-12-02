@@ -1,23 +1,25 @@
-# Obsidian workspace state (machine-specific)
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
+# Obsidian - makineye özel çalışma alanı
+AlfredObsidian/.obsidian/workspace.json
+AlfredObsidian/.obsidian/workspace-mobile.json
 
-# OS files
+# OpenCode - yerel durum
+.opencode/state/
+.opencode/cache/
+
+# Yedekler (kasaya girmez)
+_yedek/
+
+# İşletim sistemi dosyaları
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Temp files
+# Geçici dosyalar
 *.tmp
 *.swp
 *~
 
-# Large binary files (optional - uncomment if needed)
-# *.dwg
-# *.dxf
-# *.xlsx
-
-# Secrets & credentials
+# Sırlar ve kimlik bilgileri
 .env
 .env.*
 !.env.example
@@ -26,7 +28,3 @@ desktop.ini
 id_rsa*
 id_ed25519*
 id_ecdsa*
-
-# RAG index (regenerable via scripts/rag_query.py)
-rag_index.pkl
-
