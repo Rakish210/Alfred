@@ -18,6 +18,8 @@ desktop.ini
 *.tmp
 *.swp
 *~
+__pycache__/
+*.pyc
 
 # Sırlar ve kimlik bilgileri
 .env
