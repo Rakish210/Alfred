@@ -1,0 +1,744 @@
+"""Ağ ve gerçek e-posta olmadan çalışan kabul testleri.
+
+Gerçek PDF üzerinde ayrıştırma yapılır; indirme ve posta taşıyıcısı taklit
+edilir. Her test PASS/FAIL yazar; herhangi biri başarısızsa çıkış kodu 1 olur.
+"""
+
+from __future__ import annotations
+
+import base64
+import contextlib
+import hashlib
+import io
+import json
+import logging
+import os
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, Iterator
+
+import requests
+
+import ayristirici
+import csb
+import kalistir
+import posta
+
+KOK = Path(__file__).resolve().parent
+PDF = Path(
+    os.environ.get(
+        "ALFRED_TEST_PDF",
+        r"C:\Users\karac\AppData\Local\Temp\opencode\csb"
+        r"\2026-Aralik-Mekanik-Birim-Fiyat-Listesi.pdf",
+    )
+)
+TMP_KOK = Path(
+    os.environ.get(
+        "ALFRED_TEST_TMP", r"C:\Users\karac\AppData\Local\Temp\opencode"
+    )
+) / "mekanik-test"
+AY = "2026-12"
+
+SONUCLAR: list[bool] = []
+
+
+def _ayarlar() -> dict[str, Any]:
+    """Testlerde kullanılacak uygulama ayarlarını okur."""
+    return json.loads((KOK / "ayarlar.json").read_text(encoding="utf-8"))
+
+
+def _hazirla(ad: str) -> Path:
+    """Test için boş bir veri dizini oluşturur."""
+    yol = TMP_KOK / ad
+    shutil.rmtree(yol, ignore_errors=True)
+    yol.mkdir(parents=True)
+    return yol
+
+
+@contextlib.contextmanager
+def _yamala(nesne: Any, ad: str, deger: Any) -> Iterator[None]:
+    """Bir modül/nesne alanını geçici olarak değiştirir."""
+    eski = getattr(nesne, ad)
+    setattr(nesne, ad, deger)
+    try:
+        yield
+    finally:
+        setattr(nesne, ad, eski)
+
+
+@contextlib.contextmanager
+def _sessiz() -> Iterator[None]:
+    """Standart çıktı ve hatayı yutar."""
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(
+        io.StringIO()
+    ):
+        yield
+
+
+def _sahte_pdf_getir(cagrilar: list[int]) -> Callable[..., dict[str, Any]]:
+    """Gerçek PDF'i hedefe kopyalayan sahte indirici üretir."""
+
+    def getir(
+        ay: str,
+        yil: int,
+        hedef_yol: Path,
+        ayarlar: dict[str, Any],
+        test_bayt: int | None = None,
+    ) -> dict[str, Any]:
+        cagrilar.append(1)
+        hedef_yol.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(PDF, hedef_yol)
+        veri = hedef_yol.read_bytes()
+        return {
+            "yol": str(hedef_yol),
+            "kaynak_url": "https://test/ornek.pdf",
+            "pdf_secim": "metin",
+            "boyut": len(veri),
+            "sayfa_sayisi": 134,
+            "sha256": hashlib.sha256(veri).hexdigest(),
+        }
+
+    return getir
+
+
+class _PostaSirasi:
+    """Her çağrıda sıradaki başarı senaryosunu uygulayan sahte posta."""
+
+    def __init__(self, senaryolar: list[dict[str, bool]]) -> None:
+        self.senaryolar = senaryolar
+        self.cagrilar: list[list[str]] = []
+
+    def __call__(
+        self,
+        ayarlar: dict[str, Any],
+        ay: str,
+        yil: int,
+        pdf_yolu: Path,
+        json_yolu: Path,
+        hedef_alicilar: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        alicilar = hedef_alicilar if hedef_alicilar is not None else ayarlar["alici"]
+        self.cagrilar.append([alici["eposta"] for alici in alicilar])
+        durum = self.senaryolar[min(len(self.cagrilar) - 1, len(self.senaryolar) - 1)]
+        gonderimler = []
+        for alici in alicilar:
+            basarili = durum.get(alici["eposta"], True)
+            istenen = list(alici.get("ekler", []))
+            gonderimler.append(
+                {
+                    "alici": alici["eposta"],
+                    "basarili": basarili,
+                    "message_id": f"msg-{alici['eposta']}" if basarili else None,
+                    "message_ids": [f"msg-{alici['eposta']}"] if basarili else [],
+                    "ekler": istenen if basarili else [],
+                    "hata": None if basarili else "simule hata",
+                }
+            )
+        return {
+            "basarili": all(g["basarili"] for g in gonderimler),
+            "gonderimler": gonderimler,
+            "uyarilar": [],
+        }
+
+
+class _PostaKayit:
+    """Gönderilen alıcı ve ek türlerini kaydeden, hepsini başarılı sayan sahte posta."""
+
+    def __init__(self) -> None:
+        self.cagrilar: list[list[dict[str, Any]]] = []
+
+    def __call__(
+        self,
+        ayarlar: dict[str, Any],
+        ay: str,
+        yil: int,
+        pdf_yolu: Path,
+        json_yolu: Path,
+        hedef_alicilar: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        alicilar = hedef_alicilar if hedef_alicilar is not None else ayarlar["alici"]
+        self.cagrilar.append(
+            [
+                {"eposta": alici["eposta"], "ekler": list(alici.get("ekler", []))}
+                for alici in alicilar
+            ]
+        )
+        gonderimler = [
+            {
+                "alici": alici["eposta"],
+                "basarili": True,
+                "message_id": f"msg-{alici['eposta']}",
+                "message_ids": [f"msg-{alici['eposta']}"],
+                "ekler": list(alici.get("ekler", [])),
+                "hata": None,
+            }
+            for alici in alicilar
+        ]
+        return {"basarili": True, "gonderimler": gonderimler, "uyarilar": []}
+
+
+def _sessiz_kayitci() -> logging.Logger:
+    """Testte çıktı üretmeyen bir logger döndürür."""
+    kayitci = logging.getLogger("test-sessiz")
+    kayitci.handlers = [logging.NullHandler()]
+    kayitci.propagate = False
+    return kayitci
+
+
+class _SahteCevap:
+    """AgentMail gönderimine benzeyen sahte HTTP yanıtı."""
+
+    status_code = 200
+    text = "ok"
+
+    def json(self) -> dict[str, str]:
+        return {"message_id": "msg-test"}
+
+
+def _yakalayan_post(
+    yakalanan: list[dict[str, Any]],
+) -> Callable[..., _SahteCevap]:
+    """Gönderilen JSON yüklerini kaydeden sahte ``Session.post`` üretir."""
+
+    def post(
+        kendisi: Any,
+        url: str,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: int | None = None,
+    ) -> _SahteCevap:
+        yakalanan.append(json or {})
+        return _SahteCevap()
+
+    return post
+
+
+def _calistir(
+    argv: list[str],
+    veri: Path,
+    pdf_getir: Callable[..., dict[str, Any]],
+    posta_gonder: Callable[..., dict[str, Any]] | None = None,
+) -> int:
+    """Kalistir ana akışını sahte taşıyıcılarla çalıştırır."""
+    os.environ["ALFRED_VERI"] = str(veri)
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    with _yamala(kalistir.csb, "pdf_getir", pdf_getir):
+        if posta_gonder is None:
+            with _sessiz():
+                return kalistir.main(argv)
+        with _yamala(kalistir.posta, "gonder", posta_gonder):
+            with _sessiz():
+                return kalistir.main(argv)
+
+
+def _manifest(veri: Path) -> dict[str, Any]:
+    """Test veri dizinindeki manifesti okur."""
+    return json.loads(
+        (veri / f"{AY}-manifest.json").read_text(encoding="utf-8")
+    )
+
+
+def _butunluk_reddeder(bayt: bytes, basliklar: dict[str, str]) -> str:
+    """Bütünlük doğrulamasının dosyayı reddettiğini doğrular."""
+    try:
+        csb._butunluk_dogrula(bayt, basliklar, _ayarlar())
+    except csb.IndirmeHatasi as hata:
+        return str(hata)
+    raise AssertionError("Bozuk PDF kabul edildi")
+
+
+def test_01_kesik_pdf() -> tuple[bool, str]:
+    veri = _hazirla("t01")
+    tam = PDF.read_bytes()
+
+    def getir(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        mesaj = _butunluk_reddeder(
+            tam[:335000], {"Content-Length": str(len(tam))}
+        )
+        raise csb.IndirmeHatasi(mesaj)
+
+    kod = _calistir(["--ay", AY, "--kuru", "--zorla"], veri, getir)
+    return kod == 1, f"exit={kod}"
+
+
+def test_02_imza_bozuk() -> tuple[bool, str]:
+    veri = _hazirla("t02")
+    tam = PDF.read_bytes()
+    bozuk = b"XXXX" + tam[4:]
+
+    def getir(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        mesaj = _butunluk_reddeder(bozuk, {"Content-Length": str(len(bozuk))})
+        raise csb.IndirmeHatasi(mesaj)
+
+    kod = _calistir(["--ay", AY, "--kuru", "--zorla"], veri, getir)
+    return kod == 1, f"exit={kod}"
+
+
+def test_03_eof_yok() -> tuple[bool, str]:
+    veri = _hazirla("t03")
+    tam = PDF.read_bytes()
+    bozuk = tam[:-2000]
+
+    def getir(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        mesaj = _butunluk_reddeder(bozuk, {"Content-Length": str(len(bozuk))})
+        raise csb.IndirmeHatasi(mesaj)
+
+    kod = _calistir(["--ay", AY, "--kuru", "--zorla"], veri, getir)
+    return kod == 1, f"exit={kod}"
+
+
+def test_04_kuru_posta_yok() -> tuple[bool, str]:
+    veri = _hazirla("t04")
+    for ay in ("2026-09", "2026-10"):
+        for ek in ("mekanik-birim-fiyat.pdf", "mekanik-birim-fiyat.json", "manifest.json"):
+            (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
+
+    indirmeler: list[int] = []
+    sahte_posta = _PostaSirasi([{}])
+    kod = _calistir(
+        ["--ay", AY, "--kuru", "--zorla"], veri, _sahte_pdf_getir(indirmeler), sahte_posta
+    )
+    manifest = _manifest(veri)
+    eski_duruyor = (veri / "2026-09-manifest.json").exists()
+    kosul = (
+        kod == 0
+        and manifest["posta"]["gonderildi"] is False
+        and manifest["kuru"] is True
+        and len(indirmeler) == 1
+        and sahte_posta.cagrilar == []
+        and eski_duruyor
+    )
+    return kosul, (
+        f"exit={kod} gonderildi={manifest['posta']['gonderildi']} "
+        f"kuru={manifest['kuru']} indirme={len(indirmeler)} "
+        f"posta_cagri={len(sahte_posta.cagrilar)} eski_dosya={eski_duruyor}"
+    )
+
+
+def test_05_ikinci_kuru_indirmez() -> tuple[bool, str]:
+    veri = _hazirla("t05")
+    indirmeler: list[int] = []
+    sahte_posta = _PostaSirasi([{}])
+    getir = _sahte_pdf_getir(indirmeler)
+    _calistir(["--ay", AY, "--kuru", "--zorla"], veri, getir, sahte_posta)
+    kod = _calistir(["--ay", AY, "--kuru"], veri, getir, sahte_posta)
+    kosul = kod == 0 and len(indirmeler) == 1 and sahte_posta.cagrilar == []
+    return kosul, (
+        f"exit={kod} indirme={len(indirmeler)} posta_cagri={len(sahte_posta.cagrilar)}"
+    )
+
+
+def test_06_posta_hatasi() -> tuple[bool, str]:
+    veri = _hazirla("t06")
+    indirmeler: list[int] = []
+    sahte_posta = _PostaSirasi(
+        [
+            {
+                "melih-karaca@hotmail.com": True,
+                "ayhanarslanselfbox@gmail.com": False,
+                "egthakan@hotmail.com": False,
+            }
+        ]
+    )
+    kod = _calistir(
+        ["--ay", AY, "--zorla"], veri, _sahte_pdf_getir(indirmeler), sahte_posta
+    )
+    manifest = _manifest(veri)
+    durum = manifest["posta"]["alici_durumu"]
+    kosul = (
+        kod == 5
+        and manifest["posta"]["gonderildi"] is False
+        and durum["melih-karaca@hotmail.com"]["basarili"] is True
+        and durum["ayhanarslanselfbox@gmail.com"]["basarili"] is False
+    )
+    return kosul, (
+        f"exit={kod} gonderildi={manifest['posta']['gonderildi']} "
+        f"melih={durum['melih-karaca@hotmail.com']['basarili']} "
+        f"ayhan={durum['ayhanarslanselfbox@gmail.com']['basarili']}"
+    )
+
+
+def test_07_yalniz_basarisiza() -> tuple[bool, str]:
+    veri = _hazirla("t07")
+    indirmeler: list[int] = []
+    sahte_posta = _PostaSirasi(
+        [
+            {
+                "melih-karaca@hotmail.com": True,
+                "ayhanarslanselfbox@gmail.com": False,
+                "egthakan@hotmail.com": False,
+            },
+            {},
+        ]
+    )
+    getir = _sahte_pdf_getir(indirmeler)
+    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta)
+    kod = _calistir(["--ay", AY], veri, getir, sahte_posta)
+    hedef = sahte_posta.cagrilar[1] if len(sahte_posta.cagrilar) > 1 else []
+    kosul = (
+        kod == 0
+        and len(indirmeler) == 1
+        and hedef == [
+            "ayhanarslanselfbox@gmail.com",
+            "egthakan@hotmail.com",
+        ]
+    )
+    return kosul, f"exit={kod} indirme={len(indirmeler)} hedef={hedef}"
+
+
+def test_08_tamam_idempotent() -> tuple[bool, str]:
+    veri = _hazirla("t08")
+    indirmeler: list[int] = []
+    sahte_posta = _PostaSirasi(
+        [
+            {
+                "melih-karaca@hotmail.com": True,
+                "ayhanarslanselfbox@gmail.com": False,
+                "egthakan@hotmail.com": False,
+            },
+            {},
+        ]
+    )
+    getir = _sahte_pdf_getir(indirmeler)
+    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta)
+    _calistir(["--ay", AY], veri, getir, sahte_posta)
+    manifest = _manifest(veri)
+    cagri_sayisi = len(sahte_posta.cagrilar)
+    kod = _calistir(["--ay", AY], veri, getir, sahte_posta)
+    kosul = (
+        kod == 0
+        and manifest["posta"]["gonderildi"] is True
+        and len(indirmeler) == 1
+        and len(sahte_posta.cagrilar) == cagri_sayisi
+    )
+    return kosul, (
+        f"exit={kod} gonderildi={manifest['posta']['gonderildi']} "
+        f"indirme={len(indirmeler)} ek_posta={len(sahte_posta.cagrilar) - cagri_sayisi}"
+    )
+
+
+def test_09_ekler_ve_govde() -> tuple[bool, str]:
+    veri = _hazirla("t09")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    json_yolu = veri / "buyuk.json"
+    json_yolu.write_text("x" * 1_500_000, encoding="utf-8")
+    yakalanan: list[dict[str, Any]] = []
+
+    class SahteCevap:
+        status_code = 200
+        text = "ok"
+
+        def json(self) -> dict[str, str]:
+            return {"message_id": "msg-test"}
+
+    def sahte_post(
+        kendisi: Any,
+        url: str,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: int | None = None,
+    ) -> SahteCevap:
+        yakalanan.append(json or {})
+        return SahteCevap()
+
+    ayarlar = _ayarlar()
+    with _yamala(requests.Session, "post", sahte_post):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, PDF, json_yolu)
+
+    beklenen_govde = (
+        "Merhaba,\n\nAralık 2026 mekanik tesisat birim fiyat listesi "
+        "ekte bilgilerinize sunulmuştur."
+    )
+    konular = [y["subject"] for y in yakalanan]
+    melih = sonuc["gonderimler"][0]
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 4
+        and konular[0].endswith("(PDF)")
+        and konular[1].endswith("(JSON)")
+        and all(k.endswith("(PDF)") for k in konular[2:])
+        and all(len(y["attachments"]) == 1 for y in yakalanan)
+        and melih["ekler"] == ["pdf", "json"]
+        and len(melih["message_ids"]) == 2
+        and melih["message_id"] == melih["message_ids"][0]
+        and all(y["text"] == beklenen_govde for y in yakalanan)
+        and all("Saygı" not in y["text"] for y in yakalanan)
+        and all(
+            base64.b64decode(ek["content"]) for y in yakalanan for ek in y["attachments"]
+        )
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} konular={[k[k.rfind('('):] for k in konular]} "
+        f"melih_ek={melih['ekler']} melih_id={len(melih['message_ids'])}"
+    )
+
+
+def test_10_rolling() -> tuple[bool, str]:
+    veri = _hazirla("t10")
+    aylar = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
+    for ay in aylar:
+        for ek in ("mekanik-birim-fiyat.pdf", "mekanik-birim-fiyat.json", "manifest.json"):
+            (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
+    kalistir._eski_aylari_temizle(veri, _ayarlar(), logging.getLogger("test"))
+    kalan = sorted(
+        {
+            p.name[:7]
+            for p in veri.iterdir()
+            if p.name.endswith("-manifest.json")
+        }
+    )
+    kosul = kalan == ["2026-10", "2026-11", "2026-12"]
+    return kosul, f"kalan={kalan}"
+
+
+def test_11_yayin_yok() -> tuple[bool, str]:
+    veri = _hazirla("t11")
+    os.environ["ALFRED_VERI"] = str(veri)
+
+    def getir(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        raise csb.YayinlanmamisHata("test")
+
+    class Gun4(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return datetime(2026, 12, 4, 10, 0, tzinfo=tz)
+
+    class Gun5(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return datetime(2026, 12, 5, 10, 0, tzinfo=tz)
+
+    kod3 = kod4 = -1
+    with _yamala(kalistir.csb, "pdf_getir", getir):
+        with _yamala(kalistir, "datetime", Gun4):
+            with _sessiz():
+                kod3 = kalistir.main(["--ay", AY, "--kuru", "--zorla"])
+        with _yamala(kalistir, "datetime", Gun5):
+            with _sessiz():
+                kod4 = kalistir.main(["--ay", AY, "--kuru", "--zorla"])
+    kosul = kod3 == 3 and kod4 == 4
+    return kosul, f"gun4={kod3} gun5={kod4}"
+
+
+def test_12_eksik_poz_metrigi() -> tuple[bool, str]:
+    ayarlar = _ayarlar()
+    sonuc = ayristirici.ayristir(PDF, ayarlar)
+    dogrulama = ayristirici.dogrula(sonuc["kayitlar"], PDF, ayarlar)
+    kosul = (
+        dogrulama["eksik_pozlar"] == 0
+        and dogrulama["ham_fark"] == 26
+        and dogrulama["gercek_eksik"] == []
+    )
+    return kosul, (
+        f"eksik={dogrulama['eksik_pozlar']} ham_fark={dogrulama['ham_fark']} "
+        f"gercek_eksik={len(dogrulama['gercek_eksik'])}"
+    )
+
+
+def test_13_pdf_linki_secimi() -> tuple[bool, str]:
+    taban = "https://ornek/"
+    metin_html = (
+        '<a href="/birim.pdf">MEKANİK BİRİM FİYAT LİSTELERİ</a>'
+        '<a href="/rayic.pdf">MEKANİK RAYİÇ LİSTELERİ</a>'
+    )
+    href_html = '<a href="/MAKINE-BIRIM-FIYAT.pdf">indir</a>'
+    tek_html = '<a href="/tek.pdf">belge</a>'
+    bos_html = "<p>pdf yok</p>"
+
+    metin = csb.pdf_linki_bul(metin_html, taban)
+    href = csb.pdf_linki_bul(href_html, taban)
+    tek = csb.pdf_linki_bul(tek_html, taban)
+    try:
+        csb.pdf_linki_bul(bos_html, taban)
+        bos_hata = False
+    except csb.YayinlanmamisHata:
+        bos_hata = True
+
+    kosul = (
+        metin == (taban + "birim.pdf", "metin")
+        and href == (taban + "MAKINE-BIRIM-FIYAT.pdf", "href")
+        and tek == (taban + "tek.pdf", "tek-pdf")
+        and bos_hata
+    )
+    return kosul, f"metin={metin[1]} href={href[1]} tek={tek[1]} bos_hata={bos_hata}"
+
+
+def test_14_kucuk_tek_mail() -> tuple[bool, str]:
+    veri = _hazirla("t14")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "kucuk.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    yakalanan: list[dict[str, Any]] = []
+    ayarlar = _ayarlar()
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js)
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 3
+        and yakalanan[0]["subject"].endswith("(PDF + JSON)")
+        and len(yakalanan[0]["attachments"]) == 2
+        and all(len(y["attachments"]) == 1 for y in yakalanan[1:])
+        and all(y["subject"].endswith("(PDF)") for y in yakalanan[1:])
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} sef_ek={len(yakalanan[0]['attachments'])} "
+        f"diger_ek={[len(y['attachments']) for y in yakalanan[1:]]}"
+    )
+
+
+def test_15_eksik_json_tekrar() -> tuple[bool, str]:
+    veri = _hazirla("t15")
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    _calistir(["--ay", AY, "--zorla"], veri, getir, _PostaSirasi([{}]))
+
+    yol = veri / f"{AY}-manifest.json"
+    manifest = json.loads(yol.read_text(encoding="utf-8"))
+    sef = manifest["posta"]["alici_durumu"]["melih-karaca@hotmail.com"]
+    sef["ekler"] = ["pdf"]
+    sef["basarili"] = False
+    sef["message_id"] = "msg-pdf"
+    sef["message_ids"] = ["msg-pdf"]
+    manifest["posta"]["gonderildi"] = False
+    manifest["posta"]["zaman"] = None
+    yol.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    kayit = _PostaKayit()
+    kod = _calistir(["--ay", AY], veri, getir, kayit)
+    hedef = kayit.cagrilar[0] if kayit.cagrilar else []
+    guncel = _manifest(veri)
+    sef_guncel = guncel["posta"]["alici_durumu"]["melih-karaca@hotmail.com"]
+    kosul = (
+        kod == 0
+        and len(kayit.cagrilar) == 1
+        and hedef == [{"eposta": "melih-karaca@hotmail.com", "ekler": ["json"]}]
+        and sef_guncel["ekler"] == ["pdf", "json"]
+        and sef_guncel["basarili"] is True
+        and guncel["posta"]["gonderildi"] is True
+        and len(indirmeler) == 1
+    )
+    return kosul, (
+        f"exit={kod} cagri={len(kayit.cagrilar)} hedef={hedef} "
+        f"sef_ek={sef_guncel['ekler']} gonderildi={guncel['posta']['gonderildi']} "
+        f"indirme={len(indirmeler)}"
+    )
+
+
+def test_16_tek_ek_limiti() -> tuple[bool, str]:
+    veri = _hazirla("t16")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "buyuk.pdf"
+    pdf.write_bytes(b"x" * 7_000_000)
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    yakalanan: list[dict[str, Any]] = []
+    ayarlar = _ayarlar()
+    sef = [ayarlar["alici"][0]]
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, hedef_alicilar=sef)
+        kod, _ = kalistir._posta_dene(
+            ayarlar, "Aralık", 2026, pdf, js, sef, _sessiz_kayitci()
+        )
+    gonderim = sonuc["gonderimler"][0]
+    hata = gonderim["hata"] or ""
+    kosul = (
+        sonuc["basarili"] is False
+        and kod == 5
+        and len(yakalanan) == 2
+        and all(y["subject"].endswith("(JSON)") for y in yakalanan)
+        and gonderim["ekler"] == ["json"]
+        and "PDF tek başına" in hata
+        and "6 MB" in hata
+    )
+    return kosul, (
+        f"exit={kod} gonderim={len(yakalanan)} ekler={gonderim['ekler']} "
+        f"hata={hata!r}"
+    )
+
+
+def test_17_kuru_posta_korunur() -> tuple[bool, str]:
+    veri = _hazirla("t17")
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    sahte_posta = _PostaSirasi([{}])
+    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta)
+    onceki = _manifest(veri)["posta"]
+    tamam = onceki["gonderildi"] is True and all(
+        durum["basarili"] for durum in onceki["alici_durumu"].values()
+    )
+
+    _calistir(["--ay", AY, "--kuru", "--zorla"], veri, getir, sahte_posta)
+    kuru_manifest = _manifest(veri)
+    posta_cagri_kuru = len(sahte_posta.cagrilar)
+
+    kod = _calistir(["--ay", AY], veri, getir, sahte_posta)
+    kosul = (
+        tamam
+        and kuru_manifest["kuru"] is True
+        and kuru_manifest["posta"] == onceki
+        and len(indirmeler) == 2
+        and posta_cagri_kuru == 1
+        and kod == 0
+        and len(sahte_posta.cagrilar) == 1
+    )
+    return kosul, (
+        f"tamam={tamam} kuru={kuru_manifest['kuru']} "
+        f"posta_ayni={kuru_manifest['posta'] == onceki} "
+        f"indirme={len(indirmeler)} kuru_sonrasi_cagri={posta_cagri_kuru} "
+        f"exit={kod} toplam_cagri={len(sahte_posta.cagrilar)}"
+    )
+
+
+def _kontrol(ad: str, kosul: bool, ayrinti: str) -> None:
+    """Bir test sonucunu yazdırır ve kaydeder."""
+    SONUCLAR.append(kosul)
+    print(f"{'PASS' if kosul else 'FAIL'} - {ad} | {ayrinti}")
+
+
+def _calistir_test(ad: str, fonksiyon: Callable[[], tuple[bool, str]]) -> None:
+    """Bir testi hataya dayanıklı biçimde çalıştırır."""
+    try:
+        kosul, ayrinti = fonksiyon()
+    except Exception as hata:  # testin kendisi çökerse FAIL sayılır
+        kosul, ayrinti = False, f"{type(hata).__name__}: {hata}"
+    _kontrol(ad, kosul, ayrinti)
+
+
+def main() -> int:
+    """Tüm testleri sırayla çalıştırır."""
+    if not PDF.exists():
+        print(f"FAIL - test PDF bulunamadı: {PDF}")
+        return 1
+
+    testler = [
+        ("01 kesik PDF reddi", test_01_kesik_pdf),
+        ("02 bozuk PDF imzası", test_02_imza_bozuk),
+        ("03 %%EOF yok", test_03_eof_yok),
+        ("04 kuru posta göndermez", test_04_kuru_posta_yok),
+        ("05 ikinci kuru indirmez", test_05_ikinci_kuru_indirmez),
+        ("06 posta hatası exit 5", test_06_posta_hatasi),
+        ("07 yalnız başarısız alıcı", test_07_yalniz_basarisiza),
+        ("08 tamam idempotent", test_08_tamam_idempotent),
+        ("09 ekler ve gövde", test_09_ekler_ve_govde),
+        ("10 rolling 3 ay", test_10_rolling),
+        ("11 exit 3 ve exit 4", test_11_yayin_yok),
+        ("12 eksik poz metriği", test_12_eksik_poz_metrigi),
+        ("13 PDF link seçimi", test_13_pdf_linki_secimi),
+        ("14 küçük tek mail", test_14_kucuk_tek_mail),
+        ("15 eksik JSON tekrarı", test_15_eksik_json_tekrar),
+        ("16 tek ek limiti", test_16_tek_ek_limiti),
+        ("17 kuru posta korunur", test_17_kuru_posta_korunur),
+    ]
+    for ad, fonksiyon in testler:
+        _calistir_test(ad, fonksiyon)
+
+    print(f"\n{sum(SONUCLAR)}/{len(SONUCLAR)} PASS")
+    return 0 if all(SONUCLAR) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

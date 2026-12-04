@@ -55,6 +55,16 @@ Kural:
 - Gövde **Python** ile üretilir, JSON `ensure_ascii=True` ile gönderilir. Böylece tel üzerindeki gövde tamamen ASCII olur (`\u0131` gibi kaçış dizileri); hiçbir kodlama katmanı bozamaz.
 - Doğrulama, gönderen tarafındaki metne bakılarak yapılmaz. Giden mesaj **API'den geri okunur** ve gerçek karakterler (`ı`, `ş`, `ğ`, `ç`, `ö`, `ü`) aranır.
 
+### Ek boyutu sınırı — zorunlu
+
+AgentMail'de **tek isteğin tamamı (gövde + tüm ekler) 6 MB** ile sınırlı. Ölçüldü: 04.12.2026'da 4,69 MB PDF + 2,18 MB JSON = 6,87 MB tek mailde reddedildi.
+
+Kural:
+
+- Toplam ek boyutu 6 MB'ı aşacaksa ekler **ayrı maillere bölünür**; hiçbir ek sessizce düşürülmez.
+- Alıcı bazında hangi ek türünün teslim edildiği kaydedilir; tekrar gönderimde yalnız eksik tür gider.
+- Tek bir ek kendi başına 6 MB'ı aşıyorsa gönderim başarısız sayılır ve açık hata verilir.
+
 ## Durum
 
 Ölçüm: 04.12.2026, canlı API. Yeni organizasyon kapsamlı anahtar (`am_us_6da3f1d…`) ile.

@@ -1,0 +1,601 @@
+"""Aylık CSB mekanik tesisat birim fiyat listesini uçtan uca çalıştırır.
+
+Akış: keşif ve indirme → koordinat tabanlı ayrıştırma → doğrulama → manifest →
+e-posta. Manifest posta durumunu alıcı bazında taşır; böylece kısmi gönderim
+tekrarında yalnızca başarısız alıcılara yazılır ve indirme tekrarlanmaz.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import os
+import platform
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import ayristirici
+import csb
+import posta
+
+ISTANBUL = ZoneInfo("Europe/Istanbul")
+
+CIKIS_BASARILI = 0
+CIKIS_INDIRME_HATASI = 1
+CIKIS_YAPILANDIRMA = 2
+CIKIS_YAYINLANMAMIS = 3
+CIKIS_TEYIT_GEREKLI = 4
+CIKIS_POSTA_HATASI = 5
+
+AY_DOSYA_DESENI = re.compile(r"^(\d{4})-(\d{2})-")
+
+
+class YapilandirmaHatasi(Exception):
+    """Ayarlar veya komut satırı geçersiz olduğunda fırlatılır."""
+
+
+class _IsoFormatter(logging.Formatter):
+    """Log zaman damgalarını İstanbul saatinde ISO 8601 olarak yazar."""
+
+    def formatTime(self, kayit: logging.LogRecord, tarih_bicimi: str | None = None) -> str:
+        return datetime.fromtimestamp(kayit.created, ISTANBUL).isoformat(
+            timespec="seconds"
+        )
+
+
+def _argumanlari_ayristir(argv: list[str] | None = None) -> argparse.Namespace:
+    """Komut satırı argümanlarını okur."""
+    ayristirici_cli = argparse.ArgumentParser(
+        description="Download and email the CSB monthly mechanical unit price list."
+    )
+    ayristirici_cli.add_argument(
+        "--ay",
+        default=None,
+        help="Target month in YYYY-MM format (default: current month).",
+    )
+    ayristirici_cli.add_argument(
+        "--kuru",
+        action="store_true",
+        help="Run without sending email.",
+    )
+    ayristirici_cli.add_argument(
+        "--zorla",
+        action="store_true",
+        help="Re-download, reprocess and resend even if already completed.",
+    )
+    return ayristirici_cli.parse_args(argv)
+
+
+def _ayarlari_yukle() -> dict[str, Any]:
+    """``ayarlar.json`` dosyasını okur."""
+    yol = Path(__file__).with_name("ayarlar.json")
+    try:
+        with yol.open(encoding="utf-8") as dosya:
+            return json.load(dosya)
+    except (OSError, json.JSONDecodeError) as hata:
+        raise YapilandirmaHatasi(f"ayarlar.json okunamadı: {hata}") from hata
+
+
+def _ay_bilgisi(
+    ayarlar: dict[str, Any], ay_metni: str | None
+) -> tuple[int, int, str, str]:
+    """``YYYY-MM`` metnini yıl, ay no, Türkçe ad ve ASCII ada çevirir."""
+    if ay_metni is None:
+        simdi = datetime.now(ISTANBUL)
+        yil, ay_no = simdi.year, simdi.month
+    else:
+        eslesme = re.fullmatch(r"(\d{4})-(\d{2})", ay_metni.strip())
+        if not eslesme:
+            raise YapilandirmaHatasi(
+                f"--ay değeri YYYY-MM biçiminde olmalı: {ay_metni!r}"
+            )
+        yil, ay_no = int(eslesme.group(1)), int(eslesme.group(2))
+
+    for kayit in ayarlar["aylar"]:
+        if kayit["no"] == ay_no:
+            return yil, ay_no, kayit["ad"], kayit["ascii"]
+    raise YapilandirmaHatasi(f"Geçersiz ay numarası: {ay_no}")
+
+
+def _veri_dizini(ayarlar: dict[str, Any]) -> Path:
+    """Veri dizinini ortam değişkeni veya platform varsayılanından seçer."""
+    ortam = os.environ.get("ALFRED_VERI", "").strip()
+    if ortam:
+        return Path(ortam)
+    anahtar = "windows" if platform.system() == "Windows" else "linux"
+    return Path(ayarlar["yollar"][anahtar])
+
+
+def _gunluk_kur(yol: Path) -> logging.Logger:
+    """Dosyaya ve konsola ISO zaman damgalı log yazan logger oluşturur."""
+    kayitci = logging.getLogger("mekanik-birim-fiyat")
+    kayitci.setLevel(logging.INFO)
+    kayitci.handlers.clear()
+    bicim = _IsoFormatter("%(asctime)s %(levelname)s %(message)s")
+
+    dosya = logging.FileHandler(yol, encoding="utf-8")
+    dosya.setFormatter(bicim)
+    kayitci.addHandler(dosya)
+
+    konsol = logging.StreamHandler(sys.stdout)
+    konsol.setFormatter(bicim)
+    kayitci.addHandler(konsol)
+    return kayitci
+
+
+def _dosya_yollari(veri: Path, yil: int, ay_no: int) -> tuple[Path, Path, Path]:
+    """Ay için PDF, JSON ve manifest yollarını üretir."""
+    kok = f"{yil}-{ay_no:02d}"
+    return (
+        veri / f"{kok}-mekanik-birim-fiyat.pdf",
+        veri / f"{kok}-mekanik-birim-fiyat.json",
+        veri / f"{kok}-manifest.json",
+    )
+
+
+def _sha256(yol: Path) -> str:
+    """Bir dosyanın SHA-256 özetini döndürür."""
+    ozet = hashlib.sha256()
+    with yol.open("rb") as dosya:
+        for parca in iter(lambda: dosya.read(1 << 20), b""):
+            ozet.update(parca)
+    return ozet.hexdigest()
+
+
+def _manifest_oku(yol: Path) -> dict[str, Any] | None:
+    """Manifest dosyasını okur; yoksa veya bozuksa ``None`` döndürür."""
+    if not yol.exists():
+        return None
+    try:
+        return json.loads(yol.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _dosyalar_gecerli(
+    manifest: dict[str, Any] | None,
+    pdf_yolu: Path,
+    json_yolu: Path,
+    ayarlar: dict[str, Any],
+) -> bool:
+    """Mevcut PDF/JSON çiftinin manifest ile tutarlı olduğunu doğrular."""
+    if manifest is None or not (pdf_yolu.exists() and json_yolu.exists()):
+        return False
+    if int(manifest.get("poz_sayisi", 0)) < ayarlar["esikler"]["min_poz"]:
+        return False
+    try:
+        icerik = json.loads(json_yolu.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    if int(icerik.get("kayit_sayisi", 0)) != int(manifest.get("poz_sayisi", 0)):
+        return False
+    return manifest.get("pdf_sha256") == _sha256(pdf_yolu)
+
+
+def _bos_posta(ayarlar: dict[str, Any]) -> dict[str, Any]:
+    """Hiçbir alıcıya gönderilmemiş boş posta durumunu üretir."""
+    return {
+        "gonderildi": False,
+        "zaman": None,
+        "alici_durumu": {
+            alici["eposta"]: {
+                "basarili": False,
+                "ekler": [],
+                "message_id": None,
+                "message_ids": [],
+                "hata": None,
+            }
+            for alici in ayarlar["alici"]
+        },
+    }
+
+
+def _json_yaz(
+    json_yolu: Path,
+    ay: str,
+    yil: int,
+    pdf_bilgi: dict[str, Any],
+    sonuc: dict[str, Any],
+) -> None:
+    """Ayrıştırma sonucunu JSON dosyasına yazar."""
+    icerik = {
+        "ay": ay,
+        "yil": yil,
+        "kaynak_url": pdf_bilgi["kaynak_url"],
+        "pdf_sha256": pdf_bilgi["sha256"],
+        "kayit_sayisi": len(sonuc["kayitlar"]),
+        "kayitlar": sonuc["kayitlar"],
+    }
+    json_yolu.write_text(
+        json.dumps(icerik, ensure_ascii=True, indent=2),
+        encoding="utf-8",
+    )
+
+
+def _manifest_yaz(
+    manifest_yolu: Path,
+    pdf_bilgi: dict[str, Any],
+    dogrulama: dict[str, Any],
+    uyarilar: list[str],
+    kuru: bool,
+    posta_durumu: dict[str, Any],
+) -> None:
+    """Manifest dosyasını indirme, doğrulama ve posta durumuyla yazar."""
+    manifest = {
+        "kaynak_url": pdf_bilgi["kaynak_url"],
+        "indirme_zamani": datetime.now(ISTANBUL).isoformat(timespec="seconds"),
+        "pdf_sha256": pdf_bilgi["sha256"],
+        "pdf_boyut": pdf_bilgi["boyut"],
+        "sayfa_sayisi": pdf_bilgi["sayfa_sayisi"],
+        "poz_sayisi": dogrulama["json_toplam"],
+        "eksik_pozlar": dogrulama["eksik_pozlar"],
+        "ham_fark": dogrulama["ham_fark"],
+        "uyarilar": uyarilar,
+        "kuru": kuru,
+        "posta": posta_durumu,
+    }
+    manifest_yolu.write_text(
+        json.dumps(manifest, ensure_ascii=True, indent=2),
+        encoding="utf-8",
+    )
+
+
+def _manifest_posta_guncelle(
+    manifest_yolu: Path,
+    posta_durumu: dict[str, Any],
+    kuru: bool,
+) -> None:
+    """Mevcut manifestte yalnızca posta ve kuru alanlarını günceller."""
+    manifest = _manifest_oku(manifest_yolu)
+    if manifest is None:
+        raise YapilandirmaHatasi("Posta durumu güncellenecek manifest bulunamadı")
+    manifest["posta"] = posta_durumu
+    manifest["kuru"] = kuru
+    manifest_yolu.write_text(
+        json.dumps(manifest, ensure_ascii=True, indent=2),
+        encoding="utf-8",
+    )
+
+
+def _ay_gruplari(veri: Path) -> dict[tuple[int, int], list[Path]]:
+    """Veri dizinindeki ay dosyalarını (yıl, ay) anahtarıyla gruplar."""
+    gruplar: dict[tuple[int, int], list[Path]] = {}
+    for desen in ("*-mekanik-birim-fiyat.pdf", "*-mekanik-birim-fiyat.json", "*-manifest.json"):
+        for yol in veri.glob(desen):
+            eslesme = AY_DOSYA_DESENI.match(yol.name)
+            if eslesme:
+                anahtar = (int(eslesme.group(1)), int(eslesme.group(2)))
+                gruplar.setdefault(anahtar, []).append(yol)
+    return gruplar
+
+
+def _eski_aylari_temizle(veri: Path, ayarlar: dict[str, Any], kayitci: logging.Logger) -> None:
+    """En yeni ``rolling_ay`` ay dışındaki PDF/JSON/manifest dosyalarını siler."""
+    gruplar = _ay_gruplari(veri)
+    anahtarlar = sorted(gruplar)
+    sinir = ayarlar["esikler"]["rolling_ay"]
+    for anahtar in anahtarlar[:-sinir] if len(anahtarlar) > sinir else []:
+        for yol in gruplar[anahtar]:
+            yol.unlink(missing_ok=True)
+            kayitci.info("Eski dosya silindi: %s", yol.name)
+
+
+def _indir(
+    ay: str,
+    yil: int,
+    pdf_yolu: Path,
+    ayarlar: dict[str, Any],
+    kayitci: logging.Logger,
+) -> dict[str, Any] | int:
+    """PDF'i indirir; hata durumunda çıkış kodunu döndürür."""
+    try:
+        return csb.pdf_getir(ay, yil, pdf_yolu, ayarlar)
+    except csb.YayinlanmamisHata as hata:
+        kayitci.warning("Liste henüz yayınlanmamış: %s", hata)
+        if datetime.now(ISTANBUL).day >= 5:
+            kayitci.error(
+                "ALFRED_TEYIT_GEREKLI: ayın 5'i geçtiği halde liste bulunamadı"
+            )
+            return CIKIS_TEYIT_GEREKLI
+        return CIKIS_YAYINLANMAMIS
+    except csb.IndirmeHatasi as hata:
+        kayitci.error("İndirme hatası: %s", hata)
+        return CIKIS_INDIRME_HATASI
+
+
+def _ayristir_ve_dogrula(
+    pdf_yolu: Path,
+    ayarlar: dict[str, Any],
+    kayitci: logging.Logger,
+) -> tuple[dict[str, Any], dict[str, Any]] | int:
+    """PDF'i ayrıştırır ve doğrular; hata durumunda çıkış kodunu döndürür."""
+    try:
+        sonuc = ayristirici.ayristir(pdf_yolu, ayarlar)
+        dogrulama = ayristirici.dogrula(sonuc["kayitlar"], pdf_yolu, ayarlar)
+    except (ayristirici.AyristirmaHatasi, RuntimeError, ValueError) as hata:
+        kayitci.error("Ayrıştırma hatası: %s", hata)
+        return CIKIS_INDIRME_HATASI
+
+    for uyari in sonuc["uyarilar"] + dogrulama["uyarilar"]:
+        kayitci.warning(uyari)
+    kayitci.info(
+        "Ayrıştırma: %d kayıt (%d türetilmiş), %d bölüm, %d boş fiyat, "
+        "%d düşük fiyat, tablo farkı %d, ham fark %d",
+        dogrulama["json_toplam"],
+        dogrulama["json_turetilmis"],
+        dogrulama["bolum_sayisi"],
+        dogrulama["bos_fiyat"],
+        dogrulama["dusuk_fiyat"],
+        dogrulama["eksik_pozlar"],
+        dogrulama["ham_fark"],
+    )
+    if not dogrulama["basarili"]:
+        kayitci.error(
+            "Doğrulama başarısız: tablo farkı %d, gerçek eksik %d, kayıt %d",
+            dogrulama["eksik_pozlar"],
+            len(dogrulama["gercek_eksik"]),
+            dogrulama["json_toplam"],
+        )
+        return CIKIS_INDIRME_HATASI
+    return sonuc, dogrulama
+
+
+def _bekleyen_alicilar(
+    posta_durumu: dict[str, Any], ayarlar: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Beklenen ek türleri eksik olan alıcıları eksik türlerle döndürür.
+
+    Her alıcı kopyası yalnızca henüz teslim edilmemiş ek türlerini taşır;
+    böylece kısmi tekrar çalışmasında önceden gönderilmiş ekler yeniden
+    gönderilmez.
+    """
+    durum = posta_durumu.get("alici_durumu", {})
+    bekleyen: list[dict[str, Any]] = []
+    for alici in ayarlar["alici"]:
+        teslim = set(durum.get(alici["eposta"], {}).get("ekler") or [])
+        eksik = [tur for tur in alici.get("ekler", []) if tur not in teslim]
+        if eksik:
+            bekleyen.append({**alici, "ekler": eksik})
+    return bekleyen
+
+
+def _posta_durumunu_birlestir(
+    posta_durumu: dict[str, Any],
+    sonuc: dict[str, Any],
+    ayarlar: dict[str, Any],
+) -> dict[str, Any]:
+    """Gönderim sonucunu alıcı bazında mevcut posta durumuna işler.
+
+    Teslim edilen ek türleri önceki kayıtla birleştirilir; böylece kısmi
+    yeniden gönderimde daha önce teslim edilmiş ekler manifestten düşmez.
+    """
+    alici_durumu = {
+        eposta: dict(durum)
+        for eposta, durum in posta_durumu.get("alici_durumu", {}).items()
+    }
+    beklenen = {
+        alici["eposta"]: alici.get("ekler", []) for alici in ayarlar["alici"]
+    }
+
+    for gonderim in sonuc["gonderimler"]:
+        eposta = gonderim["alici"]
+        onceki = alici_durumu.get(eposta, {})
+        onceki_ekler = list(onceki.get("ekler") or [])
+        teslim = onceki_ekler + [
+            tur for tur in gonderim.get("ekler", []) if tur not in onceki_ekler
+        ]
+        mesaj_idleri = list(onceki.get("message_ids") or [])
+        mesaj_idleri.extend(gonderim.get("message_ids") or [])
+        alici_durumu[eposta] = {
+            "basarili": all(tur in teslim for tur in beklenen.get(eposta, [])),
+            "ekler": teslim,
+            "message_id": mesaj_idleri[0] if mesaj_idleri else None,
+            "message_ids": mesaj_idleri,
+            "hata": gonderim.get("hata"),
+        }
+
+    gonderildi = all(
+        alici_durumu.get(alici["eposta"], {}).get("basarili")
+        for alici in ayarlar["alici"]
+    )
+    return {
+        "gonderildi": gonderildi,
+        "zaman": (
+            datetime.now(ISTANBUL).isoformat(timespec="seconds")
+            if gonderildi
+            else None
+        ),
+        "alici_durumu": alici_durumu,
+    }
+
+
+def _posta_dene(
+    ayarlar: dict[str, Any],
+    ay: str,
+    yil: int,
+    pdf_yolu: Path,
+    json_yolu: Path,
+    alicilar: list[dict[str, Any]],
+    kayitci: logging.Logger,
+) -> tuple[int, dict[str, Any] | None]:
+    """E-postayı dener; çıkış kodu ve varsa gönderim sonucunu döndürür."""
+    degisken = ayarlar["posta"]["api_key_env"]
+    if not os.environ.get(degisken, "").strip():
+        kayitci.error("%s tanımlı değil; e-posta gönderilemedi", degisken)
+        return CIKIS_YAPILANDIRMA, None
+
+    try:
+        sonuc = posta.gonder(
+            ayarlar, ay, yil, pdf_yolu, json_yolu, hedef_alicilar=alicilar
+        )
+    except posta.PostaHatasi as hata:
+        kayitci.error("Posta hatası: %s", hata)
+        return CIKIS_POSTA_HATASI, None
+
+    for uyari in sonuc["uyarilar"]:
+        kayitci.warning(uyari)
+    for gonderim in sonuc["gonderimler"]:
+        if gonderim["basarili"]:
+            kayitci.info(
+                "Posta gönderildi: %s message_ids=%s ekler=%s",
+                gonderim["alici"],
+                ",".join(gonderim.get("message_ids") or []),
+                ",".join(gonderim["ekler"]),
+            )
+        else:
+            kayitci.error(
+                "Posta başarısız: %s hata=%s", gonderim["alici"], gonderim["hata"]
+            )
+    return (CIKIS_BASARILI if sonuc["basarili"] else CIKIS_POSTA_HATASI), sonuc
+
+
+def _posta_asamasi(
+    ayarlar: dict[str, Any],
+    ay: str,
+    yil: int,
+    pdf_yolu: Path,
+    json_yolu: Path,
+    manifest_yolu: Path,
+    manifest: dict[str, Any],
+    kayitci: logging.Logger,
+) -> int:
+    """Bekleyen alıcılara gönderir ve manifestteki posta durumunu günceller."""
+    posta_durumu = manifest.get("posta") or _bos_posta(ayarlar)
+    bekleyen = _bekleyen_alicilar(posta_durumu, ayarlar)
+
+    if not bekleyen:
+        if not posta_durumu.get("gonderildi"):
+            posta_durumu = _posta_durumunu_birlestir(
+                posta_durumu, {"gonderimler": []}, ayarlar
+            )
+            _manifest_posta_guncelle(manifest_yolu, posta_durumu, kuru=False)
+        kayitci.info("Tüm alıcılara posta daha önce gönderilmiş")
+        return CIKIS_BASARILI
+
+    kayitci.info(
+        "Posta gönderilecek alıcılar: %s",
+        ", ".join(alici["eposta"] for alici in bekleyen),
+    )
+    kod, sonuc = _posta_dene(
+        ayarlar, ay, yil, pdf_yolu, json_yolu, bekleyen, kayitci
+    )
+    if sonuc is None:
+        return kod
+
+    posta_durumu = _posta_durumunu_birlestir(posta_durumu, sonuc, ayarlar)
+    _manifest_posta_guncelle(manifest_yolu, posta_durumu, kuru=False)
+    if kod == CIKIS_BASARILI:
+        kayitci.info("Çalışma tamamlandı")
+    return kod
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Komut satırı giriş noktası; çıkış kodunu döndürür."""
+    argumanlar = _argumanlari_ayristir(argv)
+    try:
+        ayarlar = _ayarlari_yukle()
+        yil, ay_no, ay, _ = _ay_bilgisi(ayarlar, argumanlar.ay)
+    except YapilandirmaHatasi as hata:
+        print(f"Yapılandırma hatası: {hata}", file=sys.stderr)
+        return CIKIS_YAPILANDIRMA
+
+    veri = _veri_dizini(ayarlar)
+    veri.mkdir(parents=True, exist_ok=True)
+    log_yolu = veri / ayarlar["yollar"]["log_alt"] / f"mekanik-{yil}-{ay_no:02d}.log"
+    log_yolu.parent.mkdir(parents=True, exist_ok=True)
+    kayitci = _gunluk_kur(log_yolu)
+    kayitci.info(
+        "Çalışma başladı: %s %d (kuru=%s, zorla=%s)",
+        ay,
+        yil,
+        argumanlar.kuru,
+        argumanlar.zorla,
+    )
+
+    pdf_yolu, json_yolu, manifest_yolu = _dosya_yollari(veri, yil, ay_no)
+    manifest = _manifest_oku(manifest_yolu)
+
+    if not argumanlar.zorla and _dosyalar_gecerli(
+        manifest, pdf_yolu, json_yolu, ayarlar
+    ):
+        if manifest.get("posta", {}).get("gonderildi"):
+            kayitci.info("Bu ay zaten tamamlanmış; yeniden işlem yapılmadı")
+            return CIKIS_BASARILI
+        if argumanlar.kuru:
+            kayitci.info("Dosyalar hazır; kuru modda gönderim yapılmadı")
+            return CIKIS_BASARILI
+        kayitci.info("Dosyalar hazır; yalnızca bekleyen posta gönderilecek")
+        return _posta_asamasi(
+            ayarlar,
+            ay,
+            yil,
+            pdf_yolu,
+            json_yolu,
+            manifest_yolu,
+            manifest,
+            kayitci,
+        )
+
+    pdf_bilgi = _indir(ay, yil, pdf_yolu, ayarlar, kayitci)
+    if isinstance(pdf_bilgi, int):
+        return pdf_bilgi
+    kayitci.info(
+        "PDF indirildi: %d bayt, %d sayfa, sha256=%s",
+        pdf_bilgi["boyut"],
+        pdf_bilgi["sayfa_sayisi"],
+        pdf_bilgi["sha256"],
+    )
+    kayitci.info(
+        "PDF seçimi: %s (%s)",
+        pdf_bilgi.get("pdf_secim", "bilinmiyor"),
+        pdf_bilgi["kaynak_url"],
+    )
+
+    sonuc = _ayristir_ve_dogrula(pdf_yolu, ayarlar, kayitci)
+    if isinstance(sonuc, int):
+        return sonuc
+    ayristirma, dogrulama = sonuc
+
+    _json_yaz(json_yolu, ay, yil, pdf_bilgi, ayristirma)
+    uyarilar = ayristirma["uyarilar"] + dogrulama["uyarilar"]
+    if argumanlar.kuru and manifest and manifest.get("posta"):
+        posta_durumu = manifest["posta"]
+        kayitci.info("Kuru çalışma: mevcut posta kaydı korunuyor")
+    else:
+        posta_durumu = _bos_posta(ayarlar)
+    _manifest_yaz(
+        manifest_yolu,
+        pdf_bilgi,
+        dogrulama,
+        uyarilar,
+        argumanlar.kuru,
+        posta_durumu,
+    )
+    kayitci.info("JSON ve manifest yazıldı: %s", json_yolu.name)
+
+    if argumanlar.kuru:
+        kayitci.info("Kuru çalışma: e-posta gönderilmedi")
+        return CIKIS_BASARILI
+
+    _eski_aylari_temizle(veri, ayarlar, kayitci)
+    guncel = _manifest_oku(manifest_yolu) or {}
+    return _posta_asamasi(
+        ayarlar,
+        ay,
+        yil,
+        pdf_yolu,
+        json_yolu,
+        manifest_yolu,
+        guncel,
+        kayitci,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,137 @@
+# Mekanik Birim Fiyat
+
+CSB Yapı İşleri Genel Müdürlüğü'nün aylık **makine tesisat birim fiyat listesi** PDF'ini
+indirir, koordinat tabanlı olarak JSON'a çevirir, doğrular ve AgentMail üzerinden
+alıcılara e-posta ile gönderir.
+
+Tarayıcı, Playwright veya LLM kullanılmaz; akış tamamen HTTP ve PyMuPDF tabanlıdır.
+
+## Gereksinimler
+
+- Python 3.11+
+- `pymupdf`, `requests`
+
+```powershell
+pip install pymupdf requests
+```
+
+## Yapılandırma
+
+- `ayarlar.json` — kaynak URL'ler, alıcılar, eşikler, veri yolları.
+- `AGENTMAIL_API_KEY` — e-posta gönderimi için ortam değişkeni. Kodda tutulmaz.
+- `ALFRED_VERI` — isteğe bağlı; veri dizinini geçersiz kılar.
+
+Veri dizini varsayılanları:
+
+| Platform | Yol |
+|---|---|
+| Windows | `C:\Alfred\veri\mekanik-birim-fiyat` |
+| Linux | `/srv/alfred/veri/mekanik-birim-fiyat` |
+
+## Kullanım
+
+```powershell
+# İçinde bulunulan ay, e-posta göndererek
+python kalistir.py
+
+# Belirli ay, e-posta göndermeden
+python kalistir.py --ay 2026-12 --kuru
+
+# Daha önce tamamlanmış ayı yeniden işle
+python kalistir.py --ay 2026-12 --zorla
+```
+
+### Çıkış kodları
+
+| Kod | Anlam |
+|---|---|
+| 0 | Başarılı veya ay zaten tamamlanmış |
+| 1 | İndirme, ayrıştırma veya doğrulama hatası |
+| 2 | Yapılandırma hatası (ayarlar, `--ay`, API anahtarı) |
+| 3 | Liste henüz yayınlanmamış (ayın 5'inden önce) |
+| 4 | Ayın 5'i geçti, liste hâlâ yok — `ALFRED_TEYIT_GEREKLI` loglanır |
+| 5 | E-posta kısmen veya tamamen gönderilemedi |
+
+## Üretilen dosyalar
+
+Veri dizininde, ay başına:
+
+- `YYYY-MM-mekanik-birim-fiyat.pdf` — indirilen ve bütünlüğü doğrulanmış PDF
+- `YYYY-MM-mekanik-birim-fiyat.json` — ayrıştırılmış kayıtlar
+- `YYYY-MM-manifest.json` — kaynak URL, indirme zamanı, SHA-256, poz sayısı,
+  `eksik_pozlar`, `ham_fark`, uyarılar ve alıcı bazında `posta` durumu
+- `log/mekanik-YYYY-MM.log` — ISO 8601 zaman damgalı çalışma günlüğü
+
+Normal çalışmada yalnızca en yeni 3 ayın dosyaları tutulur; daha eskiler
+otomatik silinir. `--kuru` çalışması eski ayları silmez.
+
+## Akış
+
+1. **Keşif:** Index sayfasındaki erişim beyanı (`csb_csrf_token`) kabul edilir,
+   ay sayfası ve mekanik birim fiyat PDF bağlantısı bulunur. PDF seçimi sırayla
+   link metni, href ve tek PDF kuralıyla yapılır; seçim kuralı loga yazılır.
+2. **İndirme:** PDF, TLS doğrulaması kapalı ve tarayıcı UA'sı ile indirilir.
+   `Content-Length`, `%PDF-` imzası, `%%EOF`, PyMuPDF sayfa sayısı ve minimum
+   boyut doğrulanır; 3 deneme yapılır.
+3. **Ayrıştırma:** Sütun sınırları belgedeki kelime izdüşümünden türetilir;
+   satırlar y toleransıyla gruplanır. Poz, tanım, birim, birim fiyat ve montaj
+   bedeli çıkarılır. Dipnot kurallarından türetilen pozlar (`turetilmis: true`)
+   ayrıca eklenir.
+4. **Doğrulama:** Tablo satırı farkı (`eksik_pozlar`) ve ham metin farkı
+   (`ham_fark`) ayrı raporlanır. Dipnotlardaki `BFT ...` referansları eksik poz
+   sayılmaz. Boş fiyat, fiyatı okunamayan kayıt ve bölüm sayısı denetlenir.
+5. **Posta:** Şef'e PDF + JSON, diğer alıcılara yalnız PDF gönderilir. İstek
+   toplamı (gövde + eklerin ham boyutu) 6 MB sınırını aşarsa ek türleri ayrı
+   e-postalara bölünür; hiçbir tür sessizce düşürülmez.
+
+## Posta boyut sınırı
+
+AgentMail tek istekte gövde ve tüm eklerin ham içeriği toplamına 6 MB sınırı
+koyar (`ayarlar.json` → `posta.maks_toplam_bayt`). Gönderim öncesi
+`ek boyutları + gövde` hesaplanır:
+
+- Toplam sınır içindeyse tek e-posta gider; konu `(PDF + JSON)` olur.
+- Toplam sınırı aşarsa her ek türü ayrı e-posta olur; konular `(PDF)` ve
+  `(JSON)` olur. Böylece JSON asla düşürülmez.
+- Tek bir ek kendi başına sınırı aşıyorsa yalnız o tür için net hata üretilir
+  (`PDF tek başına 6 MB sınırını aşıyor`); diğer tür yine gönderilir ve çalışma
+  çıkış kodu 5 döner.
+
+## Posta durumu ve tekrar çalıştırma
+
+Manifest, her alıcı için `basarili`, `ekler` (teslim edilen türler),
+`message_ids` ve `hata` alanlarını taşır. Davranış:
+
+- `posta.gonderildi == true` ve dosyalar geçerliyse çalışma hiçbir iş yapmadan
+  çıkış kodu 0 döner.
+- Dosyalar geçerli ama posta eksikse **yeniden indirme ve ayrıştırma yapılmaz**;
+  yalnızca eksik ek türleri olan alıcılara, yalnız eksik türler gönderilir.
+  Örneğin Şef'e PDF gitmiş JSON gitmemişse ikinci çalışma yalnız Şef'e JSON
+  yollar; PDF tekrar gönderilmez.
+- `--kuru` gönderim yapmaz ve **mevcut posta kaydını silmez**. Manifestte
+  `kuru: true` yazar, varsa önceki `posta` bloğunu (alıcı durumları,
+  `message_ids`, `gonderildi`) olduğu gibi korur. `--kuru --zorla` yeniden
+  indirip ayrıştırır ama posta kaydını yine korur; sonraki normal çalıştırma
+  tamamlanmış ayı yeniden göndermez.
+- `--zorla` (kuru değil) bilinçli tam yeniden gönderimdir: yeniden indirir,
+  yeniden ayrıştırır, posta kaydını sıfırlar ve tüm alıcılara yeniden gönderir.
+
+## Testler
+
+```powershell
+python dogrula_testleri.py
+```
+
+Ağ ve gerçek e-posta kullanmaz; indirme ve posta taşıyıcısı taklit edilir.
+17 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
+
+Testler `ALFRED_VERI` ile geçici bir dizin kullanır; gerçek veri dizinini
+kirletmemek için ayrıca `ALFRED_TEST_TMP` ve `ALFRED_TEST_PDF` ile yollar
+değiştirilebilir.
+
+## Notlar
+
+- PDF sunucusu TLS sertifikasını doğrulamadığı için indirme `verify=False` ile
+  yapılır; bütünlük ayrıca hash ve imza kontrolleriyle sağlanır.
+- `eksik_pozlar` tablo satırı farkıdır; `ham_fark` ham metindeki fazla
+  referansları bilgi amaçlı taşır ve uyarı üretmez.
