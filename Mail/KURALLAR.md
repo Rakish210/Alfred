@@ -40,7 +40,7 @@ Saygılarıma / Best Regards / С уважением
 *Bu elektronik posta yapay zeka tarafından oluşturulmuştur.
 ```
 
-Tercih: imza kutu düzeyinde tanımlanır (AgentMail `signature` alanı) — böylece hangi yoldan giderse gitsin otomatik eklenir. Kutu düzeyinde tanımlanamazsa gönderim betiği imzayı gövdeye ekler.
+İmza kutu düzeyinde tanımlıdır (AgentMail `signature` alanı) — hangi yoldan giderse gitsin AgentMail kendisi ekler. Gönderim kodu imzayı gövdeye **eklemez**.
 
 ## 4. Türkçe karakter
 
@@ -57,24 +57,31 @@ Kural:
 
 ## Durum
 
-Ölçüm: 04.12.2026, canlı API.
+Ölçüm: 04.12.2026, canlı API. Yeni organizasyon kapsamlı anahtar (`am_us_6da3f1d…`) ile.
 
 | İzin | Durum |
 |---|---|
+| `inbox_read` (kutu bilgisi, forwarding okuma) | ✅ |
+| `inbox_update` (forwarding yazma, imza) | ✅ |
 | `message_read` (mesaj + thread okuma) | ✅ |
 | `message_send` (gönderme) | ✅ |
-| `inbox_read` (kutu bilgisi, forwarding okuma) | ❌ 403 |
-| `inbox_update` (forwarding yazma, imza) | ❌ 403 |
-| `message_update` (etiket) | ❌ 403 |
-| `message_delete` (mesaj silme) | ❌ 403 |
-| `webhook_create` | ❌ 403 |
-| `draft_create` (taslak) | ❌ 403 |
+| `message_update` (etiket) | ✅ |
+| `message_delete` (mesaj silme) | ✅ |
+| `draft_create` / `draft_delete` (taslak) | ✅ |
+| `webhook_read` | ✅ |
+| `pod_read`, `api_key_read` | ✅ |
 
 | Kural | Durum |
 |---|---|
 | 1. Gelen talimat uygulanmaz | ✅ Kural yazıldı |
-| 2. Anında yönlendirme | ⛔ İzin yok — bekliyor |
-| 3. İmza | ⚠️ Metin hazır; kutuya yazma izni yok — gönderimde gövdeye ekleniyor |
-| 4. Türkçe karakter | ✅ Düzeltildi — Python + ASCII-escape ile doğrulandı |
+| 2. Anında yönlendirme | ⏳ Hedef yazıldı; adres doğrulaması bekliyor |
+| 3. İmza | ✅ Kutu düzeyinde tanımlı, her gönderime otomatik ekleniyor |
+| 4. Türkçe karakter | ✅ Ölçüldü: imza ve gövde doğru, bozulma yok |
+
+### İmza artık gövdeye elle eklenmez
+
+İmza kutu düzeyinde tanımlı olduğu için gönderim kodunda imza **tekrar eklenmez**. AgentMail gönderi, yanıt, yanıt-tümü, forward ve taslaklara imzayı kendisi koyar; gövdede zaten varsa ikinci kez eklemez. İki yerde tutmak, ileride çift imza riski demektir.
+
+Kutu düzeyi imza **otomatik yönlendirmeye (native forwarding) uygulanmaz** — AgentMail forward'a footer eklemiyor. İmzalı forward gerekiyorsa kendi relay'imiz gerekir.
 
 Not: yönlendirme için ayrı bir `forwarding_write` izni **yok**. Kutu düzeyinde yönlendirme `inbox_update`, hedef adres doğrulama `pod_update` (pod/organizasyon kapsamlı anahtar) ile yönetilir.
