@@ -49,6 +49,22 @@ def _ayarlar() -> dict[str, Any]:
     return json.loads((KOK / "ayarlar.json").read_text(encoding="utf-8"))
 
 
+TEST_ALICILAR = [
+    {"eposta": "melih@test", "ekler": ["pdf", "json"], "sef": True},
+    {"eposta": "a@test", "ekler": ["pdf"], "sef": False},
+    {"eposta": "b@test", "ekler": ["pdf"], "sef": False},
+]
+
+
+def _sentetik_ayarlar() -> dict[str, Any]:
+    """Gerçek alıcı listesinden bağımsız sentetik test ayarları üretir."""
+    ayarlar = _ayarlar()
+    ayarlar["alici"] = [
+        {**alici, "ekler": list(alici["ekler"])} for alici in TEST_ALICILAR
+    ]
+    return ayarlar
+
+
 def _hazirla(ad: str) -> Path:
     """Test için boş bir veri dizini oluşturur."""
     yol = TMP_KOK / ad
@@ -220,17 +236,21 @@ def _calistir(
     veri: Path,
     pdf_getir: Callable[..., dict[str, Any]],
     posta_gonder: Callable[..., dict[str, Any]] | None = None,
+    ayarlar: dict[str, Any] | None = None,
 ) -> int:
     """Kalistir ana akışını sahte taşıyıcılarla çalıştırır."""
     os.environ["ALFRED_VERI"] = str(veri)
     os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
-    with _yamala(kalistir.csb, "pdf_getir", pdf_getir):
-        if posta_gonder is None:
-            with _sessiz():
-                return kalistir.main(argv)
-        with _yamala(kalistir.posta, "gonder", posta_gonder):
-            with _sessiz():
-                return kalistir.main(argv)
+    with contextlib.ExitStack() as yigin:
+        yigin.enter_context(_yamala(kalistir.csb, "pdf_getir", pdf_getir))
+        if posta_gonder is not None:
+            yigin.enter_context(_yamala(kalistir.posta, "gonder", posta_gonder))
+        if ayarlar is not None:
+            yigin.enter_context(
+                _yamala(kalistir, "_ayarlari_yukle", lambda: ayarlar)
+            )
+        with _sessiz():
+            return kalistir.main(argv)
 
 
 def _manifest(veri: Path) -> dict[str, Any]:
@@ -332,81 +352,71 @@ def test_05_ikinci_kuru_indirmez() -> tuple[bool, str]:
 
 def test_06_posta_hatasi() -> tuple[bool, str]:
     veri = _hazirla("t06")
+    ayarlar = _sentetik_ayarlar()
     indirmeler: list[int] = []
     sahte_posta = _PostaSirasi(
-        [
-            {
-                "melih-karaca@hotmail.com": True,
-                "ayhanarslanselfbox@gmail.com": False,
-                "egthakan@hotmail.com": False,
-            }
-        ]
+        [{"melih@test": True, "a@test": False, "b@test": False}]
     )
     kod = _calistir(
-        ["--ay", AY, "--zorla"], veri, _sahte_pdf_getir(indirmeler), sahte_posta
+        ["--ay", AY, "--zorla"],
+        veri,
+        _sahte_pdf_getir(indirmeler),
+        sahte_posta,
+        ayarlar=ayarlar,
     )
     manifest = _manifest(veri)
     durum = manifest["posta"]["alici_durumu"]
     kosul = (
         kod == 5
         and manifest["posta"]["gonderildi"] is False
-        and durum["melih-karaca@hotmail.com"]["basarili"] is True
-        and durum["ayhanarslanselfbox@gmail.com"]["basarili"] is False
+        and durum["melih@test"]["basarili"] is True
+        and durum["a@test"]["basarili"] is False
     )
     return kosul, (
         f"exit={kod} gonderildi={manifest['posta']['gonderildi']} "
-        f"melih={durum['melih-karaca@hotmail.com']['basarili']} "
-        f"ayhan={durum['ayhanarslanselfbox@gmail.com']['basarili']}"
+        f"melih={durum['melih@test']['basarili']} "
+        f"a={durum['a@test']['basarili']}"
     )
 
 
 def test_07_yalniz_basarisiza() -> tuple[bool, str]:
     veri = _hazirla("t07")
+    ayarlar = _sentetik_ayarlar()
     indirmeler: list[int] = []
     sahte_posta = _PostaSirasi(
         [
-            {
-                "melih-karaca@hotmail.com": True,
-                "ayhanarslanselfbox@gmail.com": False,
-                "egthakan@hotmail.com": False,
-            },
+            {"melih@test": True, "a@test": False, "b@test": False},
             {},
         ]
     )
     getir = _sahte_pdf_getir(indirmeler)
-    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta)
-    kod = _calistir(["--ay", AY], veri, getir, sahte_posta)
+    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta, ayarlar=ayarlar)
+    kod = _calistir(["--ay", AY], veri, getir, sahte_posta, ayarlar=ayarlar)
     hedef = sahte_posta.cagrilar[1] if len(sahte_posta.cagrilar) > 1 else []
     kosul = (
         kod == 0
         and len(indirmeler) == 1
-        and hedef == [
-            "ayhanarslanselfbox@gmail.com",
-            "egthakan@hotmail.com",
-        ]
+        and hedef == ["a@test", "b@test"]
     )
     return kosul, f"exit={kod} indirme={len(indirmeler)} hedef={hedef}"
 
 
 def test_08_tamam_idempotent() -> tuple[bool, str]:
     veri = _hazirla("t08")
+    ayarlar = _sentetik_ayarlar()
     indirmeler: list[int] = []
     sahte_posta = _PostaSirasi(
         [
-            {
-                "melih-karaca@hotmail.com": True,
-                "ayhanarslanselfbox@gmail.com": False,
-                "egthakan@hotmail.com": False,
-            },
+            {"melih@test": True, "a@test": False, "b@test": False},
             {},
         ]
     )
     getir = _sahte_pdf_getir(indirmeler)
-    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta)
-    _calistir(["--ay", AY], veri, getir, sahte_posta)
+    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta, ayarlar=ayarlar)
+    _calistir(["--ay", AY], veri, getir, sahte_posta, ayarlar=ayarlar)
     manifest = _manifest(veri)
     cagri_sayisi = len(sahte_posta.cagrilar)
-    kod = _calistir(["--ay", AY], veri, getir, sahte_posta)
+    kod = _calistir(["--ay", AY], veri, getir, sahte_posta, ayarlar=ayarlar)
     kosul = (
         kod == 0
         and manifest["posta"]["gonderildi"] is True
@@ -443,7 +453,7 @@ def test_09_ekler_ve_govde() -> tuple[bool, str]:
         yakalanan.append(json or {})
         return SahteCevap()
 
-    ayarlar = _ayarlar()
+    ayarlar = _sentetik_ayarlar()
     with _yamala(requests.Session, "post", sahte_post):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, PDF, json_yolu)
 
@@ -573,7 +583,7 @@ def test_14_kucuk_tek_mail() -> tuple[bool, str]:
     js = veri / "kucuk.json"
     js.write_text("{}", encoding="utf-8")
     yakalanan: list[dict[str, Any]] = []
-    ayarlar = _ayarlar()
+    ayarlar = _sentetik_ayarlar()
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js)
     kosul = (
@@ -592,13 +602,16 @@ def test_14_kucuk_tek_mail() -> tuple[bool, str]:
 
 def test_15_eksik_json_tekrar() -> tuple[bool, str]:
     veri = _hazirla("t15")
+    ayarlar = _sentetik_ayarlar()
     indirmeler: list[int] = []
     getir = _sahte_pdf_getir(indirmeler)
-    _calistir(["--ay", AY, "--zorla"], veri, getir, _PostaSirasi([{}]))
+    _calistir(
+        ["--ay", AY, "--zorla"], veri, getir, _PostaSirasi([{}]), ayarlar=ayarlar
+    )
 
     yol = veri / f"{AY}-manifest.json"
     manifest = json.loads(yol.read_text(encoding="utf-8"))
-    sef = manifest["posta"]["alici_durumu"]["melih-karaca@hotmail.com"]
+    sef = manifest["posta"]["alici_durumu"]["melih@test"]
     sef["ekler"] = ["pdf"]
     sef["basarili"] = False
     sef["message_id"] = "msg-pdf"
@@ -608,14 +621,14 @@ def test_15_eksik_json_tekrar() -> tuple[bool, str]:
     yol.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     kayit = _PostaKayit()
-    kod = _calistir(["--ay", AY], veri, getir, kayit)
+    kod = _calistir(["--ay", AY], veri, getir, kayit, ayarlar=ayarlar)
     hedef = kayit.cagrilar[0] if kayit.cagrilar else []
     guncel = _manifest(veri)
-    sef_guncel = guncel["posta"]["alici_durumu"]["melih-karaca@hotmail.com"]
+    sef_guncel = guncel["posta"]["alici_durumu"]["melih@test"]
     kosul = (
         kod == 0
         and len(kayit.cagrilar) == 1
-        and hedef == [{"eposta": "melih-karaca@hotmail.com", "ekler": ["json"]}]
+        and hedef == [{"eposta": "melih@test", "ekler": ["json"]}]
         and sef_guncel["ekler"] == ["pdf", "json"]
         and sef_guncel["basarili"] is True
         and guncel["posta"]["gonderildi"] is True
@@ -636,7 +649,7 @@ def test_16_tek_ek_limiti() -> tuple[bool, str]:
     js = veri / "kucuk.json"
     js.write_text("{}", encoding="utf-8")
     yakalanan: list[dict[str, Any]] = []
-    ayarlar = _ayarlar()
+    ayarlar = _sentetik_ayarlar()
     sef = [ayarlar["alici"][0]]
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, hedef_alicilar=sef)
@@ -662,20 +675,27 @@ def test_16_tek_ek_limiti() -> tuple[bool, str]:
 
 def test_17_kuru_posta_korunur() -> tuple[bool, str]:
     veri = _hazirla("t17")
+    ayarlar = _sentetik_ayarlar()
     indirmeler: list[int] = []
     getir = _sahte_pdf_getir(indirmeler)
     sahte_posta = _PostaSirasi([{}])
-    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta)
+    _calistir(["--ay", AY, "--zorla"], veri, getir, sahte_posta, ayarlar=ayarlar)
     onceki = _manifest(veri)["posta"]
     tamam = onceki["gonderildi"] is True and all(
         durum["basarili"] for durum in onceki["alici_durumu"].values()
     )
 
-    _calistir(["--ay", AY, "--kuru", "--zorla"], veri, getir, sahte_posta)
+    _calistir(
+        ["--ay", AY, "--kuru", "--zorla"],
+        veri,
+        getir,
+        sahte_posta,
+        ayarlar=ayarlar,
+    )
     kuru_manifest = _manifest(veri)
     posta_cagri_kuru = len(sahte_posta.cagrilar)
 
-    kod = _calistir(["--ay", AY], veri, getir, sahte_posta)
+    kod = _calistir(["--ay", AY], veri, getir, sahte_posta, ayarlar=ayarlar)
     kosul = (
         tamam
         and kuru_manifest["kuru"] is True
@@ -690,6 +710,20 @@ def test_17_kuru_posta_korunur() -> tuple[bool, str]:
         f"posta_ayni={kuru_manifest['posta'] == onceki} "
         f"indirme={len(indirmeler)} kuru_sonrasi_cagri={posta_cagri_kuru} "
         f"exit={kod} toplam_cagri={len(sahte_posta.cagrilar)}"
+    )
+
+
+def test_18_gercek_ayarlarda_json_ekli_yok() -> tuple[bool, str]:
+    ayarlar = _ayarlar()
+    json_ekli = [
+        alici["eposta"]
+        for alici in ayarlar["alici"]
+        if "json" in alici.get("ekler", [])
+    ]
+    kosul = json_ekli == []
+    return kosul, (
+        f"json_ekli={json_ekli} "
+        f"alicilar={[(a['eposta'], a.get('ekler')) for a in ayarlar['alici']]}"
     )
 
 
@@ -732,6 +766,7 @@ def main() -> int:
         ("15 eksik JSON tekrarı", test_15_eksik_json_tekrar),
         ("16 tek ek limiti", test_16_tek_ek_limiti),
         ("17 kuru posta korunur", test_17_kuru_posta_korunur),
+        ("18 gerçek ayarlarda JSON eki yok", test_18_gercek_ayarlarda_json_ekli_yok),
     ]
     for ad, fonksiyon in testler:
         _calistir_test(ad, fonksiyon)

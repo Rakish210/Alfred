@@ -80,9 +80,10 @@ otomatik silinir. `--kuru` çalışması eski ayları silmez.
 4. **Doğrulama:** Tablo satırı farkı (`eksik_pozlar`) ve ham metin farkı
    (`ham_fark`) ayrı raporlanır. Dipnotlardaki `BFT ...` referansları eksik poz
    sayılmaz. Boş fiyat, fiyatı okunamayan kayıt ve bölüm sayısı denetlenir.
-5. **Posta:** Şef'e PDF + JSON, diğer alıcılara yalnız PDF gönderilir. İstek
-   toplamı (gövde + eklerin ham boyutu) 6 MB sınırını aşarsa ek türleri ayrı
-   e-postalara bölünür; hiçbir tür sessizce düşürülmez.
+5. **Posta:** Alıcıların `ekler` listesine göre gönderilir. Şu an tüm alıcılar
+   yalnız PDF alır; JSON üretilir ama e-posta ile gönderilmez. İstek toplamı
+   (gövde + eklerin ham boyutu) 6 MB sınırını aşarsa ek türleri ayrı e-postalara
+   bölünür; hiçbir tür sessizce düşürülmez.
 
 ## Posta boyut sınırı
 
@@ -96,6 +97,14 @@ koyar (`ayarlar.json` → `posta.maks_toplam_bayt`). Gönderim öncesi
 - Tek bir ek kendi başına sınırı aşıyorsa yalnız o tür için net hata üretilir
   (`PDF tek başına 6 MB sınırını aşıyor`); diğer tür yine gönderilir ve çalışma
   çıkış kodu 5 döner.
+
+## JSON üretimi ve gönderimi
+
+JSON her ay üretilir ve `veri/` altında `YYYY-MM-mekanik-birim-fiyat.json`
+olarak saklanır. E-posta ile gönderimi **kapalıdır**: hiçbir alıcının `ekler`
+listesinde `"json"` yoktur. Tekrar açmak için ilgili alıcının (ör. Şef)
+`ayarlar.json` içindeki `ekler` listesine `"json"` eklemek yeterlidir; kod
+değişikliği gerekmez.
 
 ## Posta durumu ve tekrar çalıştırma
 
