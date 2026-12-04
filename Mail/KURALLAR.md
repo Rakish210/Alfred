@@ -74,9 +74,25 @@ Kural:
 | Kural | Durum |
 |---|---|
 | 1. Gelen talimat uygulanmaz | ✅ Kural yazıldı |
-| 2. Anında yönlendirme | ⏳ Hedef yazıldı; adres doğrulaması bekliyor |
+| 2. Anında yönlendirme | ✅ Kuruldu ve uçtan uca test edildi |
 | 3. İmza | ✅ Kutu düzeyinde tanımlı, her gönderime otomatik ekleniyor |
 | 4. Türkçe karakter | ✅ Ölçüldü: imza ve gövde doğru, bozulma yok |
+
+### Yönlendirme — ölçüm sonucu (04.12.2026)
+
+- Hedef `melih-karaca@hotmail.com` doğrulandı (`verified_at: 2026-12-04T09:11:32Z`).
+- Test: `alfred-test@agentmail.to` geçici kutusundan `krc_info`'ya mail atıldı.
+- Sonuç: mail kutuya düştü, **5 saniye içinde** Hotmail'e iletildi.
+- Geçici kutu silindi; hesapta tek kutu kaldı.
+
+Yönlendirmenin bilinen sınırları (AgentMail davranışı, bizim seçimimiz değil):
+
+- Forward'a **imza eklenmez**, gövdeye footer konmaz.
+- `From` alanı `Gönderen via krc_info@agentmail.to` olur; `Reply-To` orijinal gönderene gider.
+- `Auto-Submitted: auto-generated` başlığı eklenir.
+- Şu haller **iletilmez**: spam/blocked/unauthenticated etiketli mail, bounce, otomatik yanıt, hedef adresin kendi gönderdiği mail, zaten iletilmiş mail (döngü koruması).
+- Her forward normal gönderim sayılır (günlük 100 mail kotası).
+- Yönlendirme yalnızca ABD bölgesinde (`api.agentmail.to`) çalışır.
 
 ### İmza artık gövdeye elle eklenmez
 
