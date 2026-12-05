@@ -58,8 +58,8 @@ Veri dizininde, ay başına:
 
 - `YYYY-MM-mekanik-birim-fiyat.pdf` — indirilen ve bütünlüğü doğrulanmış PDF
 - `YYYY-MM-mekanik-birim-fiyat.json` — ayrıştırılmış kayıtlar
-- `YYYY-MM-mekanik-birim-fiyat.xlsx` — JSON'dan üretilmiş, biçimlendirilmiş Excel
-  (`Birim Fiyat` ve `Bilgi` sayfaları)
+- `YYYY-MM-mekanik-birim-fiyat.xlsx` — JSON'dan üretilmiş, biçimlendirilmiş Excel;
+  tek sayfa, adı `Birim Fiyat MM-YYYY` (ör. `Birim Fiyat 12-2026`)
 - `YYYY-MM-manifest.json` — kaynak URL, indirme zamanı, PDF/Excel SHA-256,
   poz sayısı, `eksik_pozlar`, `ham_fark`, uyarılar ve alıcı bazında `posta` durumu
 - `log/mekanik-YYYY-MM.log` — ISO 8601 zaman damgalı çalışma günlüğü
@@ -111,8 +111,15 @@ listesinde `"json"` yoktur. Tekrar açmak için ilgili alıcının (ör. Şef)
 değişikliği gerekmez.
 
 Excel, PDF'ten değil **JSON'dan** üretilir; JSON zaten koordinat tabanlı ayrıştırma
-ile doğrulanmış kayıtları taşır. Üretim sonunda dosya openpyxl ile yeniden açılıp
-satır sayısı doğrulanır, ardından `excel_sha256` ve `excel_boyut` manifeste yazılır.
+ile doğrulanmış kayıtları taşır. Dosya tek sayfadan oluşur; sayfa adı ay ve yılı
+taşır: `Birim Fiyat MM-YYYY` (ör. `Birim Fiyat 12-2026`). Sütunlar
+`Bölüm | Poz | Tanım | Birim | Birim Fiyat | Montaj Bedeli`; ayrı `Toplam` ve
+`Uyarı` sütunu ile ayrı bir `Bilgi` sayfası **yoktur**.
+
+Montaj bedeli birim fiyatın içindedir; bu yüzden ayrı Toplam sütunu üretilmez.
+
+Üretim sonunda dosya openpyxl ile yeniden açılıp tek sayfa, sayfa adı ve satır
+sayısı doğrulanır, ardından `excel_sha256` ve `excel_boyut` manifeste yazılır.
 Mevcut ayın dosyaları geçerli ama Excel yoksa (veya manifestteki `excel_sha256` ile
 eşleşmiyorsa) **yeniden indirme ve ayrıştırma yapılmaz**; Excel yalnızca hazır
 JSON'dan yeniden üretilir.

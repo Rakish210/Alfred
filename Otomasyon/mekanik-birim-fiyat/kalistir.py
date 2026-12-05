@@ -208,17 +208,23 @@ def _manifest_excel_guncelle(
 def _excel_uret(
     json_yolu: Path,
     excel_yolu: Path,
-    manifest_bilgi: dict[str, Any],
+    ay_no: int,
+    yil: int,
     manifest_yolu: Path,
     kayitci: logging.Logger,
 ) -> dict[str, Any] | int:
     """JSON'dan Excel üretir; hata durumunda çıkış kodunu döndürür."""
     try:
-        bilgi = excel.excel_uret(json_yolu, excel_yolu, manifest_bilgi)
+        bilgi = excel.excel_uret(json_yolu, excel_yolu, ay_no, yil)
     except (excel.ExcelHatasi, OSError, ValueError, KeyError) as hata:
         kayitci.error("Excel üretilemedi: %s", hata)
         return CIKIS_INDIRME_HATASI
-    kayitci.info("Excel üretildi: %d satır, %d bayt", bilgi["satir"], bilgi["boyut"])
+    kayitci.info(
+        "Excel üretildi: %s, %d satır, %d bayt",
+        bilgi["sayfa"],
+        bilgi["satir"],
+        bilgi["boyut"],
+    )
     _manifest_excel_guncelle(manifest_yolu, bilgi)
     return bilgi
 
@@ -590,12 +596,8 @@ def main(argv: list[str] | None = None) -> int:
             excel_bilgi = _excel_uret(
                 json_yolu,
                 excel_yolu,
-                {
-                    "ay": ay,
-                    "yil": yil,
-                    "kaynak_url": manifest.get("kaynak_url", ""),
-                    "pdf_sha256": manifest.get("pdf_sha256", ""),
-                },
+                ay_no,
+                yil,
                 manifest_yolu,
                 kayitci,
             )
@@ -665,12 +667,8 @@ def main(argv: list[str] | None = None) -> int:
     excel_bilgi = _excel_uret(
         json_yolu,
         excel_yolu,
-        {
-            "ay": ay,
-            "yil": yil,
-            "kaynak_url": pdf_bilgi["kaynak_url"],
-            "pdf_sha256": pdf_bilgi["sha256"],
-        },
+        ay_no,
+        yil,
         manifest_yolu,
         kayitci,
     )

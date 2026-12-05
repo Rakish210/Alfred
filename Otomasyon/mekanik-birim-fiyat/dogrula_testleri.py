@@ -828,46 +828,42 @@ def test_21_excel_uretimi() -> tuple[bool, str]:
         encoding="utf-8",
     )
     xlsx = veri / "ornek.xlsx"
-    bilgi = excel.excel_uret(
-        json_yolu,
-        xlsx,
-        {
-            "ay": "Aralık",
-            "yil": 2026,
-            "kaynak_url": "https://test/ornek.pdf",
-            "pdf_sha256": "abc",
-        },
-    )
+    bilgi = excel.excel_uret(json_yolu, xlsx, 12, 2026)
 
     kitap = load_workbook(xlsx)
-    ws = kitap["Birim Fiyat"]
+    sayfa_adi = "Birim Fiyat 12-2026"
+    ws = kitap[sayfa_adi]
     basliklar = [hucre.value for hucre in ws[1]]
     ilk = [hucre.value for hucre in ws[2]]
-    ikinci = [hucre.value for hucre in ws[3]]
     tekrar = load_workbook(xlsx, read_only=True)
     try:
-        satir_sayisi = tekrar["Birim Fiyat"].max_row
+        satir_sayisi = tekrar[sayfa_adi].max_row
+        sayfalar = tekrar.sheetnames
     finally:
         tekrar.close()
 
     kosul = (
-        satir_sayisi == len(kayitlar) + 1
+        sayfalar == [sayfa_adi]
+        and satir_sayisi == len(kayitlar) + 1
         and ws.max_row == len(kayitlar) + 1
         and basliklar
-        == ["Bölüm", "Poz", "Tanım", "Birim", "Birim Fiyat", "Montaj Bedeli", "Toplam", "Uyarı"]
+        == ["Bölüm", "Poz", "Tanım", "Birim", "Birim Fiyat", "Montaj Bedeli"]
+        and "Toplam" not in basliklar
+        and "Uyarı" not in basliklar
+        and "Bilgi" not in kitap.sheetnames
         and ilk[1] == "TM-001"
         and ilk[4] == 100.5
-        and ilk[6] == 120.75
-        and ikinci[6] is None
-        and ikinci[7] == "fiyat_okunamadi"
-        and "Bilgi" in kitap.sheetnames
+        and ilk[5] == 20.25
+        and len(ilk) == 6
+        and bilgi["sayfa"] == sayfa_adi
         and bilgi["satir"] == len(kayitlar)
         and bilgi["boyut"] > 0
         and len(bilgi["sha256"]) == 64
     )
     return kosul, (
-        f"satir={satir_sayisi} basliklar={basliklar} ilk={ilk[1]},{ilk[4]},{ilk[6]} "
-        f"bilgi={bilgi['satir']} boyut={bilgi['boyut']} sha={bilgi['sha256'][:8]}"
+        f"sayfa={sayfalar} satir={satir_sayisi} basliklar={basliklar} "
+        f"ilk={ilk[1]},{ilk[4]},{ilk[5]} bilgi_sayfa={bilgi['sayfa']} "
+        f"boyut={bilgi['boyut']} sha={bilgi['sha256'][:8]}"
     )
 
 

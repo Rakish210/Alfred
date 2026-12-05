@@ -1,28 +1,26 @@
 """Ayrıştırılmış birim fiyat JSON'undan biçimlendirilmiş Excel dosyası üretir.
 
 Excel, PDF'ten değil JSON'dan üretilir; JSON zaten koordinat tabanlı ayrıştırma
-ile doğrulanmış kayıtları taşır. Üretim sonunda dosya openpyxl ile yeniden
-açılıp satır sayısı doğrulanır; tutmazsa ``ExcelHatasi`` fırlatılır.
+ile doğrulanmış kayıtları taşır. Dosya tek sayfadan oluşur ve sayfa adı ay ile
+yılı taşır. Üretim sonunda dosya openpyxl ile yeniden açılıp sayfa adı ve satır
+sayısı doğrulanır; tutmazsa ``ExcelHatasi`` fırlatılır.
+
+Montaj bedeli zaten birim fiyatın içindedir; bu yüzden ayrı ``Toplam`` sütunu
+üretilmez.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-ISTANBUL = ZoneInfo("Europe/Istanbul")
-
-SAYFA_ADI = "Birim Fiyat"
-BILGI_SAYFA_ADI = "Bilgi"
-URETICI = "Alfred / mekanik-birim-fiyat"
+SAYFA_ADI_DESENI = "Birim Fiyat {ay_no:02d}-{yil}"
 SAYI_BICIMI = "#,##0.00"
 BASLIK_DOLGU_RENGI = "1F4E78"
 BASLIK_YAZI_RENGI = "FFFFFF"
@@ -34,31 +32,22 @@ BASLIKLAR = [
     "Birim",
     "Birim Fiyat",
     "Montaj Bedeli",
-    "Toplam",
-    "Uyarı",
 ]
 
 # Sütun genişlikleri BASLIKLAR sırasıyla aynıdır.
-SUTUN_GENISLIKLERI = [32, 16, 60, 8, 16, 16, 16, 30]
+SUTUN_GENISLIKLERI = [32, 16, 60, 8, 16, 16]
 
-# Sayı biçimi uygulanacak sütunlar (1 tabanlı): Birim Fiyat, Montaj Bedeli, Toplam.
-SAYI_SUTUNLARI = (5, 6, 7)
+# Sayı biçimi uygulanacak sütunlar (1 tabanlı): Birim Fiyat, Montaj Bedeli.
+SAYI_SUTUNLARI = (5, 6)
 
 
 class ExcelHatasi(Exception):
     """Excel üretimi veya bütünlük doğrulaması başarısız olduğunda fırlatılır."""
 
 
-def _toplam_hesapla(birim_fiyat: float | None, montaj_bedeli: float | None) -> float | None:
-    """İki fiyat da varsa toplamı, biri yoksa ``None`` döndürür."""
-    if birim_fiyat is None or montaj_bedeli is None:
-        return None
-    return birim_fiyat + montaj_bedeli
-
-
-def _uyari_metni(kayit: dict[str, Any]) -> str:
-    """Kaydın ``supheli`` listesini tek metne birleştirir; boşsa boş döndürür."""
-    return "; ".join(kayit.get("supheli") or [])
+def _sayfa_adi(ay_no: int, yil: int) -> str:
+    """Ay numarası ve yıldan ``Birim Fiyat MM-YYYY`` biçiminde sayfa adı üretir."""
+    return SAYFA_ADI_DESENI.format(ay_no=ay_no, yil=yil)
 
 
 def _birim_fiyat_sayfasi(ws: Any, kayitlar: list[dict[str, Any]]) -> None:
@@ -76,18 +65,14 @@ def _birim_fiyat_sayfasi(ws: Any, kayitlar: list[dict[str, Any]]) -> None:
         hucre.fill = baslik_dolgu
 
     for kayit in kayitlar:
-        birim_fiyat = kayit.get("birim_fiyat")
-        montaj_bedeli = kayit.get("montaj_bedeli")
         ws.append(
             [
                 kayit.get("bolum", ""),
                 kayit.get("poz", ""),
                 kayit.get("tanim", ""),
                 kayit.get("birim", ""),
-                birim_fiyat,
-                montaj_bedeli,
-                _toplam_hesapla(birim_fiyat, montaj_bedeli),
-                _uyari_metni(kayit),
+                kayit.get("birim_fiyat"),
+                kayit.get("montaj_bedeli"),
             ]
         )
 
@@ -102,25 +87,6 @@ def _birim_fiyat_sayfasi(ws: Any, kayitlar: list[dict[str, Any]]) -> None:
     ws.auto_filter.ref = f"A1:{get_column_letter(len(BASLIKLAR))}{ws.max_row}"
 
 
-def _bilgi_sayfasi(ws: Any, manifest_bilgi: dict[str, Any], kayit_sayisi: int) -> None:
-    """Üretim bilgilerini anahtar/değer biçiminde ikinci sayfaya yazar."""
-    satirlar = [
-        ("Ay", manifest_bilgi.get("ay", "")),
-        ("Yıl", manifest_bilgi.get("yil", "")),
-        ("Kaynak URL", manifest_bilgi.get("kaynak_url", "")),
-        ("PDF SHA-256", manifest_bilgi.get("pdf_sha256", "")),
-        ("Kayıt sayısı", kayit_sayisi),
-        ("Üretim zamanı", datetime.now(ISTANBUL).isoformat(timespec="seconds")),
-        ("Üretici", URETICI),
-    ]
-    kalin = Font(bold=True)
-    for anahtar, deger in satirlar:
-        ws.append([anahtar, deger])
-        ws.cell(row=ws.max_row, column=1).font = kalin
-    ws.column_dimensions["A"].width = 20
-    ws.column_dimensions["B"].width = 70
-
-
 def _icerik_oku(json_yolu: Path) -> tuple[list[dict[str, Any]], int]:
     """JSON dosyasını okuyup kayıtları ve beklenen kayıt sayısını döndürür."""
     icerik = json.loads(json_yolu.read_text(encoding="utf-8"))
@@ -129,13 +95,17 @@ def _icerik_oku(json_yolu: Path) -> tuple[list[dict[str, Any]], int]:
     return kayitlar, kayit_sayisi
 
 
-def _butunluk_dogrula(xlsx_yolu: Path, beklenen_satir: int) -> None:
-    """Yazılan dosyayı read_only açıp satır sayısını doğrular."""
+def _butunluk_dogrula(
+    xlsx_yolu: Path, beklenen_sayfa: str, beklenen_satir: int
+) -> None:
+    """Yazılan dosyayı read_only açıp sayfa adını ve satır sayısını doğrular."""
     kitap = load_workbook(xlsx_yolu, read_only=True)
     try:
-        if SAYFA_ADI not in kitap.sheetnames:
-            raise ExcelHatasi(f"'{SAYFA_ADI}' sayfası bulunamadı")
-        toplam = kitap[SAYFA_ADI].max_row
+        if kitap.sheetnames != [beklenen_sayfa]:
+            raise ExcelHatasi(
+                f"Beklenen tek sayfa '{beklenen_sayfa}', bulunan {kitap.sheetnames}"
+            )
+        toplam = kitap[beklenen_sayfa].max_row
     finally:
         kitap.close()
     if toplam != beklenen_satir:
@@ -147,29 +117,31 @@ def _butunluk_dogrula(xlsx_yolu: Path, beklenen_satir: int) -> None:
 def excel_uret(
     json_yolu: Path,
     xlsx_yolu: Path,
-    manifest_bilgi: dict[str, Any],
+    ay_no: int,
+    yil: int,
 ) -> dict[str, Any]:
-    """JSON kayıtlarından biçimlendirilmiş Excel dosyası üretir.
+    """JSON kayıtlarından biçimlendirilmiş, tek sayfalı Excel dosyası üretir.
 
     Args:
         json_yolu: Kayıtları taşıyan JSON dosyası.
         xlsx_yolu: Üretilecek Excel dosyasının yolu.
-        manifest_bilgi: ``ay``, ``yil``, ``kaynak_url`` ve ``pdf_sha256`` taşıyan sözlük.
+        ay_no: Sayfa adında kullanılacak ay numarası (1-12).
+        yil: Sayfa adında kullanılacak yıl.
 
     Returns:
-        ``boyut``, ``sha256`` ve ``satir`` (başlık hariç veri satırı) anahtarlarını
-        taşıyan sözlük.
+        ``boyut``, ``sha256``, ``satir`` (başlık hariç veri satırı) ve ``sayfa``
+        (sayfa adı) anahtarlarını taşıyan sözlük.
 
     Raises:
         ExcelHatasi: Dosya yazılamazsa veya bütünlük doğrulaması tutmazsa.
     """
+    sayfa_adi = _sayfa_adi(ay_no, yil)
     try:
         kayitlar, kayit_sayisi = _icerik_oku(json_yolu)
         kitap = Workbook()
         birim_sayfasi = kitap.active
-        birim_sayfasi.title = SAYFA_ADI
+        birim_sayfasi.title = sayfa_adi
         _birim_fiyat_sayfasi(birim_sayfasi, kayitlar)
-        _bilgi_sayfasi(kitap.create_sheet(BILGI_SAYFA_ADI), manifest_bilgi, kayit_sayisi)
         xlsx_yolu.parent.mkdir(parents=True, exist_ok=True)
         kitap.save(xlsx_yolu)
     except ExcelHatasi:
@@ -177,10 +149,11 @@ def excel_uret(
     except (OSError, ValueError, KeyError, TypeError) as hata:
         raise ExcelHatasi(f"Excel üretilemedi: {hata}") from hata
 
-    _butunluk_dogrula(xlsx_yolu, kayit_sayisi + 1)
+    _butunluk_dogrula(xlsx_yolu, sayfa_adi, kayit_sayisi + 1)
     icerik = xlsx_yolu.read_bytes()
     return {
         "boyut": len(icerik),
         "sha256": hashlib.sha256(icerik).hexdigest(),
         "satir": len(kayitlar),
+        "sayfa": sayfa_adi,
     }
