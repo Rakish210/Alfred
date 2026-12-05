@@ -10,7 +10,10 @@ e-postada grubun tüm alıcıları yer alır ve hiçbir tür sessizce düşürü
 from __future__ import annotations
 
 import base64
+import io
+import json
 import os
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +24,7 @@ _MIME = {
     "pdf": "application/pdf",
     "excel": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "json": "application/json",
+    "zip": "application/zip",
 }
 
 # Konu metninde bilinen türler için sabit sıra ve etiketler.
@@ -93,10 +97,46 @@ def _ekleri_hazirla(
     return ekler
 
 
-def _ham_boyut(ek: dict[str, str]) -> int:
-    """Base64 kodlanmış ekin kodlanmamış bayt boyutunu döndürür."""
-    kod = ek["content"]
-    return len(kod) // 4 * 3 - kod.count("=")
+def _zip_ek_nesnesi(ekler: list[dict[str, str]], zip_adi: str) -> dict[str, str]:
+    """Birden çok eki tek ZIP ekine paketler (kayıpsız, deflate 9).
+
+    Ekler zaten base64 içerdiğinden içerikleri çözülüp ZIP'e yazılır; böylece
+    PDF ve Excel tek bir e-posta eki olarak iletilebilir. ZIP tek başına istek
+    sınırını aşarsa çağıran taraf bireysel ek gönderimine geri döner.
+    """
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(
+        tampon, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+    ) as z:
+        for ek in ekler:
+            z.writestr(ek["filename"], base64.b64decode(ek["content"]))
+    veri = tampon.getvalue()
+    return {
+        "filename": zip_adi,
+        "content_type": _MIME["zip"],
+        "content": base64.b64encode(veri).decode("ascii"),
+    }
+
+
+def _istek_boyutu(
+    adresler: list[str],
+    konu: str,
+    govde: str,
+    ekler: list[dict[str, str]],
+) -> int:
+    """Gönderilecek HTTP istek gövdesinin bayt boyutunu hesaplar.
+
+    AgentMail sınırı ham ek boyutuna değil, base64 ekleri ve gövdeyi de içeren
+    tam istek gövdesine uygulanır. ``requests`` varsayılan olarak
+    ``ensure_ascii=True`` ile serileştirdiği için aynı biçim kullanılır.
+    """
+    yuk = {
+        "to": adresler,
+        "subject": konu,
+        "text": govde,
+        "attachments": ekler,
+    }
+    return len(json.dumps(yuk, allow_nan=False).encode("utf-8"))
 
 
 def _tur_adi(content_type: str) -> str:
@@ -108,17 +148,31 @@ def _tur_adi(content_type: str) -> str:
 
 
 def _ek_gruplari(
-    ekler: list[dict[str, str]], limit: int
+    ekler: list[dict[str, str]],
+    limit: int,
+    adresler: list[str],
+    ay: str,
+    yil: int,
+    gonderim_turleri: list[str] | None = None,
 ) -> list[list[dict[str, str]]]:
     """Ekleri gönderim gruplarına böler.
 
-    Toplam ham boyut ``limit`` içinde kalıyorsa tek grup döner. Aşıyorsa her
-    ek türü kendi grubuna ayrılır; böylece hiçbir tür düşürülmeden ayrı
-    e-postalarla gönderilebilir.
+    Tüm ekler tek istek gövdesine sığıyorsa tek grup döner. Sığmıyorsa her ek
+    türü kendi grubuna ayrılır; böylece hiçbir tür düşürülmeden ayrı
+    e-postalarla gönderilebilir. ``gonderim_turleri`` verilirse konu ve boyut
+    hesabı bu mantıksal tür adlarıyla yapılır (ör. ZIP tek ek, PDF+Excel).
     """
     if not ekler:
         return []
-    if sum(_ham_boyut(ek) for ek in ekler) <= limit:
+    turler = (
+        gonderim_turleri
+        if gonderim_turleri is not None
+        else [_tur_adi(ek["content_type"]) for ek in ekler]
+    )
+    istek = _istek_boyutu(
+        adresler, konu_metni(ay, yil, turler), govde_metni(ay, yil), ekler
+    )
+    if istek <= limit:
         return [list(ekler)]
 
     gruplar: dict[str, list[dict[str, str]]] = {}
@@ -181,16 +235,18 @@ def _gruba_gonder(
     yil: int,
     istenen: list[str],
     ekler: list[dict[str, str]],
-    butce: int,
     limit: int,
     zaman_asimi: int,
+    gonderim_turleri: list[str] | None = None,
 ) -> dict[str, Any]:
     """Aynı ek setini isteyen alıcı grubunu toplu e-postalarla gönderir.
 
-    Ekler ``butce`` içine sığıyorsa tek e-posta gider ve grubun tüm alıcıları
-    ``To`` alanındadır. Sığmıyorsa ek türü başına bir e-posta çıkar; her
-    e-postada yine grubun tüm alıcıları bulunur. Alıcı başına kayıt aynı mesaj
-    kimliklerini paylaşır; ``ozet`` her toplu gönderimi tek satırda raporlar.
+    Tüm ekler tek istek gövdesine sığıyorsa tek e-posta gider ve grubun tüm
+    alıcıları ``To`` alanındadır. Sığmıyorsa ek türü başına bir e-posta çıkar;
+    her e-postada yine grubun tüm alıcıları bulunur. Alıcı başına kayıt aynı
+    mesaj kimliklerini paylaşır; ``ozet`` her toplu gönderimi tek satırda
+    raporlar. ``gonderim_turleri`` verilirse (ör. ZIP tek ek) konu ve teslim
+    kaydı bu mantıksal tür adlarıyla tutulur.
     """
     adresler = [alici["eposta"] for alici in alicilar]
     teslim: list[str] = []
@@ -198,12 +254,20 @@ def _gruba_gonder(
     hatalar: list[str] = []
     ozet: list[dict[str, Any]] = []
 
-    for alt in _ek_gruplari(ekler, butce):
-        turler = [_tur_adi(ek["content_type"]) for ek in alt]
-        if sum(_ham_boyut(ek) for ek in alt) > butce:
+    for alt in _ek_gruplari(ekler, limit, adresler, ay, yil, gonderim_turleri):
+        turler = (
+            gonderim_turleri
+            if gonderim_turleri is not None
+            else [_tur_adi(ek["content_type"]) for ek in alt]
+        )
+        istek = _istek_boyutu(
+            adresler, konu_metni(ay, yil, turler), govde_metni(ay, yil), alt
+        )
+        if istek > limit:
             hata = (
-                f"{turler[0].upper()} tek başına {limit / 1_000_000:g} MB "
-                "sınırını aşıyor"
+                f"{turler[0].upper()} tek başına istek sınırını aşıyor "
+                f"(istek {istek / 1024 / 1024:.2f} MB, "
+                f"sınır {limit / 1024 / 1024:.2f} MB)"
             )
             hatalar.append(hata)
             ozet.append(
@@ -312,7 +376,7 @@ def gonder(
     url = posta["api_url"].format(inbox=posta["inbox"])
     zaman_asimi = posta["zaman_asimi_sn"]
     limit = int(posta["maks_toplam_bayt"])
-    butce = limit - len(govde_metni(ay, yil).encode("utf-8"))
+    paket = posta.get("paket", "yok")
     dosyalar = {"pdf": pdf_yolu, "json": json_yolu}
     if excel_yolu is not None:
         dosyalar["excel"] = excel_yolu
@@ -348,19 +412,51 @@ def gonder(
                     }
                 )
                 continue
-            sonuc = _gruba_gonder(
-                oturum,
-                url,
-                anahtar,
-                grup,
-                ay,
-                yil,
-                list(turler),
-                ekler,
-                butce,
-                limit,
-                zaman_asimi,
-            )
+
+            gonderim_turleri = [_tur_adi(ek["content_type"]) for ek in ekler]
+            sonuc = None
+            if paket == "zip" and len(ekler) > 1:
+                zip_adi = Path(ekler[0]["filename"]).stem + ".zip"
+                zip_ek = _zip_ek_nesnesi(ekler, zip_adi)
+                if (
+                    _istek_boyutu(
+                        adresler,
+                        konu_metni(ay, yil, gonderim_turleri),
+                        govde_metni(ay, yil),
+                        [zip_ek],
+                    )
+                    <= limit
+                ):
+                    sonuc = _gruba_gonder(
+                        oturum,
+                        url,
+                        anahtar,
+                        grup,
+                        ay,
+                        yil,
+                        list(turler),
+                        [zip_ek],
+                        limit,
+                        zaman_asimi,
+                        gonderim_turleri=gonderim_turleri,
+                    )
+                    uyarilar.append(
+                        f"{', '.join(adresler)} için ekler ZIP olarak paketlendi "
+                        f"({zip_adi})"
+                    )
+            if sonuc is None:
+                sonuc = _gruba_gonder(
+                    oturum,
+                    url,
+                    anahtar,
+                    grup,
+                    ay,
+                    yil,
+                    list(turler),
+                    ekler,
+                    limit,
+                    zaman_asimi,
+                )
             gonderimler.extend(sonuc["gonderimler"])
             ozet.extend(sonuc["ozet"])
 

@@ -57,13 +57,18 @@ Kural:
 
 ### Ek boyutu sınırı — zorunlu
 
-AgentMail'de **tek isteğin tamamı (gövde + tüm ekler) 6 MB** ile sınırlı. Ölçüldü: 04.12.2026'da 4,69 MB PDF + 2,18 MB JSON = 6,87 MB tek mailde reddedildi.
+AgentMail'de **gönderilen HTTP isteğinin tamamı** (base64 ekler + gövde) **6 MiB = 6.291.456 bayt** ile sınırlı. Resmî doküman: "The entire request, including the message body and all attachments, is limited to 6 MB." Ham ek kapasitesi bunun 3/4'ü kadardır (~4,7 MB).
+
+Ölçümler:
+- 04.12.2026: 4,69 MB PDF + 2,18 MB JSON = 6,87 MB ham → tek mailde reddedildi.
+- 05.12.2026: PDF (4.685.521 B, istek ~6,25 MB) tek başına **geçti**; PDF+Excel (ham 4,91 MB, istek ~6,55 MB) `HTTP 413 Request Entity Too Large` ile **reddedildi**.
 
 Kural:
 
-- Toplam ek boyutu 6 MB'ı aşacaksa ekler **ayrı maillere bölünür**; hiçbir ek sessizce düşürülmez.
+- Birden çok ek, `posta.paket = "zip"` ise **tek ZIP** olarak paketlenir (kayıpsız, deflate). Aralık 2026: PDF+Excel ZIP tek ek → istek ~5,00 MB, sınıra ~1,29 MB boşlukla sığar.
+- ZIP de sığmazsa (veya `paket = "yok"` ise) ekler **tür başına ayrı toplu e-postalara** bölünür; her e-postada grubun tüm alıcıları `To` alanındadır. Hiçbir ek sessizce düşürülmez.
 - Alıcı bazında hangi ek türünün teslim edildiği kaydedilir; tekrar gönderimde yalnız eksik tür gider.
-- Tek bir ek kendi başına 6 MB'ı aşıyorsa gönderim başarısız sayılır ve açık hata verilir.
+- Tek bir ek kendi başına sınırı aşıyorsa gönderim başarısız sayılır ve açık hata verilir.
 
 ## Durum
 

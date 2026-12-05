@@ -15,6 +15,7 @@ import logging
 import os
 import shutil
 import sys
+import zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -59,11 +60,17 @@ TEST_ALICILAR = [
 
 
 def _sentetik_ayarlar() -> dict[str, Any]:
-    """Gerçek alıcı listesinden bağımsız sentetik test ayarları üretir."""
+    """Gerçek alıcı listesinden bağımsız sentetik test ayarları üretir.
+
+    ``paket`` varsayılan olarak ``"yok"`` yapılır; böylece bireysel ek ve
+    bölme davranışını ölçen testler üretimdeki ZIP ayarından etkilenmez.
+    ZIP davranışını ölçen testler bu alanı açıkça ``"zip"`` yapar.
+    """
     ayarlar = _ayarlar()
     ayarlar["alici"] = [
         {**alici, "ekler": list(alici["ekler"])} for alici in TEST_ALICILAR
     ]
+    ayarlar["posta"]["paket"] = "yok"
     return ayarlar
 
 
@@ -682,7 +689,8 @@ def test_16_tek_ek_limiti() -> tuple[bool, str]:
         and all(y["to"] == ["melih@test"] for y in yakalanan)
         and gonderim["ekler"] == ["json"]
         and "PDF tek başına" in hata
-        and "6 MB" in hata
+        and "istek sınırını aşıyor" in hata
+        and "6.00 MB" in hata
     )
     return kosul, (
         f"exit={kod} gonderim={len(yakalanan)} ekler={gonderim['ekler']} "
@@ -1021,24 +1029,40 @@ def test_25_tek_mail_cok_alici() -> tuple[bool, str]:
 def test_26_limit_asimi_bolme() -> tuple[bool, str]:
     veri = _hazirla("t26")
     os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf_bayt = 4_685_521
+    xlsx_bayt = 226_715
     pdf = veri / "buyuk.pdf"
-    pdf.write_bytes(b"x" * 3_500_000)
+    pdf.write_bytes(b"x" * pdf_bayt)
     js = veri / "kucuk.json"
     js.write_text("{}", encoding="utf-8")
     xlsx = veri / "buyuk.xlsx"
-    xlsx.write_bytes(b"y" * 3_500_000)
+    xlsx.write_bytes(b"y" * xlsx_bayt)
     ayarlar = _sentetik_ayarlar()
     adresler = ["x@test", "y@test"]
     ayarlar["alici"] = [
         {"eposta": adres, "ekler": ["pdf", "excel"], "sef": False}
         for adres in adresler
     ]
+    limit = int(ayarlar["posta"]["maks_toplam_bayt"])
+    ekler = [
+        posta._ek_nesnesi(pdf, "pdf"),
+        posta._ek_nesnesi(xlsx, "excel"),
+    ]
+    ham_toplam = pdf_bayt + xlsx_bayt
+    istek = posta._istek_boyutu(
+        adresler,
+        posta.konu_metni("Aralık", 2026, ["pdf", "excel"]),
+        posta.govde_metni("Aralık", 2026),
+        ekler,
+    )
     yakalanan: list[dict[str, Any]] = []
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
     konular = [y["subject"][y["subject"].rfind("("):] for y in yakalanan]
     kosul = (
-        sonuc["basarili"] is True
+        ham_toplam < limit
+        and istek > limit
+        and sonuc["basarili"] is True
         and len(yakalanan) == 2
         and all(y["to"] == adresler for y in yakalanan)
         and konular == ["(PDF)", "(Excel)"]
@@ -1051,6 +1075,7 @@ def test_26_limit_asimi_bolme() -> tuple[bool, str]:
         )
     )
     return kosul, (
+        f"ham={ham_toplam} istek={istek} limit={limit} "
         f"gonderim={len(yakalanan)} konular={konular} "
         f"to={[y['to'] for y in yakalanan]} "
         f"ekler={[g['ekler'] for g in sonuc['gonderimler']]}"
@@ -1094,6 +1119,7 @@ def test_27_karisik_setler() -> tuple[bool, str]:
 def test_28_herkese_yeniden_gonderim() -> tuple[bool, str]:
     veri = _hazirla("t28")
     ayarlar = _sentetik_ayarlar()
+    ayarlar["posta"]["paket"] = "zip"
     adresler = [alici["eposta"] for alici in ayarlar["alici"]]
     for alici in ayarlar["alici"]:
         alici["ekler"] = ["pdf", "excel"]
@@ -1114,6 +1140,7 @@ def test_28_herkese_yeniden_gonderim() -> tuple[bool, str]:
 
     guncel = _manifest(veri)
     durum = guncel["posta"]["alici_durumu"]
+    ek = yakalanan[0]["attachments"][0] if yakalanan else {}
     kosul = (
         ilk == 0
         and tamam
@@ -1121,7 +1148,9 @@ def test_28_herkese_yeniden_gonderim() -> tuple[bool, str]:
         and len(indirmeler) == onceki_indirme
         and len(yakalanan) == 1
         and yakalanan[0]["to"] == adresler
-        and len(yakalanan[0]["attachments"]) == 2
+        and len(yakalanan[0]["attachments"]) == 1
+        and ek.get("filename", "").endswith(".zip")
+        and ek.get("content_type") == posta._MIME["zip"]
         and yakalanan[0]["subject"].endswith("(PDF + Excel)")
         and guncel["posta"]["gonderildi"] is True
         and all(durum[adres]["ekler"] == ["pdf", "excel"] for adres in adresler)
@@ -1131,7 +1160,7 @@ def test_28_herkese_yeniden_gonderim() -> tuple[bool, str]:
         f"exit={kod} indirme={len(indirmeler)} onceki_indirme={onceki_indirme} "
         f"gonderim={len(yakalanan)} "
         f"to={yakalanan[0]['to'] if yakalanan else None} "
-        f"ek={len(yakalanan[0]['attachments']) if yakalanan else 0} "
+        f"ek={ek.get('filename')} "
         f"gonderildi={guncel['posta']['gonderildi']}"
     )
 
@@ -1160,6 +1189,184 @@ def test_29_herkese_gecersiz_kombinasyon() -> tuple[bool, str]:
         f"posta_cagri={len(sahte_posta.cagrilar)} "
         f"manifest={(veri / f'{AY}-manifest.json').exists()} "
         f"log={(veri / 'log').exists()}"
+    )
+
+
+def test_30_istek_boyutu_muhasebesi() -> tuple[bool, str]:
+    pdf_bayt = 4_685_521
+    xlsx_bayt = 226_715
+    ekler = [
+        {
+            "filename": "liste.pdf",
+            "content_type": posta._MIME["pdf"],
+            "content": base64.b64encode(b"x" * pdf_bayt).decode("ascii"),
+        },
+        {
+            "filename": "liste.xlsx",
+            "content_type": posta._MIME["excel"],
+            "content": base64.b64encode(b"y" * xlsx_bayt).decode("ascii"),
+        },
+    ]
+    adresler = ["a@test", "b@test"]
+    limit = 6_291_456
+    ham_toplam = pdf_bayt + xlsx_bayt
+    istek = posta._istek_boyutu(
+        adresler,
+        posta.konu_metni("Aralık", 2026, ["pdf", "excel"]),
+        posta.govde_metni("Aralık", 2026),
+        ekler,
+    )
+    gruplar = posta._ek_gruplari(ekler, limit, adresler, "Aralık", 2026)
+    kosul = (
+        ham_toplam < limit
+        and istek > limit
+        and len(gruplar) == 2
+        and [len(grup) for grup in gruplar] == [1, 1]
+        and [grup[0]["content_type"] for grup in gruplar]
+        == [posta._MIME["pdf"], posta._MIME["excel"]]
+    )
+    return kosul, (
+        f"ham={ham_toplam} istek={istek} limit={limit} "
+        f"gruplar={[len(grup) for grup in gruplar]}"
+    )
+
+
+def test_31_pdf_tek_basina_sinir_alti() -> tuple[bool, str]:
+    veri = _hazirla("t31")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf_bayt = 4_710_000
+    pdf = veri / "sinirda.pdf"
+    pdf.write_bytes(b"z" * pdf_bayt)
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    ayarlar = _sentetik_ayarlar()
+    adresler = ["x@test", "y@test"]
+    ayarlar["alici"] = [
+        {"eposta": adres, "ekler": ["pdf"], "sef": False} for adres in adresler
+    ]
+    limit = int(ayarlar["posta"]["maks_toplam_bayt"])
+    istek = posta._istek_boyutu(
+        adresler,
+        posta.konu_metni("Aralık", 2026, ["pdf"]),
+        posta.govde_metni("Aralık", 2026),
+        [posta._ek_nesnesi(pdf, "pdf")],
+    )
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js)
+    kosul = (
+        istek <= limit
+        and istek > limit - 50_000
+        and sonuc["basarili"] is True
+        and len(yakalanan) == 1
+        and yakalanan[0]["to"] == adresler
+        and len(yakalanan[0]["attachments"]) == 1
+        and yakalanan[0]["subject"].endswith("(PDF)")
+        and [g["ekler"] for g in sonuc["gonderimler"]] == [["pdf"], ["pdf"]]
+    )
+    return kosul, (
+        f"istek={istek} limit={limit} fark={limit - istek} "
+        f"gonderim={len(yakalanan)} "
+        f"to={yakalanan[0]['to'] if yakalanan else None} "
+        f"ek={len(yakalanan[0]['attachments']) if yakalanan else 0}"
+    )
+
+
+def test_32_zip_paketleme() -> tuple[bool, str]:
+    veri = _hazirla("t32")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf_bayt = 4_685_521
+    xlsx_bayt = 226_715
+    pdf_veri = b"x" * pdf_bayt
+    xlsx_veri = b"y" * xlsx_bayt
+    pdf = veri / "liste.pdf"
+    pdf.write_bytes(pdf_veri)
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    xlsx = veri / "liste.xlsx"
+    xlsx.write_bytes(xlsx_veri)
+    ayarlar = _sentetik_ayarlar()
+    ayarlar["posta"]["paket"] = "zip"
+    adresler = ["x@test", "y@test"]
+    ayarlar["alici"] = [
+        {"eposta": adres, "ekler": ["pdf", "excel"], "sef": False}
+        for adres in adresler
+    ]
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
+    durum = kalistir._posta_durumunu_birlestir(
+        kalistir._bos_posta(ayarlar), sonuc, ayarlar
+    )["alici_durumu"]
+
+    ek = yakalanan[0]["attachments"][0] if yakalanan else {}
+    zip_adi = ek.get("filename", "")
+    icerik = base64.b64decode(ek.get("content", ""))
+    with zipfile.ZipFile(io.BytesIO(icerik)) as z:
+        adlar = z.namelist()
+        pdf_ok = z.read("liste.pdf") == pdf_veri
+        xlsx_ok = z.read("liste.xlsx") == xlsx_veri
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 1
+        and yakalanan[0]["to"] == adresler
+        and yakalanan[0]["subject"].endswith("(PDF + Excel)")
+        and len(yakalanan[0]["attachments"]) == 1
+        and zip_adi.endswith(".zip")
+        and ek.get("content_type") == posta._MIME["zip"]
+        and set(adlar) == {"liste.pdf", "liste.xlsx"}
+        and pdf_ok
+        and xlsx_ok
+        and all(
+            durum[adres]["basarili"] is True
+            and durum[adres]["ekler"] == ["pdf", "excel"]
+            for adres in adresler
+        )
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} zip={zip_adi} icerik={adlar} "
+        f"pdf_ok={pdf_ok} xlsx_ok={xlsx_ok} "
+        f"ekler={[durum[a]['ekler'] for a in adresler]}"
+    )
+
+
+def test_33_gercek_6_alici_tek_zip() -> tuple[bool, str]:
+    veri = _hazirla("t33")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "liste.pdf"
+    pdf.write_bytes(b"x" * 4_685_521)
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    xlsx = veri / "liste.xlsx"
+    xlsx.write_bytes(b"y" * 226_715)
+    ayarlar = _ayarlar()  # gerçek 6 alıcı, paket=zip
+    adresler = [alici["eposta"] for alici in ayarlar["alici"]]
+    limit = int(ayarlar["posta"]["maks_toplam_bayt"])
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
+    ek = yakalanan[0]["attachments"][0] if yakalanan else {}
+    istek = (
+        len(json.dumps(yakalanan[0], allow_nan=False).encode("utf-8"))
+        if yakalanan
+        else 0
+    )
+    kosul = (
+        sonuc["basarili"] is True
+        and len(ayarlar["alici"]) == 6
+        and len(yakalanan) == 1
+        and yakalanan[0]["to"] == adresler
+        and len(yakalanan[0]["attachments"]) == 1
+        and ek.get("filename", "").endswith(".zip")
+        and yakalanan[0]["subject"].endswith("(PDF + Excel)")
+        and istek <= limit
+        and all(g["basarili"] for g in sonuc["gonderimler"])
+        and all(g["ekler"] == ["pdf", "excel"] for g in sonuc["gonderimler"])
+    )
+    return kosul, (
+        f"alici={len(ayarlar['alici'])} gonderim={len(yakalanan)} "
+        f"zip={ek.get('filename')} istek={istek} limit={limit} "
+        f"to={yakalanan[0]['to'] if yakalanan else None}"
     )
 
 
@@ -1214,6 +1421,10 @@ def main() -> int:
         ("27 karışık ek setleri", test_27_karisik_setler),
         ("28 herkese yeniden gönderim", test_28_herkese_yeniden_gonderim),
         ("29 herkese geçersiz kombinasyon", test_29_herkese_gecersiz_kombinasyon),
+        ("30 istek boyutu muhasebesi", test_30_istek_boyutu_muhasebesi),
+        ("31 PDF tek başına sınır altı", test_31_pdf_tek_basina_sinir_alti),
+        ("32 ZIP paketleme", test_32_zip_paketleme),
+        ("33 gerçek 6 alıcı tek ZIP", test_33_gercek_6_alici_tek_zip),
     ]
     for ad, fonksiyon in testler:
         _calistir_test(ad, fonksiyon)

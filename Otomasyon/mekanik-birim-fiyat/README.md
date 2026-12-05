@@ -94,24 +94,32 @@ Normal çalışmada yalnızca en yeni 3 ayın dosyaları tutulur; **3 PDF + 3 JS
    sayılmaz. Boş fiyat, fiyatı okunamayan kayıt ve bölüm sayısı denetlenir.
 5. **Posta:** Alıcılar istedikleri ek setine göre gruplanır. Aynı seti isteyen
    alıcılar **tek e-postada**, hepsi `To` alanında gönderilir; örneğin 6 alıcı
-   PDF+Excel isterse tek e-posta çıkar. JSON her ay üretilir ama e-posta ile
-   gönderilmez. İstek toplamı (gövde + eklerin ham boyutu) 6 MB sınırını
-   aşarsa ek türü başına bir toplu e-posta gider ve her e-postada grubun tüm
-   alıcıları `To` alanında yer alır; hiçbir tür sessizce düşürülmez.
+   PDF+Excel isterse tek e-posta çıkar. Birden çok ek, `posta.paket` ayarı
+   `"zip"` ise **tek ZIP** olarak paketlenir (kayıpsız); böylece PDF+Excel tek
+   e-postada rahatça sığar. JSON her ay üretilir ama e-posta ile gönderilmez.
+   İstek gövdesi (base64 dahil) 6 MiB sınırını aşarsa ek türü başına bir toplu
+   e-posta gider ve her e-postada grubun tüm alıcıları `To` alanında yer alır;
+   hiçbir tür sessizce düşürülmez.
 
 ## Posta boyut sınırı
 
-AgentMail tek istekte gövde ve tüm eklerin ham içeriği toplamına 6 MB sınırı
-koyar (`ayarlar.json` → `posta.maks_toplam_bayt`). Gönderim öncesi
-`ek boyutları + gövde` hesaplanır:
+AgentMail sınırı **gönderilen HTTP istek gövdesinin tamamına** (base64 ekler +
+gövde) uygulanır: 6 MiB = 6.291.456 bayt (`ayarlar.json` →
+`posta.maks_toplam_bayt`). Ham ek kapasitesi bunun 3/4'ü kadardır (~4,7 MB).
+Gönderim öncesi `_istek_boyutu` ile tam istek gövdesi hesaplanır:
 
-- Toplam sınır içindeyse tek e-posta gider; grubun tüm alıcıları `To`
+- İstek sınır içindeyse tek e-posta gider; grubun tüm alıcıları `To`
   alanındadır, konu `(PDF + Excel)` olur.
-- Toplam sınırı aşarsa her ek türü ayrı toplu e-posta olur; konular `(PDF)` ve
-  `(Excel)` olur, her iki e-postada da grubun tüm alıcıları `To` alanındadır.
-  Örnek: 6 alıcı PDF+Excel → 1 e-posta; limit aşılırsa 2 e-posta.
+- `posta.paket = "zip"` ise birden çok ek önce tek ZIP'e paketlenir. Aralık
+  2026 ölçümü: PDF (4.685.521 B) + Excel (226.715 B) ayrı ayrı 6,55 MB istek
+  yapıp `413` ile reddedilirken, ZIP tek ek 5,00 MB istek ile sınıra ~1,29 MB
+  boşlukla sığar.
+- ZIP de sığmazsa (veya `paket = "yok"` ise) her ek türü ayrı toplu e-posta
+  olur; konular `(PDF)` ve `(Excel)` olur, her iki e-postada da grubun tüm
+  alıcıları `To` alanındadır. Örnek: 6 alıcı PDF+Excel → 1 e-posta (ZIP);
+  sığmazsa 2 e-posta.
 - Tek bir ek kendi başına sınırı aşıyorsa yalnız o tür için net hata üretilir
-  (`PDF tek başına 6 MB sınırını aşıyor`); diğer tür yine gönderilir ve çalışma
+  (`PDF tek başına istek sınırını aşıyor`); diğer tür yine gönderilir ve çalışma
   çıkış kodu 5 döner.
 
 ## JSON ve Excel üretimi
@@ -175,7 +183,7 @@ python dogrula_testleri.py
 ```
 
 Ağ ve gerçek e-posta kullanmaz; indirme ve posta taşıyıcısı taklit edilir.
-29 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
+33 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
 
 Testler `ALFRED_VERI` ile geçici bir dizin kullanır; gerçek veri dizinini
 kirletmemek için ayrıca `ALFRED_TEST_TMP` ve `ALFRED_TEST_PDF` ile yollar

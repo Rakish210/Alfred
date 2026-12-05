@@ -84,6 +84,7 @@
     "api_url": "https://api.agentmail.to/v0/inboxes/{inbox}/messages/send",
     "api_key_env": "AGENTMAIL_API_KEY",
     "zaman_asimi_sn": 300,
-    "maks_toplam_bayt": 6000000
+    "maks_toplam_bayt": 6291456,
+    "paket": "zip"
   }
 }
