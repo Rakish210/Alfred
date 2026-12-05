@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 import ayristirici
 import csb
+import excel
 import posta
 
 ISTANBUL = ZoneInfo("Europe/Istanbul")
@@ -129,12 +130,13 @@ def _gunluk_kur(yol: Path) -> logging.Logger:
     return kayitci
 
 
-def _dosya_yollari(veri: Path, yil: int, ay_no: int) -> tuple[Path, Path, Path]:
-    """Ay için PDF, JSON ve manifest yollarını üretir."""
+def _dosya_yollari(veri: Path, yil: int, ay_no: int) -> tuple[Path, Path, Path, Path]:
+    """Ay için PDF, JSON, Excel ve manifest yollarını üretir."""
     kok = f"{yil}-{ay_no:02d}"
     return (
         veri / f"{kok}-mekanik-birim-fiyat.pdf",
         veri / f"{kok}-mekanik-birim-fiyat.json",
+        veri / f"{kok}-mekanik-birim-fiyat.xlsx",
         veri / f"{kok}-manifest.json",
     )
 
@@ -176,6 +178,49 @@ def _dosyalar_gecerli(
     if int(icerik.get("kayit_sayisi", 0)) != int(manifest.get("poz_sayisi", 0)):
         return False
     return manifest.get("pdf_sha256") == _sha256(pdf_yolu)
+
+
+def _excel_gecerli(manifest: dict[str, Any] | None, excel_yolu: Path) -> bool:
+    """Mevcut Excel'in manifestteki ``excel_sha256`` ile eşleştiğini doğrular."""
+    if manifest is None or not excel_yolu.exists():
+        return False
+    beklenen = manifest.get("excel_sha256")
+    if not beklenen:
+        return False
+    return beklenen == _sha256(excel_yolu)
+
+
+def _manifest_excel_guncelle(
+    manifest_yolu: Path, excel_bilgi: dict[str, Any]
+) -> None:
+    """Mevcut manifeste Excel özeti ve boyutunu posta bloğunu bozmadan ekler."""
+    manifest = _manifest_oku(manifest_yolu)
+    if manifest is None:
+        return
+    manifest["excel_sha256"] = excel_bilgi["sha256"]
+    manifest["excel_boyut"] = excel_bilgi["boyut"]
+    manifest_yolu.write_text(
+        json.dumps(manifest, ensure_ascii=True, indent=2),
+        encoding="utf-8",
+    )
+
+
+def _excel_uret(
+    json_yolu: Path,
+    excel_yolu: Path,
+    manifest_bilgi: dict[str, Any],
+    manifest_yolu: Path,
+    kayitci: logging.Logger,
+) -> dict[str, Any] | int:
+    """JSON'dan Excel üretir; hata durumunda çıkış kodunu döndürür."""
+    try:
+        bilgi = excel.excel_uret(json_yolu, excel_yolu, manifest_bilgi)
+    except (excel.ExcelHatasi, OSError, ValueError, KeyError) as hata:
+        kayitci.error("Excel üretilemedi: %s", hata)
+        return CIKIS_INDIRME_HATASI
+    kayitci.info("Excel üretildi: %d satır, %d bayt", bilgi["satir"], bilgi["boyut"])
+    _manifest_excel_guncelle(manifest_yolu, bilgi)
+    return bilgi
 
 
 def _bos_posta(ayarlar: dict[str, Any]) -> dict[str, Any]:
@@ -225,6 +270,7 @@ def _manifest_yaz(
     uyarilar: list[str],
     kuru: bool,
     posta_durumu: dict[str, Any],
+    excel_bilgi: dict[str, Any] | None = None,
 ) -> None:
     """Manifest dosyasını indirme, doğrulama ve posta durumuyla yazar."""
     manifest = {
@@ -240,6 +286,9 @@ def _manifest_yaz(
         "kuru": kuru,
         "posta": posta_durumu,
     }
+    if excel_bilgi is not None:
+        manifest["excel_sha256"] = excel_bilgi["sha256"]
+        manifest["excel_boyut"] = excel_bilgi["boyut"]
     manifest_yolu.write_text(
         json.dumps(manifest, ensure_ascii=True, indent=2),
         encoding="utf-8",
@@ -266,7 +315,12 @@ def _manifest_posta_guncelle(
 def _ay_gruplari(veri: Path) -> dict[tuple[int, int], list[Path]]:
     """Veri dizinindeki ay dosyalarını (yıl, ay) anahtarıyla gruplar."""
     gruplar: dict[tuple[int, int], list[Path]] = {}
-    for desen in ("*-mekanik-birim-fiyat.pdf", "*-mekanik-birim-fiyat.json", "*-manifest.json"):
+    for desen in (
+        "*-mekanik-birim-fiyat.pdf",
+        "*-mekanik-birim-fiyat.json",
+        "*-mekanik-birim-fiyat.xlsx",
+        "*-manifest.json",
+    ):
         for yol in veri.glob(desen):
             eslesme = AY_DOSYA_DESENI.match(yol.name)
             if eslesme:
@@ -421,6 +475,7 @@ def _posta_dene(
     yil: int,
     pdf_yolu: Path,
     json_yolu: Path,
+    excel_yolu: Path | None,
     alicilar: list[dict[str, Any]],
     kayitci: logging.Logger,
 ) -> tuple[int, dict[str, Any] | None]:
@@ -432,7 +487,13 @@ def _posta_dene(
 
     try:
         sonuc = posta.gonder(
-            ayarlar, ay, yil, pdf_yolu, json_yolu, hedef_alicilar=alicilar
+            ayarlar,
+            ay,
+            yil,
+            pdf_yolu,
+            json_yolu,
+            excel_yolu,
+            hedef_alicilar=alicilar,
         )
     except posta.PostaHatasi as hata:
         kayitci.error("Posta hatası: %s", hata)
@@ -461,6 +522,7 @@ def _posta_asamasi(
     yil: int,
     pdf_yolu: Path,
     json_yolu: Path,
+    excel_yolu: Path | None,
     manifest_yolu: Path,
     manifest: dict[str, Any],
     kayitci: logging.Logger,
@@ -483,7 +545,7 @@ def _posta_asamasi(
         ", ".join(alici["eposta"] for alici in bekleyen),
     )
     kod, sonuc = _posta_dene(
-        ayarlar, ay, yil, pdf_yolu, json_yolu, bekleyen, kayitci
+        ayarlar, ay, yil, pdf_yolu, json_yolu, excel_yolu, bekleyen, kayitci
     )
     if sonuc is None:
         return kod
@@ -518,12 +580,28 @@ def main(argv: list[str] | None = None) -> int:
         argumanlar.zorla,
     )
 
-    pdf_yolu, json_yolu, manifest_yolu = _dosya_yollari(veri, yil, ay_no)
+    pdf_yolu, json_yolu, excel_yolu, manifest_yolu = _dosya_yollari(veri, yil, ay_no)
     manifest = _manifest_oku(manifest_yolu)
 
     if not argumanlar.zorla and _dosyalar_gecerli(
         manifest, pdf_yolu, json_yolu, ayarlar
     ):
+        if not _excel_gecerli(manifest, excel_yolu):
+            excel_bilgi = _excel_uret(
+                json_yolu,
+                excel_yolu,
+                {
+                    "ay": ay,
+                    "yil": yil,
+                    "kaynak_url": manifest.get("kaynak_url", ""),
+                    "pdf_sha256": manifest.get("pdf_sha256", ""),
+                },
+                manifest_yolu,
+                kayitci,
+            )
+            if isinstance(excel_bilgi, int):
+                return excel_bilgi
+            manifest = _manifest_oku(manifest_yolu) or manifest
         posta_durumu = manifest.get("posta") or _bos_posta(ayarlar)
         bekleyen = _bekleyen_alicilar(posta_durumu, ayarlar)
         if not bekleyen:
@@ -557,6 +635,7 @@ def main(argv: list[str] | None = None) -> int:
             yil,
             pdf_yolu,
             json_yolu,
+            excel_yolu,
             manifest_yolu,
             manifest,
             kayitci,
@@ -583,6 +662,20 @@ def main(argv: list[str] | None = None) -> int:
     ayristirma, dogrulama = sonuc
 
     _json_yaz(json_yolu, ay, yil, pdf_bilgi, ayristirma)
+    excel_bilgi = _excel_uret(
+        json_yolu,
+        excel_yolu,
+        {
+            "ay": ay,
+            "yil": yil,
+            "kaynak_url": pdf_bilgi["kaynak_url"],
+            "pdf_sha256": pdf_bilgi["sha256"],
+        },
+        manifest_yolu,
+        kayitci,
+    )
+    if isinstance(excel_bilgi, int):
+        return excel_bilgi
     uyarilar = ayristirma["uyarilar"] + dogrulama["uyarilar"]
     if argumanlar.kuru and manifest and manifest.get("posta"):
         posta_durumu = manifest["posta"]
@@ -596,8 +689,9 @@ def main(argv: list[str] | None = None) -> int:
         uyarilar,
         argumanlar.kuru,
         posta_durumu,
+        excel_bilgi,
     )
-    kayitci.info("JSON ve manifest yazıldı: %s", json_yolu.name)
+    kayitci.info("JSON, Excel ve manifest yazıldı: %s", json_yolu.name)
 
     if argumanlar.kuru:
         kayitci.info("Kuru çalışma: e-posta gönderilmedi")
@@ -611,6 +705,7 @@ def main(argv: list[str] | None = None) -> int:
         yil,
         pdf_yolu,
         json_yolu,
+        excel_yolu,
         manifest_yolu,
         guncel,
         kayitci,

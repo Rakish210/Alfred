@@ -9,10 +9,10 @@ Tarayıcı, Playwright veya LLM kullanılmaz; akış tamamen HTTP ve PyMuPDF tab
 ## Gereksinimler
 
 - Python 3.11+
-- `pymupdf`, `requests`
+- `pymupdf`, `requests`, `openpyxl`
 
 ```powershell
-pip install pymupdf requests
+pip install -r requirements.txt
 ```
 
 ## Yapılandırma
@@ -58,12 +58,15 @@ Veri dizininde, ay başına:
 
 - `YYYY-MM-mekanik-birim-fiyat.pdf` — indirilen ve bütünlüğü doğrulanmış PDF
 - `YYYY-MM-mekanik-birim-fiyat.json` — ayrıştırılmış kayıtlar
-- `YYYY-MM-manifest.json` — kaynak URL, indirme zamanı, SHA-256, poz sayısı,
-  `eksik_pozlar`, `ham_fark`, uyarılar ve alıcı bazında `posta` durumu
+- `YYYY-MM-mekanik-birim-fiyat.xlsx` — JSON'dan üretilmiş, biçimlendirilmiş Excel
+  (`Birim Fiyat` ve `Bilgi` sayfaları)
+- `YYYY-MM-manifest.json` — kaynak URL, indirme zamanı, PDF/Excel SHA-256,
+  poz sayısı, `eksik_pozlar`, `ham_fark`, uyarılar ve alıcı bazında `posta` durumu
 - `log/mekanik-YYYY-MM.log` — ISO 8601 zaman damgalı çalışma günlüğü
 
-Normal çalışmada yalnızca en yeni 3 ayın dosyaları tutulur; daha eskiler
-otomatik silinir. `--kuru` çalışması eski ayları silmez.
+Normal çalışmada yalnızca en yeni 3 ayın dosyaları tutulur; **3 PDF + 3 JSON +
+3 Excel** ve manifestleri saklanır, daha eskiler otomatik silinir. `--kuru`
+çalışması eski ayları silmez.
 
 ## Akış
 
@@ -80,8 +83,9 @@ otomatik silinir. `--kuru` çalışması eski ayları silmez.
 4. **Doğrulama:** Tablo satırı farkı (`eksik_pozlar`) ve ham metin farkı
    (`ham_fark`) ayrı raporlanır. Dipnotlardaki `BFT ...` referansları eksik poz
    sayılmaz. Boş fiyat, fiyatı okunamayan kayıt ve bölüm sayısı denetlenir.
-5. **Posta:** Alıcıların `ekler` listesine göre gönderilir. Şu an tüm alıcılar
-   yalnız PDF alır; JSON üretilir ama e-posta ile gönderilmez. İstek toplamı
+5. **Posta:** Alıcıların `ekler` listesine göre gönderilir. `huseyin@kpd.com.tr`
+   ve `mahmut@kpd.com.tr` hem PDF hem Excel alır; diğerleri yalnız PDF alır.
+   JSON her ay üretilir ama e-posta ile gönderilmez. İstek toplamı
    (gövde + eklerin ham boyutu) 6 MB sınırını aşarsa ek türleri ayrı e-postalara
    bölünür; hiçbir tür sessizce düşürülmez.
 
@@ -98,7 +102,7 @@ koyar (`ayarlar.json` → `posta.maks_toplam_bayt`). Gönderim öncesi
   (`PDF tek başına 6 MB sınırını aşıyor`); diğer tür yine gönderilir ve çalışma
   çıkış kodu 5 döner.
 
-## JSON üretimi ve gönderimi
+## JSON ve Excel üretimi
 
 JSON her ay üretilir ve `veri/` altında `YYYY-MM-mekanik-birim-fiyat.json`
 olarak saklanır. E-posta ile gönderimi **kapalıdır**: hiçbir alıcının `ekler`
@@ -106,12 +110,18 @@ listesinde `"json"` yoktur. Tekrar açmak için ilgili alıcının (ör. Şef)
 `ayarlar.json` içindeki `ekler` listesine `"json"` eklemek yeterlidir; kod
 değişikliği gerekmez.
 
+Excel, PDF'ten değil **JSON'dan** üretilir; JSON zaten koordinat tabanlı ayrıştırma
+ile doğrulanmış kayıtları taşır. Üretim sonunda dosya openpyxl ile yeniden açılıp
+satır sayısı doğrulanır, ardından `excel_sha256` ve `excel_boyut` manifeste yazılır.
+Mevcut ayın dosyaları geçerli ama Excel yoksa (veya manifestteki `excel_sha256` ile
+eşleşmiyorsa) **yeniden indirme ve ayrıştırma yapılmaz**; Excel yalnızca hazır
+JSON'dan yeniden üretilir.
+
 ## Alıcılar
 
 `ayarlar.json` → `alici` listesi. `huseyin@kpd.com.tr` ve `mahmut@kpd.com.tr`
-ileride Excel ekini de alacak; Excel üretimi henüz olmadığı için şimdilik
-`["pdf"]` ile tanımlı. Excel üretimi eklendiğinde (4. adım) bu iki alıcının
-`ekler` listesi `["pdf", "excel"]` yapılacak.
+`["pdf", "excel"]` ile tanımlıdır (hem PDF hem Excel alır); diğer alıcılar
+`["pdf"]` alır. Hiçbir alıcıda `"json"` yoktur.
 
 ## Posta durumu ve tekrar çalıştırma
 
@@ -141,7 +151,7 @@ python dogrula_testleri.py
 ```
 
 Ağ ve gerçek e-posta kullanmaz; indirme ve posta taşıyıcısı taklit edilir.
-17 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
+24 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
 
 Testler `ALFRED_VERI` ile geçici bir dizin kullanır; gerçek veri dizinini
 kirletmemek için ayrıca `ALFRED_TEST_TMP` ve `ALFRED_TEST_PDF` ile yollar

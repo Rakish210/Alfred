@@ -16,7 +16,15 @@ from typing import Any
 import requests
 
 # Ek türüne göre MIME tipi; yeni tür eklenirse burada tanımlanır.
-_MIME = {"pdf": "application/pdf", "json": "application/json"}
+_MIME = {
+    "pdf": "application/pdf",
+    "excel": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "json": "application/json",
+}
+
+# Konu metninde bilinen türler için sabit sıra ve etiketler.
+_KONU_ETIKETLERI = {"pdf": "PDF", "excel": "Excel", "json": "JSON"}
+_KONU_SIRASI = ("pdf", "excel", "json")
 
 
 class PostaHatasi(Exception):
@@ -33,12 +41,11 @@ def govde_metni(ay: str, yil: int) -> str:
 
 def konu_metni(ay: str, yil: int, ek_turleri: list[str]) -> str:
     """Ek türlerine göre e-posta konusunu üretir."""
-    if "pdf" in ek_turleri and "json" in ek_turleri:
-        tur = "PDF + JSON"
-    elif "json" in ek_turleri:
-        tur = "JSON"
-    elif "pdf" in ek_turleri:
-        tur = "PDF"
+    bilinen = [
+        _KONU_ETIKETLERI[tur] for tur in _KONU_SIRASI if tur in ek_turleri
+    ]
+    if bilinen:
+        tur = " + ".join(bilinen)
     else:
         tur = " + ".join(tur.upper() for tur in ek_turleri)
     return f"{ay} {yil} Mekanik Tesisat Birim Fiyat Listesi ({tur})"
@@ -87,7 +94,7 @@ def _ham_boyut(ek: dict[str, str]) -> int:
 
 
 def _tur_adi(content_type: str) -> str:
-    """MIME tipini ek türü adına (``pdf``/``json``) çevirir."""
+    """MIME tipini ek türü adına (``pdf``/``excel``/``json``) çevirir."""
     for tur, mime in _MIME.items():
         if mime == content_type:
             return tur
@@ -203,6 +210,7 @@ def gonder(
     yil: int,
     pdf_yolu: Path,
     json_yolu: Path,
+    excel_yolu: Path | None = None,
     hedef_alicilar: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Listeyi ayarlarda tanımlı alıcılara gönderir.
@@ -213,6 +221,7 @@ def gonder(
         yil: Liste yılı.
         pdf_yolu: Eklenecek PDF dosyası.
         json_yolu: Eklenecek JSON dosyası.
+        excel_yolu: Eklenecek Excel dosyası; ``None`` ise eklenmez.
         hedef_alicilar: Yalnızca bu alıcılara gönderir; ``None`` ise tüm liste.
 
     Returns:
@@ -234,6 +243,8 @@ def gonder(
     limit = int(posta["maks_toplam_bayt"])
     butce = limit - len(govde_metni(ay, yil).encode("utf-8"))
     dosyalar = {"pdf": pdf_yolu, "json": json_yolu}
+    if excel_yolu is not None:
+        dosyalar["excel"] = excel_yolu
     uyarilar: list[str] = []
     sonuclar: list[dict[str, Any]] = []
 
@@ -252,20 +263,26 @@ def gonder(
                     }
                 )
                 continue
-            sonuclar.append(
-                _aliciya_gonder(
-                    oturum,
-                    url,
-                    anahtar,
-                    alici,
-                    ay,
-                    yil,
-                    ekler,
-                    butce,
-                    limit,
-                    zaman_asimi,
-                )
+            sonuc = _aliciya_gonder(
+                oturum,
+                url,
+                anahtar,
+                alici,
+                ay,
+                yil,
+                ekler,
+                butce,
+                limit,
+                zaman_asimi,
             )
+            eksik = [
+                tur for tur in alici.get("ekler", []) if tur not in sonuc["ekler"]
+            ]
+            if eksik:
+                sonuc["basarili"] = False
+                if not sonuc.get("hata"):
+                    sonuc["hata"] = "eksik ek: " + ", ".join(eksik)
+            sonuclar.append(sonuc)
 
     return {
         "basarili": all(sonuc["basarili"] for sonuc in sonuclar),

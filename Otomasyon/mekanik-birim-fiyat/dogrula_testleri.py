@@ -20,9 +20,11 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 import requests
+from openpyxl import load_workbook
 
 import ayristirici
 import csb
+import excel
 import kalistir
 import posta
 
@@ -133,6 +135,7 @@ class _PostaSirasi:
         yil: int,
         pdf_yolu: Path,
         json_yolu: Path,
+        excel_yolu: Path | None = None,
         hedef_alicilar: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         alicilar = hedef_alicilar if hedef_alicilar is not None else ayarlar["alici"]
@@ -172,6 +175,7 @@ class _PostaKayit:
         yil: int,
         pdf_yolu: Path,
         json_yolu: Path,
+        excel_yolu: Path | None = None,
         hedef_alicilar: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         alicilar = hedef_alicilar if hedef_alicilar is not None else ayarlar["alici"]
@@ -654,7 +658,7 @@ def test_16_tek_ek_limiti() -> tuple[bool, str]:
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, hedef_alicilar=sef)
         kod, _ = kalistir._posta_dene(
-            ayarlar, "Aralık", 2026, pdf, js, sef, _sessiz_kayitci()
+            ayarlar, "Aralık", 2026, pdf, js, None, sef, _sessiz_kayitci()
         )
     gonderim = sonuc["gonderimler"][0]
     hata = gonderim["hata"] or ""
@@ -779,11 +783,189 @@ def test_20_gercek_ayarlar_alici_listesi() -> tuple[bool, str]:
         len(ayarlar["alici"]) == 6
         and list(ekler) == beklenen
         and ekler["arifkaraman16@gmail.com"] == ["pdf"]
-        and ekler["huseyin@kpd.com.tr"] == ["pdf"]
-        and ekler["mahmut@kpd.com.tr"] == ["pdf"]
+        and ekler["huseyin@kpd.com.tr"] == ["pdf", "excel"]
+        and ekler["mahmut@kpd.com.tr"] == ["pdf", "excel"]
         and all("json" not in turler for turler in ekler.values())
     )
     return kosul, f"alici={len(ayarlar['alici'])} ekler={list(ekler.items())}"
+
+
+def test_21_excel_uretimi() -> tuple[bool, str]:
+    veri = _hazirla("t21")
+    kayitlar = [
+        {
+            "poz": "TM-001",
+            "bolum": "BÖLÜM 1",
+            "tanim": "Boru",
+            "birim": "m",
+            "birim_fiyat": 100.5,
+            "montaj_bedeli": 20.25,
+            "supheli": [],
+        },
+        {
+            "poz": "TM-002",
+            "bolum": "BÖLÜM 1",
+            "tanim": "Vana",
+            "birim": "ad",
+            "birim_fiyat": 50.0,
+            "montaj_bedeli": None,
+            "supheli": ["fiyat_okunamadi"],
+        },
+    ]
+    json_yolu = veri / "ornek.json"
+    json_yolu.write_text(
+        json.dumps(
+            {
+                "ay": "Aralık",
+                "yil": 2026,
+                "kaynak_url": "https://test/ornek.pdf",
+                "pdf_sha256": "abc",
+                "kayit_sayisi": len(kayitlar),
+                "kayitlar": kayitlar,
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    xlsx = veri / "ornek.xlsx"
+    bilgi = excel.excel_uret(
+        json_yolu,
+        xlsx,
+        {
+            "ay": "Aralık",
+            "yil": 2026,
+            "kaynak_url": "https://test/ornek.pdf",
+            "pdf_sha256": "abc",
+        },
+    )
+
+    kitap = load_workbook(xlsx)
+    ws = kitap["Birim Fiyat"]
+    basliklar = [hucre.value for hucre in ws[1]]
+    ilk = [hucre.value for hucre in ws[2]]
+    ikinci = [hucre.value for hucre in ws[3]]
+    tekrar = load_workbook(xlsx, read_only=True)
+    try:
+        satir_sayisi = tekrar["Birim Fiyat"].max_row
+    finally:
+        tekrar.close()
+
+    kosul = (
+        satir_sayisi == len(kayitlar) + 1
+        and ws.max_row == len(kayitlar) + 1
+        and basliklar
+        == ["Bölüm", "Poz", "Tanım", "Birim", "Birim Fiyat", "Montaj Bedeli", "Toplam", "Uyarı"]
+        and ilk[1] == "TM-001"
+        and ilk[4] == 100.5
+        and ilk[6] == 120.75
+        and ikinci[6] is None
+        and ikinci[7] == "fiyat_okunamadi"
+        and "Bilgi" in kitap.sheetnames
+        and bilgi["satir"] == len(kayitlar)
+        and bilgi["boyut"] > 0
+        and len(bilgi["sha256"]) == 64
+    )
+    return kosul, (
+        f"satir={satir_sayisi} basliklar={basliklar} ilk={ilk[1]},{ilk[4]},{ilk[6]} "
+        f"bilgi={bilgi['satir']} boyut={bilgi['boyut']} sha={bilgi['sha256'][:8]}"
+    )
+
+
+def test_22_pdf_excel_alicisi() -> tuple[bool, str]:
+    veri = _hazirla("t22")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "kucuk.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    xlsx = veri / "kucuk.xlsx"
+    xlsx.write_bytes(b"PK-xlsx-test")
+    ayarlar = _sentetik_ayarlar()
+    ayarlar["alici"] = [
+        {"eposta": "excel@test", "ekler": ["pdf", "excel"], "sef": False}
+    ]
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
+
+    gonderim = sonuc["gonderimler"][0]
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 1
+        and yakalanan[0]["subject"].endswith("(PDF + Excel)")
+        and len(yakalanan[0]["attachments"]) == 2
+        and gonderim["ekler"] == ["pdf", "excel"]
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} konu={yakalanan[0]['subject'][-20:]} "
+        f"ekler={gonderim['ekler']}"
+    )
+
+
+def test_23_excel_eksi_yok() -> tuple[bool, str]:
+    veri = _hazirla("t23")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "kucuk.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    ayarlar = _sentetik_ayarlar()
+    ayarlar["alici"] = [
+        {"eposta": "excel@test", "ekler": ["pdf", "excel"], "sef": False}
+    ]
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=None)
+
+    gonderim = sonuc["gonderimler"][0]
+    kosul = (
+        sonuc["basarili"] is False
+        and gonderim["basarili"] is False
+        and gonderim["ekler"] == ["pdf"]
+        and any("excel" in uyari for uyari in sonuc["uyarilar"])
+    )
+    return kosul, (
+        f"basarili={sonuc['basarili']} ekler={gonderim['ekler']} "
+        f"uyari={sonuc['uyarilar']}"
+    )
+
+
+def test_24_excel_saklama() -> tuple[bool, str]:
+    veri = _hazirla("t24")
+    aylar = ["2026-09", "2026-10", "2026-11", "2026-12"]
+    for ay in aylar:
+        for ek in (
+            "mekanik-birim-fiyat.pdf",
+            "mekanik-birim-fiyat.json",
+            "mekanik-birim-fiyat.xlsx",
+            "manifest.json",
+        ):
+            (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
+
+    ayarlar = _sentetik_ayarlar()
+    indirmeler: list[int] = []
+    kod = _calistir(
+        ["--ay", AY, "--zorla"],
+        veri,
+        _sahte_pdf_getir(indirmeler),
+        _PostaSirasi([{}]),
+        ayarlar=ayarlar,
+    )
+    dosyalar = sorted(p.name for p in veri.glob("2026-*"))
+    kalan_aylar = sorted({ad[:7] for ad in dosyalar})
+    eski_xlsx = (veri / "2026-09-mekanik-birim-fiyat.xlsx").exists()
+    yeni_xlsx = (veri / f"{AY}-mekanik-birim-fiyat.xlsx").exists()
+    kosul = (
+        kod == 0
+        and kalan_aylar == ["2026-10", "2026-11", "2026-12"]
+        and len(dosyalar) == 12
+        and not eski_xlsx
+        and yeni_xlsx
+    )
+    return kosul, (
+        f"exit={kod} aylar={kalan_aylar} dosya={len(dosyalar)} "
+        f"eski_xlsx={eski_xlsx} yeni_xlsx={yeni_xlsx}"
+    )
 
 
 def _kontrol(ad: str, kosul: bool, ayrinti: str) -> None:
@@ -828,6 +1010,10 @@ def main() -> int:
         ("18 gerçek ayarlarda JSON eki yok", test_18_gercek_ayarlarda_json_ekli_yok),
         ("19 yeni alıcıya yalnız gönderim", test_19_yeni_aliciya_yalniz_gonderim),
         ("20 gerçek ayarlarda 6 alıcı", test_20_gercek_ayarlar_alici_listesi),
+        ("21 Excel üretimi", test_21_excel_uretimi),
+        ("22 pdf+excel alıcısı", test_22_pdf_excel_alicisi),
+        ("23 Excel eki yoksa", test_23_excel_eksi_yok),
+        ("24 Excel saklama", test_24_excel_saklama),
     ]
     for ad, fonksiyon in testler:
         _calistir_test(ad, fonksiyon)

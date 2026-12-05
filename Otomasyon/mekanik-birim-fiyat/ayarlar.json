@@ -29,12 +29,12 @@
     },
     {
       "eposta": "huseyin@kpd.com.tr",
-      "ekler": ["pdf"],
+      "ekler": ["pdf", "excel"],
       "sef": false
     },
     {
       "eposta": "mahmut@kpd.com.tr",
-      "ekler": ["pdf"],
+      "ekler": ["pdf", "excel"],
       "sef": false
     }
   ],
