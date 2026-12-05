@@ -58,6 +58,7 @@ RUN python3 -m venv /opt/venv \
         "openpyxl>=3.1,<4" \
         "numpy>=1.26,<3" \
         "PyMuPDF>=1.24,<2" \
+        "requests>=2.31,<3" \
         "lxml>=5,<7" \
         "PyYAML>=6,<7" \
         "matplotlib>=3.8,<4" \
