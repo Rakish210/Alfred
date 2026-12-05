@@ -524,13 +524,33 @@ def main(argv: list[str] | None = None) -> int:
     if not argumanlar.zorla and _dosyalar_gecerli(
         manifest, pdf_yolu, json_yolu, ayarlar
     ):
-        if manifest.get("posta", {}).get("gonderildi"):
+        posta_durumu = manifest.get("posta") or _bos_posta(ayarlar)
+        bekleyen = _bekleyen_alicilar(posta_durumu, ayarlar)
+        if not bekleyen:
             kayitci.info("Bu ay zaten tamamlanmış; yeniden işlem yapılmadı")
+            if not posta_durumu.get("gonderildi"):
+                posta_durumu = _posta_durumunu_birlestir(
+                    posta_durumu, {"gonderimler": []}, ayarlar
+                )
+                _manifest_posta_guncelle(manifest_yolu, posta_durumu, kuru=False)
             return CIKIS_BASARILI
         if argumanlar.kuru:
-            kayitci.info("Dosyalar hazır; kuru modda gönderim yapılmadı")
+            kayitci.info(
+                "Dosyalar hazır; kuru modda gönderim yapılmadı. "
+                "Bekleyen alıcılar: %s",
+                ", ".join(alici["eposta"] for alici in bekleyen),
+            )
             return CIKIS_BASARILI
-        kayitci.info("Dosyalar hazır; yalnızca bekleyen posta gönderilecek")
+        if posta_durumu.get("gonderildi"):
+            posta_durumu = _posta_durumunu_birlestir(
+                posta_durumu, {"gonderimler": []}, ayarlar
+            )
+            _manifest_posta_guncelle(manifest_yolu, posta_durumu, kuru=False)
+            manifest = {**manifest, "posta": posta_durumu}
+        kayitci.info(
+            "Dosyalar hazır; yalnızca bekleyen posta gönderilecek: %s",
+            ", ".join(alici["eposta"] for alici in bekleyen),
+        )
         return _posta_asamasi(
             ayarlar,
             ay,

@@ -727,6 +727,65 @@ def test_18_gercek_ayarlarda_json_ekli_yok() -> tuple[bool, str]:
     )
 
 
+def test_19_yeni_aliciya_yalniz_gonderim() -> tuple[bool, str]:
+    veri = _hazirla("t19")
+    ayarlar = _sentetik_ayarlar()
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    _calistir(
+        ["--ay", AY, "--zorla"], veri, getir, _PostaSirasi([{}]), ayarlar=ayarlar
+    )
+    onceki = _manifest(veri)["posta"]
+    tamam = onceki["gonderildi"] is True and len(onceki["alici_durumu"]) == 3
+
+    yeni_ayarlar = _sentetik_ayarlar()
+    yeni_ayarlar["alici"].append(
+        {"eposta": "c@test", "ekler": ["pdf"], "sef": False}
+    )
+    kayit = _PostaKayit()
+    kod = _calistir(["--ay", AY], veri, getir, kayit, ayarlar=yeni_ayarlar)
+    hedef = kayit.cagrilar[0] if kayit.cagrilar else []
+    guncel = _manifest(veri)["posta"]
+    basarili = sum(1 for durum in guncel["alici_durumu"].values() if durum["basarili"])
+    kosul = (
+        tamam
+        and kod == 0
+        and len(indirmeler) == 1
+        and len(kayit.cagrilar) == 1
+        and hedef == [{"eposta": "c@test", "ekler": ["pdf"]}]
+        and guncel["gonderildi"] is True
+        and len(guncel["alici_durumu"]) == 4
+        and basarili == 4
+    )
+    return kosul, (
+        f"exit={kod} ilk_tamam={tamam} hedef={hedef} "
+        f"gonderildi={guncel['gonderildi']} alici={len(guncel['alici_durumu'])} "
+        f"basarili={basarili} indirme={len(indirmeler)}"
+    )
+
+
+def test_20_gercek_ayarlar_alici_listesi() -> tuple[bool, str]:
+    ayarlar = _ayarlar()
+    ekler = {alici["eposta"]: alici.get("ekler", []) for alici in ayarlar["alici"]}
+    beklenen = [
+        "melih-karaca@hotmail.com",
+        "ayhanarslanselfbox@gmail.com",
+        "egthakan@hotmail.com",
+        "arifkaraman16@gmail.com",
+        "huseyin@kpd.com.tr",
+        "mahmut@kpd.com.tr",
+    ]
+    kosul = (
+        len(ayarlar["alici"]) == 6
+        and list(ekler) == beklenen
+        and ekler["arifkaraman16@gmail.com"] == ["pdf"]
+        and ekler["huseyin@kpd.com.tr"] == ["pdf"]
+        and ekler["mahmut@kpd.com.tr"] == ["pdf"]
+        and all("json" not in turler for turler in ekler.values())
+    )
+    return kosul, f"alici={len(ayarlar['alici'])} ekler={list(ekler.items())}"
+
+
 def _kontrol(ad: str, kosul: bool, ayrinti: str) -> None:
     """Bir test sonucunu yazdırır ve kaydeder."""
     SONUCLAR.append(kosul)
@@ -767,6 +826,8 @@ def main() -> int:
         ("16 tek ek limiti", test_16_tek_ek_limiti),
         ("17 kuru posta korunur", test_17_kuru_posta_korunur),
         ("18 gerçek ayarlarda JSON eki yok", test_18_gercek_ayarlarda_json_ekli_yok),
+        ("19 yeni alıcıya yalnız gönderim", test_19_yeni_aliciya_yalniz_gonderim),
+        ("20 gerçek ayarlarda 6 alıcı", test_20_gercek_ayarlar_alici_listesi),
     ]
     for ad, fonksiyon in testler:
         _calistir_test(ad, fonksiyon)

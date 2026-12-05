@@ -106,13 +106,22 @@ listesinde `"json"` yoktur. Tekrar açmak için ilgili alıcının (ör. Şef)
 `ayarlar.json` içindeki `ekler` listesine `"json"` eklemek yeterlidir; kod
 değişikliği gerekmez.
 
+## Alıcılar
+
+`ayarlar.json` → `alici` listesi. `huseyin@kpd.com.tr` ve `mahmut@kpd.com.tr`
+ileride Excel ekini de alacak; Excel üretimi henüz olmadığı için şimdilik
+`["pdf"]` ile tanımlı. Excel üretimi eklendiğinde (4. adım) bu iki alıcının
+`ekler` listesi `["pdf", "excel"]` yapılacak.
+
 ## Posta durumu ve tekrar çalıştırma
 
 Manifest, her alıcı için `basarili`, `ekler` (teslim edilen türler),
 `message_ids` ve `hata` alanlarını taşır. Davranış:
 
-- `posta.gonderildi == true` ve dosyalar geçerliyse çalışma hiçbir iş yapmadan
-  çıkış kodu 0 döner.
+- Dosyalar geçerliyse bekleyen alıcılar mevcut `alici` listesine göre yeniden
+  hesaplanır; `posta.gonderildi` bayrağına körü körüne güvenilmez. Bekleyen
+  yoksa çalışma iş yapmadan çıkış kodu 0 döner. `ayarlar.json`'a yeni alıcı
+  eklendiğinde bayrak eski olsa bile yalnız yeni alıcıya gönderilir.
 - Dosyalar geçerli ama posta eksikse **yeniden indirme ve ayrıştırma yapılmaz**;
   yalnızca eksik ek türleri olan alıcılara, yalnız eksik türler gönderilir.
   Örneğin Şef'e PDF gitmiş JSON gitmemişse ikinci çalışma yalnız Şef'e JSON
