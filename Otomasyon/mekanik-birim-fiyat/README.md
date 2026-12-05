@@ -39,7 +39,16 @@ python kalistir.py --ay 2026-12 --kuru
 
 # Daha önce tamamlanmış ayı yeniden işle
 python kalistir.py --ay 2026-12 --zorla
+
+# Mevcut doğrulanmış dosyalarla tüm alıcılara tam ek setini yeniden gönder
+python kalistir.py --ay 2026-12 --herkese
 ```
+
+`--herkese` teslim durumunu yok sayar: geçerli PDF/JSON varsa manifestteki
+posta kaydını sıfırlar ve **tüm alıcılara tam ek setini yeniden gönderir**;
+yeniden indirme yapmaz. Excel geçerli değilse yalnızca hazır JSON'dan yeniden
+üretilir. Geçerli PDF/JSON yoksa indirmeye kalkmaz, çıkış kodu 1 döner.
+`--kuru` veya `--zorla` ile birlikte kullanılamaz (çıkış kodu 2).
 
 ### Çıkış kodları
 
@@ -83,11 +92,12 @@ Normal çalışmada yalnızca en yeni 3 ayın dosyaları tutulur; **3 PDF + 3 JS
 4. **Doğrulama:** Tablo satırı farkı (`eksik_pozlar`) ve ham metin farkı
    (`ham_fark`) ayrı raporlanır. Dipnotlardaki `BFT ...` referansları eksik poz
    sayılmaz. Boş fiyat, fiyatı okunamayan kayıt ve bölüm sayısı denetlenir.
-5. **Posta:** Alıcıların `ekler` listesine göre gönderilir. `huseyin@kpd.com.tr`
-   ve `mahmut@kpd.com.tr` hem PDF hem Excel alır; diğerleri yalnız PDF alır.
-   JSON her ay üretilir ama e-posta ile gönderilmez. İstek toplamı
-   (gövde + eklerin ham boyutu) 6 MB sınırını aşarsa ek türleri ayrı e-postalara
-   bölünür; hiçbir tür sessizce düşürülmez.
+5. **Posta:** Alıcılar istedikleri ek setine göre gruplanır. Aynı seti isteyen
+   alıcılar **tek e-postada**, hepsi `To` alanında gönderilir; örneğin 6 alıcı
+   PDF+Excel isterse tek e-posta çıkar. JSON her ay üretilir ama e-posta ile
+   gönderilmez. İstek toplamı (gövde + eklerin ham boyutu) 6 MB sınırını
+   aşarsa ek türü başına bir toplu e-posta gider ve her e-postada grubun tüm
+   alıcıları `To` alanında yer alır; hiçbir tür sessizce düşürülmez.
 
 ## Posta boyut sınırı
 
@@ -95,9 +105,11 @@ AgentMail tek istekte gövde ve tüm eklerin ham içeriği toplamına 6 MB sın�
 koyar (`ayarlar.json` → `posta.maks_toplam_bayt`). Gönderim öncesi
 `ek boyutları + gövde` hesaplanır:
 
-- Toplam sınır içindeyse tek e-posta gider; konu `(PDF + JSON)` olur.
-- Toplam sınırı aşarsa her ek türü ayrı e-posta olur; konular `(PDF)` ve
-  `(JSON)` olur. Böylece JSON asla düşürülmez.
+- Toplam sınır içindeyse tek e-posta gider; grubun tüm alıcıları `To`
+  alanındadır, konu `(PDF + Excel)` olur.
+- Toplam sınırı aşarsa her ek türü ayrı toplu e-posta olur; konular `(PDF)` ve
+  `(Excel)` olur, her iki e-postada da grubun tüm alıcıları `To` alanındadır.
+  Örnek: 6 alıcı PDF+Excel → 1 e-posta; limit aşılırsa 2 e-posta.
 - Tek bir ek kendi başına sınırı aşıyorsa yalnız o tür için net hata üretilir
   (`PDF tek başına 6 MB sınırını aşıyor`); diğer tür yine gönderilir ve çalışma
   çıkış kodu 5 döner.
@@ -126,9 +138,14 @@ JSON'dan yeniden üretilir.
 
 ## Alıcılar
 
-`ayarlar.json` → `alici` listesi. `huseyin@kpd.com.tr` ve `mahmut@kpd.com.tr`
-`["pdf", "excel"]` ile tanımlıdır (hem PDF hem Excel alır); diğer alıcılar
-`["pdf"]` alır. Hiçbir alıcıda `"json"` yoktur.
+`ayarlar.json` → `alici` listesi. Altı alıcının tümü `["pdf", "excel"]` ile
+tanımlıdır; hiçbir alıcıda `"json"` yoktur. Aynı ek setini istedikleri için
+gönderim **tek e-postada**, hepsi `To` alanında yapılır.
+
+Tüm alıcılar `To` alanında olduğu için adresler birbirine görünür (Şef'in
+tercihi). Alıcı bazında farklı kombinasyon gerekirse `alici` listesindeki
+`ekler` alanı değiştirilir; farklı set isteyen alıcı kendi grubunda ayrı
+e-posta alır, kod değişikliği gerekmez.
 
 ## Posta durumu ve tekrar çalıştırma
 
@@ -158,7 +175,7 @@ python dogrula_testleri.py
 ```
 
 Ağ ve gerçek e-posta kullanmaz; indirme ve posta taşıyıcısı taklit edilir.
-24 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
+29 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
 
 Testler `ALFRED_VERI` ile geçici bir dizin kullanır; gerçek veri dizinini
 kirletmemek için ayrıca `ALFRED_TEST_TMP` ve `ALFRED_TEST_PDF` ile yollar

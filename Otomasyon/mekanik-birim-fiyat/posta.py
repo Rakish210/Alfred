@@ -1,9 +1,10 @@
 """AgentMail API üzerinden mekanik birim fiyat listesini e-posta ile gönderir.
 
 Alıcı listesi ve ek tercihleri ``ayarlar.json`` içinden okunur. API anahtarı
-kodda tutulmaz; ortam değişkeninden alınır. İstek toplamı ``maks_toplam_bayt``
-sınırını aşarsa ek türleri ayrı e-postalara bölünür; hiçbir tür sessizce
-düşürülmez.
+kodda tutulmaz; ortam değişkeninden alınır. Aynı ek setini isteyen alıcılar tek
+e-postada ``To`` alanında birlikte gönderilir. İstek toplamı
+``maks_toplam_bayt`` sınırını aşarsa ek türleri ayrı e-postalara bölünür; her
+e-postada grubun tüm alıcıları yer alır ve hiçbir tür sessizce düşürülmez.
 """
 
 from __future__ import annotations
@@ -71,17 +72,22 @@ def _ek_nesnesi(yol: Path, tur: str) -> dict[str, str]:
     }
 
 
-def _alici_ekleri(
-    alici: dict[str, Any],
+def _ekleri_hazirla(
+    ek_turleri: list[str],
     dosyalar: dict[str, Path],
     uyarilar: list[str],
+    etiket: str,
 ) -> list[dict[str, str]]:
-    """Alıcının istediği ve mevcut olan ekleri hazırlar."""
+    """İstenen ek türlerinden mevcut olanları hazırlar.
+
+    Dosyası bulunmayan tür atlanır ve ``uyarilar`` listesine alıcı etiketiyle
+    yazılır; dönen liste yalnızca gönderilebilecek ekleri taşır.
+    """
     ekler: list[dict[str, str]] = []
-    for tur in alici.get("ekler", []):
+    for tur in ek_turleri:
         yol = dosyalar.get(tur)
         if yol is None or not yol.exists():
-            uyarilar.append(f"{alici['eposta']} için {tur} eki bulunamadı")
+            uyarilar.append(f"{etiket} için {tur} eki bulunamadı")
             continue
         ekler.append(_ek_nesnesi(yol, tur))
     return ekler
@@ -121,18 +127,39 @@ def _ek_gruplari(
     return list(gruplar.values())
 
 
+def _ek_seti(ek_turleri: list[str]) -> tuple[str, ...]:
+    """Ek türlerini gruplama için kanonik sıralı demete çevirir.
+
+    Bilinen türler konu sırasına (``pdf``, ``excel``, ``json``) göre dizilir;
+    böylece ``["excel", "pdf"]`` ile ``["pdf", "excel"]`` aynı gruba düşer.
+    """
+    bilinen = [tur for tur in _KONU_SIRASI if tur in ek_turleri]
+    digerleri = sorted({tur for tur in ek_turleri if tur not in _KONU_SIRASI})
+    return tuple(bilinen + digerleri)
+
+
+def _alici_gruplari(
+    alicilar: list[dict[str, Any]],
+) -> dict[tuple[str, ...], list[dict[str, Any]]]:
+    """Alıcıları istedikleri ek setine göre ilk görülme sırasıyla gruplar."""
+    gruplar: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+    for alici in alicilar:
+        gruplar.setdefault(_ek_seti(alici.get("ekler", [])), []).append(alici)
+    return gruplar
+
+
 def _tek_gonderim(
     oturum: requests.Session,
     url: str,
     anahtar: str,
-    alici: str,
+    alicilar: list[str],
     konu: str,
     govde: str,
     ekler: list[dict[str, str]],
     zaman_asimi: int,
 ) -> str:
-    """Tek bir alıcıya tek e-posta gönderir ve message_id döndürür."""
-    yuk = {"to": [alici], "subject": konu, "text": govde, "attachments": ekler}
+    """Aynı ek setini alan alıcılara tek e-posta gönderir; message_id döndürür."""
+    yuk = {"to": alicilar, "subject": konu, "text": govde, "attachments": ekler}
     cevap = oturum.post(
         url,
         json=yuk,
@@ -145,35 +172,48 @@ def _tek_gonderim(
     return str(veri.get("message_id", ""))
 
 
-def _aliciya_gonder(
+def _gruba_gonder(
     oturum: requests.Session,
     url: str,
     anahtar: str,
-    alici: dict[str, Any],
+    alicilar: list[dict[str, Any]],
     ay: str,
     yil: int,
+    istenen: list[str],
     ekler: list[dict[str, str]],
     butce: int,
     limit: int,
     zaman_asimi: int,
 ) -> dict[str, Any]:
-    """Bir alıcıya ekleri sığdığı gruplar hâlinde gönderir.
+    """Aynı ek setini isteyen alıcı grubunu toplu e-postalarla gönderir.
 
-    Toplam boyut sınırı aşılırsa ek türleri ayrı e-postalara bölünür. Tek bir
-    ek kendi başına sınırı aşıyorsa yalnız o tür için hata kaydedilir; diğer
-    gruplar gönderilmeye devam eder. Dönen sözlükte teslim edilen türler,
-    mesaj kimlikleri ve varsa hata metni bulunur.
+    Ekler ``butce`` içine sığıyorsa tek e-posta gider ve grubun tüm alıcıları
+    ``To`` alanındadır. Sığmıyorsa ek türü başına bir e-posta çıkar; her
+    e-postada yine grubun tüm alıcıları bulunur. Alıcı başına kayıt aynı mesaj
+    kimliklerini paylaşır; ``ozet`` her toplu gönderimi tek satırda raporlar.
     """
+    adresler = [alici["eposta"] for alici in alicilar]
     teslim: list[str] = []
     mesaj_idleri: list[str] = []
     hatalar: list[str] = []
+    ozet: list[dict[str, Any]] = []
 
-    for grup in _ek_gruplari(ekler, butce):
-        turler = [_tur_adi(ek["content_type"]) for ek in grup]
-        if sum(_ham_boyut(ek) for ek in grup) > butce:
-            hatalar.append(
+    for alt in _ek_gruplari(ekler, butce):
+        turler = [_tur_adi(ek["content_type"]) for ek in alt]
+        if sum(_ham_boyut(ek) for ek in alt) > butce:
+            hata = (
                 f"{turler[0].upper()} tek başına {limit / 1_000_000:g} MB "
                 "sınırını aşıyor"
+            )
+            hatalar.append(hata)
+            ozet.append(
+                {
+                    "alicilar": list(adresler),
+                    "ekler": turler,
+                    "message_id": None,
+                    "basarili": False,
+                    "hata": hata,
+                }
             )
             continue
         try:
@@ -181,27 +221,53 @@ def _aliciya_gonder(
                 oturum,
                 url,
                 anahtar,
-                alici["eposta"],
+                adresler,
                 konu_metni(ay, yil, turler),
                 govde_metni(ay, yil),
-                grup,
+                alt,
                 zaman_asimi,
             )
         except (requests.RequestException, PostaHatasi, ValueError) as hata:
-            hatalar.append(f"{'+'.join(tur.upper() for tur in turler)}: {hata}")
+            metin = f"{'+'.join(tur.upper() for tur in turler)}: {hata}"
+            hatalar.append(metin)
+            ozet.append(
+                {
+                    "alicilar": list(adresler),
+                    "ekler": turler,
+                    "message_id": None,
+                    "basarili": False,
+                    "hata": metin,
+                }
+            )
             continue
         mesaj_idleri.append(mesaj_id)
         teslim.extend(tur for tur in turler if tur not in teslim)
+        ozet.append(
+            {
+                "alicilar": list(adresler),
+                "ekler": turler,
+                "message_id": mesaj_id,
+                "basarili": True,
+                "hata": None,
+            }
+        )
 
-    istenen = [_tur_adi(ek["content_type"]) for ek in ekler]
-    return {
-        "alici": alici["eposta"],
-        "basarili": all(tur in teslim for tur in istenen),
-        "message_id": mesaj_idleri[0] if mesaj_idleri else None,
-        "message_ids": mesaj_idleri,
-        "ekler": teslim,
-        "hata": "; ".join(hatalar) or None,
-    }
+    eksik = [tur for tur in istenen if tur not in teslim]
+    hata_metni = "; ".join(
+        hatalar + ([f"eksik ek: {', '.join(eksik)}"] if eksik else [])
+    ) or None
+    gonderimler = [
+        {
+            "alici": adres,
+            "basarili": not eksik,
+            "message_id": mesaj_idleri[0] if mesaj_idleri else None,
+            "message_ids": list(mesaj_idleri),
+            "ekler": list(teslim),
+            "hata": hata_metni,
+        }
+        for adres in adresler
+    ]
+    return {"gonderimler": gonderimler, "ozet": ozet}
 
 
 def gonder(
@@ -215,6 +281,10 @@ def gonder(
 ) -> dict[str, Any]:
     """Listeyi ayarlarda tanımlı alıcılara gönderir.
 
+    Alıcılar istedikleri ek setine göre gruplanır; aynı seti isteyenler tek
+    e-postada ``To`` alanında birlikte gönderilir. Farklı set isteyen alıcı
+    kendi grubunda kalır.
+
     Args:
         ayarlar: Uygulama ayarları.
         ay: Türkçe ay adı.
@@ -225,7 +295,8 @@ def gonder(
         hedef_alicilar: Yalnızca bu alıcılara gönderir; ``None`` ise tüm liste.
 
     Returns:
-        ``basarili`` bayrağı, alıcı başına sonuç listesi ve uyarıları taşıyan sözlük.
+        ``basarili`` bayrağı, alıcı başına sonuç listesi, toplu gönderim özeti
+        ve uyarıları taşıyan sözlük.
 
     Raises:
         PostaHatasi: API anahtarı yoksa veya alıcı tanımı boşsa.
@@ -246,46 +317,56 @@ def gonder(
     if excel_yolu is not None:
         dosyalar["excel"] = excel_yolu
     uyarilar: list[str] = []
-    sonuclar: list[dict[str, Any]] = []
+    gonderimler: list[dict[str, Any]] = []
+    ozet: list[dict[str, Any]] = []
 
     with requests.Session() as oturum:
-        for alici in alicilar:
-            ekler = _alici_ekleri(alici, dosyalar, uyarilar)
+        for turler, grup in _alici_gruplari(alicilar).items():
+            adresler = [alici["eposta"] for alici in grup]
+            ekler = _ekleri_hazirla(
+                list(turler), dosyalar, uyarilar, ", ".join(adresler)
+            )
             if not ekler:
-                sonuclar.append(
+                gonderimler.extend(
                     {
-                        "alici": alici["eposta"],
+                        "alici": adres,
                         "basarili": False,
                         "message_id": None,
                         "message_ids": [],
                         "ekler": [],
                         "hata": "gönderilecek ek yok",
                     }
+                    for adres in adresler
+                )
+                ozet.append(
+                    {
+                        "alicilar": adresler,
+                        "ekler": [],
+                        "message_id": None,
+                        "basarili": False,
+                        "hata": "gönderilecek ek yok",
+                    }
                 )
                 continue
-            sonuc = _aliciya_gonder(
+            sonuc = _gruba_gonder(
                 oturum,
                 url,
                 anahtar,
-                alici,
+                grup,
                 ay,
                 yil,
+                list(turler),
                 ekler,
                 butce,
                 limit,
                 zaman_asimi,
             )
-            eksik = [
-                tur for tur in alici.get("ekler", []) if tur not in sonuc["ekler"]
-            ]
-            if eksik:
-                sonuc["basarili"] = False
-                if not sonuc.get("hata"):
-                    sonuc["hata"] = "eksik ek: " + ", ".join(eksik)
-            sonuclar.append(sonuc)
+            gonderimler.extend(sonuc["gonderimler"])
+            ozet.extend(sonuc["ozet"])
 
     return {
-        "basarili": all(sonuc["basarili"] for sonuc in sonuclar),
-        "gonderimler": sonuclar,
+        "basarili": all(gonderim["basarili"] for gonderim in gonderimler),
+        "gonderimler": gonderimler,
         "uyarilar": uyarilar,
+        "ozet": ozet,
     }

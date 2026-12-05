@@ -9,22 +9,22 @@
   "alici": [
     {
       "eposta": "melih-karaca@hotmail.com",
-      "ekler": ["pdf"],
+      "ekler": ["pdf", "excel"],
       "sef": true
     },
     {
       "eposta": "ayhanarslanselfbox@gmail.com",
-      "ekler": ["pdf"],
+      "ekler": ["pdf", "excel"],
       "sef": false
     },
     {
       "eposta": "egthakan@hotmail.com",
-      "ekler": ["pdf"],
+      "ekler": ["pdf", "excel"],
       "sef": false
     },
     {
       "eposta": "arifkaraman16@gmail.com",
-      "ekler": ["pdf"],
+      "ekler": ["pdf", "excel"],
       "sef": false
     },
     {

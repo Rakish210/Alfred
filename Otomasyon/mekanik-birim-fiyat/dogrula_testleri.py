@@ -159,6 +159,7 @@ class _PostaSirasi:
             "basarili": all(g["basarili"] for g in gonderimler),
             "gonderimler": gonderimler,
             "uyarilar": [],
+            "ozet": [],
         }
 
 
@@ -196,7 +197,12 @@ class _PostaKayit:
             }
             for alici in alicilar
         ]
-        return {"basarili": True, "gonderimler": gonderimler, "uyarilar": []}
+        return {
+            "basarili": True,
+            "gonderimler": gonderimler,
+            "uyarilar": [],
+            "ozet": [],
+        }
 
 
 def _sessiz_kayitci() -> logging.Logger:
@@ -469,10 +475,13 @@ def test_09_ekler_ve_govde() -> tuple[bool, str]:
     melih = sonuc["gonderimler"][0]
     kosul = (
         sonuc["basarili"] is True
-        and len(yakalanan) == 4
+        and len(yakalanan) == 3
         and konular[0].endswith("(PDF)")
         and konular[1].endswith("(JSON)")
-        and all(k.endswith("(PDF)") for k in konular[2:])
+        and konular[2].endswith("(PDF)")
+        and yakalanan[0]["to"] == ["melih@test"]
+        and yakalanan[1]["to"] == ["melih@test"]
+        and yakalanan[2]["to"] == ["a@test", "b@test"]
         and all(len(y["attachments"]) == 1 for y in yakalanan)
         and melih["ekler"] == ["pdf", "json"]
         and len(melih["message_ids"]) == 2
@@ -485,6 +494,7 @@ def test_09_ekler_ve_govde() -> tuple[bool, str]:
     )
     return kosul, (
         f"gonderim={len(yakalanan)} konular={[k[k.rfind('('):] for k in konular]} "
+        f"to={[y['to'] for y in yakalanan]} "
         f"melih_ek={melih['ekler']} melih_id={len(melih['message_ids'])}"
     )
 
@@ -592,15 +602,17 @@ def test_14_kucuk_tek_mail() -> tuple[bool, str]:
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js)
     kosul = (
         sonuc["basarili"] is True
-        and len(yakalanan) == 3
+        and len(yakalanan) == 2
         and yakalanan[0]["subject"].endswith("(PDF + JSON)")
+        and yakalanan[0]["to"] == ["melih@test"]
         and len(yakalanan[0]["attachments"]) == 2
-        and all(len(y["attachments"]) == 1 for y in yakalanan[1:])
-        and all(y["subject"].endswith("(PDF)") for y in yakalanan[1:])
+        and yakalanan[1]["subject"].endswith("(PDF)")
+        and yakalanan[1]["to"] == ["a@test", "b@test"]
+        and len(yakalanan[1]["attachments"]) == 1
     )
     return kosul, (
-        f"gonderim={len(yakalanan)} sef_ek={len(yakalanan[0]['attachments'])} "
-        f"diger_ek={[len(y['attachments']) for y in yakalanan[1:]]}"
+        f"gonderim={len(yakalanan)} to={[y['to'] for y in yakalanan]} "
+        f"ekler={[len(y['attachments']) for y in yakalanan]}"
     )
 
 
@@ -667,6 +679,7 @@ def test_16_tek_ek_limiti() -> tuple[bool, str]:
         and kod == 5
         and len(yakalanan) == 2
         and all(y["subject"].endswith("(JSON)") for y in yakalanan)
+        and all(y["to"] == ["melih@test"] for y in yakalanan)
         and gonderim["ekler"] == ["json"]
         and "PDF tek başına" in hata
         and "6 MB" in hata
@@ -782,9 +795,7 @@ def test_20_gercek_ayarlar_alici_listesi() -> tuple[bool, str]:
     kosul = (
         len(ayarlar["alici"]) == 6
         and list(ekler) == beklenen
-        and ekler["arifkaraman16@gmail.com"] == ["pdf"]
-        and ekler["huseyin@kpd.com.tr"] == ["pdf", "excel"]
-        and ekler["mahmut@kpd.com.tr"] == ["pdf", "excel"]
+        and all(turler == ["pdf", "excel"] for turler in ekler.values())
         and all("json" not in turler for turler in ekler.values())
     )
     return kosul, f"alici={len(ayarlar['alici'])} ekler={list(ekler.items())}"
@@ -889,12 +900,13 @@ def test_22_pdf_excel_alicisi() -> tuple[bool, str]:
         sonuc["basarili"] is True
         and len(yakalanan) == 1
         and yakalanan[0]["subject"].endswith("(PDF + Excel)")
+        and yakalanan[0]["to"] == ["excel@test"]
         and len(yakalanan[0]["attachments"]) == 2
         and gonderim["ekler"] == ["pdf", "excel"]
     )
     return kosul, (
         f"gonderim={len(yakalanan)} konu={yakalanan[0]['subject'][-20:]} "
-        f"ekler={gonderim['ekler']}"
+        f"to={yakalanan[0]['to']} ekler={gonderim['ekler']}"
     )
 
 
@@ -964,6 +976,193 @@ def test_24_excel_saklama() -> tuple[bool, str]:
     )
 
 
+def test_25_tek_mail_cok_alici() -> tuple[bool, str]:
+    veri = _hazirla("t25")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "kucuk.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    xlsx = veri / "kucuk.xlsx"
+    xlsx.write_bytes(b"PK-xlsx-test")
+    ayarlar = _sentetik_ayarlar()
+    adresler = ["x@test", "y@test", "z@test"]
+    ayarlar["alici"] = [
+        {"eposta": adres, "ekler": ["pdf", "excel"], "sef": False}
+        for adres in adresler
+    ]
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
+    durum = kalistir._posta_durumunu_birlestir(
+        kalistir._bos_posta(ayarlar), sonuc, ayarlar
+    )["alici_durumu"]
+    idler = [durum[adres]["message_ids"] for adres in adresler]
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 1
+        and yakalanan[0]["to"] == adresler
+        and yakalanan[0]["subject"].endswith("(PDF + Excel)")
+        and len(yakalanan[0]["attachments"]) == 2
+        and len(sonuc["gonderimler"]) == 3
+        and all(
+            durum[adres]["basarili"] is True
+            and durum[adres]["ekler"] == ["pdf", "excel"]
+            for adres in adresler
+        )
+        and idler[0] == idler[1] == idler[2] != []
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} to={yakalanan[0]['to']} "
+        f"ek={len(yakalanan[0]['attachments'])} idler={idler}"
+    )
+
+
+def test_26_limit_asimi_bolme() -> tuple[bool, str]:
+    veri = _hazirla("t26")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "buyuk.pdf"
+    pdf.write_bytes(b"x" * 3_500_000)
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    xlsx = veri / "buyuk.xlsx"
+    xlsx.write_bytes(b"y" * 3_500_000)
+    ayarlar = _sentetik_ayarlar()
+    adresler = ["x@test", "y@test"]
+    ayarlar["alici"] = [
+        {"eposta": adres, "ekler": ["pdf", "excel"], "sef": False}
+        for adres in adresler
+    ]
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
+    konular = [y["subject"][y["subject"].rfind("("):] for y in yakalanan]
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 2
+        and all(y["to"] == adresler for y in yakalanan)
+        and konular == ["(PDF)", "(Excel)"]
+        and all(len(y["attachments"]) == 1 for y in yakalanan)
+        and all(
+            gonderim["basarili"] is True
+            and gonderim["ekler"] == ["pdf", "excel"]
+            and len(gonderim["message_ids"]) == 2
+            for gonderim in sonuc["gonderimler"]
+        )
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} konular={konular} "
+        f"to={[y['to'] for y in yakalanan]} "
+        f"ekler={[g['ekler'] for g in sonuc['gonderimler']]}"
+    )
+
+
+def test_27_karisik_setler() -> tuple[bool, str]:
+    veri = _hazirla("t27")
+    os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
+    pdf = veri / "kucuk.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    js = veri / "kucuk.json"
+    js.write_text("{}", encoding="utf-8")
+    xlsx = veri / "kucuk.xlsx"
+    xlsx.write_bytes(b"PK-xlsx-test")
+    ayarlar = _sentetik_ayarlar()
+    ayarlar["alici"] = [
+        {"eposta": "sadece@test", "ekler": ["pdf"], "sef": False},
+        {"eposta": "ikisi@test", "ekler": ["pdf", "excel"], "sef": False},
+    ]
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
+    konular = [y["subject"][y["subject"].rfind("("):] for y in yakalanan]
+    kosul = (
+        sonuc["basarili"] is True
+        and len(yakalanan) == 2
+        and [y["to"] for y in yakalanan] == [["sadece@test"], ["ikisi@test"]]
+        and konular == ["(PDF)", "(PDF + Excel)"]
+        and [len(y["attachments"]) for y in yakalanan] == [1, 2]
+        and [g["ekler"] for g in sonuc["gonderimler"]]
+        == [["pdf"], ["pdf", "excel"]]
+    )
+    return kosul, (
+        f"gonderim={len(yakalanan)} konular={konular} "
+        f"to={[y['to'] for y in yakalanan]} "
+        f"ekler={[g['ekler'] for g in sonuc['gonderimler']]}"
+    )
+
+
+def test_28_herkese_yeniden_gonderim() -> tuple[bool, str]:
+    veri = _hazirla("t28")
+    ayarlar = _sentetik_ayarlar()
+    adresler = [alici["eposta"] for alici in ayarlar["alici"]]
+    for alici in ayarlar["alici"]:
+        alici["ekler"] = ["pdf", "excel"]
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    ilk = _calistir(
+        ["--ay", AY, "--zorla"], veri, getir, _PostaSirasi([{}]), ayarlar=ayarlar
+    )
+    onceki = _manifest(veri)
+    onceki_indirme = len(indirmeler)
+    tamam = onceki["posta"]["gonderildi"] is True and all(
+        durum["basarili"] for durum in onceki["posta"]["alici_durumu"].values()
+    )
+
+    yakalanan: list[dict[str, Any]] = []
+    with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
+        kod = _calistir(["--ay", AY, "--herkese"], veri, getir, ayarlar=ayarlar)
+
+    guncel = _manifest(veri)
+    durum = guncel["posta"]["alici_durumu"]
+    kosul = (
+        ilk == 0
+        and tamam
+        and kod == 0
+        and len(indirmeler) == onceki_indirme
+        and len(yakalanan) == 1
+        and yakalanan[0]["to"] == adresler
+        and len(yakalanan[0]["attachments"]) == 2
+        and yakalanan[0]["subject"].endswith("(PDF + Excel)")
+        and guncel["posta"]["gonderildi"] is True
+        and all(durum[adres]["ekler"] == ["pdf", "excel"] for adres in adresler)
+        and all(durum[adres]["basarili"] for adres in adresler)
+    )
+    return kosul, (
+        f"exit={kod} indirme={len(indirmeler)} onceki_indirme={onceki_indirme} "
+        f"gonderim={len(yakalanan)} "
+        f"to={yakalanan[0]['to'] if yakalanan else None} "
+        f"ek={len(yakalanan[0]['attachments']) if yakalanan else 0} "
+        f"gonderildi={guncel['posta']['gonderildi']}"
+    )
+
+
+def test_29_herkese_gecersiz_kombinasyon() -> tuple[bool, str]:
+    veri = _hazirla("t29")
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    sahte_posta = _PostaSirasi([{}])
+    kod_kuru = _calistir(
+        ["--ay", AY, "--herkese", "--kuru"], veri, getir, sahte_posta
+    )
+    kod_zorla = _calistir(
+        ["--ay", AY, "--herkese", "--zorla"], veri, getir, sahte_posta
+    )
+    kosul = (
+        kod_kuru == 2
+        and kod_zorla == 2
+        and indirmeler == []
+        and sahte_posta.cagrilar == []
+        and not (veri / f"{AY}-manifest.json").exists()
+        and not (veri / "log").exists()
+    )
+    return kosul, (
+        f"kuru={kod_kuru} zorla={kod_zorla} indirme={len(indirmeler)} "
+        f"posta_cagri={len(sahte_posta.cagrilar)} "
+        f"manifest={(veri / f'{AY}-manifest.json').exists()} "
+        f"log={(veri / 'log').exists()}"
+    )
+
+
 def _kontrol(ad: str, kosul: bool, ayrinti: str) -> None:
     """Bir test sonucunu yazdırır ve kaydeder."""
     SONUCLAR.append(kosul)
@@ -1010,6 +1209,11 @@ def main() -> int:
         ("22 pdf+excel alıcısı", test_22_pdf_excel_alicisi),
         ("23 Excel eki yoksa", test_23_excel_eksi_yok),
         ("24 Excel saklama", test_24_excel_saklama),
+        ("25 tek mail çok alıcı", test_25_tek_mail_cok_alici),
+        ("26 limit aşımı bölme", test_26_limit_asimi_bolme),
+        ("27 karışık ek setleri", test_27_karisik_setler),
+        ("28 herkese yeniden gönderim", test_28_herkese_yeniden_gonderim),
+        ("29 herkese geçersiz kombinasyon", test_29_herkese_gecersiz_kombinasyon),
     ]
     for ad, fonksiyon in testler:
         _calistir_test(ad, fonksiyon)

@@ -70,6 +70,14 @@ def _argumanlari_ayristir(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Re-download, reprocess and resend even if already completed.",
     )
+    ayristirici_cli.add_argument(
+        "--herkese",
+        action="store_true",
+        help=(
+            "Mevcut doğrulanmış dosyalarla, teslim durumunu yok sayarak tüm "
+            "alıcılara tam ek setini yeniden gönderir; yeniden indirme yapmaz."
+        ),
+    )
     return ayristirici_cli.parse_args(argv)
 
 
@@ -507,17 +515,23 @@ def _posta_dene(
 
     for uyari in sonuc["uyarilar"]:
         kayitci.warning(uyari)
-    for gonderim in sonuc["gonderimler"]:
-        if gonderim["basarili"]:
+    for kayit in sonuc.get("ozet", []):
+        adresler = ", ".join(kayit["alicilar"])
+        if kayit["basarili"]:
             kayitci.info(
-                "Posta gönderildi: %s message_ids=%s ekler=%s",
-                gonderim["alici"],
-                ",".join(gonderim.get("message_ids") or []),
-                ",".join(gonderim["ekler"]),
+                "Posta gönderildi: %d alıcı [%s] ekler=%s message_id=%s",
+                len(kayit["alicilar"]),
+                adresler,
+                "+".join(kayit["ekler"]),
+                kayit["message_id"] or "-",
             )
         else:
             kayitci.error(
-                "Posta başarısız: %s hata=%s", gonderim["alici"], gonderim["hata"]
+                "Posta başarısız: %d alıcı [%s] ekler=%s hata=%s",
+                len(kayit["alicilar"]),
+                adresler,
+                "+".join(kayit["ekler"]) or "-",
+                kayit["hata"],
             )
     return (CIKIS_BASARILI if sonuc["basarili"] else CIKIS_POSTA_HATASI), sonuc
 
@@ -563,9 +577,85 @@ def _posta_asamasi(
     return kod
 
 
+def _beklenen_ekler(ayarlar: dict[str, Any]) -> list[str]:
+    """Tüm alıcıların istediği ek türlerini ilk görülme sırasıyla döndürür."""
+    turler: list[str] = []
+    for alici in ayarlar["alici"]:
+        for tur in alici.get("ekler", []):
+            if tur not in turler:
+                turler.append(tur)
+    return turler
+
+
+def _herkese_gonder(
+    ayarlar: dict[str, Any],
+    ay: str,
+    yil: int,
+    ay_no: int,
+    pdf_yolu: Path,
+    json_yolu: Path,
+    excel_yolu: Path,
+    manifest_yolu: Path,
+    kayitci: logging.Logger,
+) -> int:
+    """Teslim durumunu yok sayarak tüm alıcılara mevcut dosyaları yeniden gönderir.
+
+    Geçerli PDF/JSON yoksa indirme yapmadan hata döndürür. Excel geçerli
+    değilse yalnızca hazır JSON'dan yeniden üretilir; indirme yapılmaz.
+    Manifestteki posta kaydı sıfırlanır ve bekleyen liste tüm alıcılar olur.
+    """
+    manifest = _manifest_oku(manifest_yolu)
+    if not _dosyalar_gecerli(manifest, pdf_yolu, json_yolu, ayarlar):
+        kayitci.error("--herkese için geçerli PDF/JSON yok; yeniden indirme yapılmadı")
+        return CIKIS_INDIRME_HATASI
+
+    if not _excel_gecerli(manifest, excel_yolu):
+        excel_bilgi = _excel_uret(
+            json_yolu,
+            excel_yolu,
+            ay_no,
+            yil,
+            manifest_yolu,
+            kayitci,
+        )
+        if isinstance(excel_bilgi, int):
+            return excel_bilgi
+
+    _manifest_posta_guncelle(manifest_yolu, _bos_posta(ayarlar), kuru=False)
+    kayitci.info(
+        "Herkese yeniden gönderim: %d alıcı, ekler=%s",
+        len(ayarlar["alici"]),
+        ",".join(_beklenen_ekler(ayarlar)),
+    )
+    guncel = _manifest_oku(manifest_yolu) or {}
+    return _posta_asamasi(
+        ayarlar,
+        ay,
+        yil,
+        pdf_yolu,
+        json_yolu,
+        excel_yolu,
+        manifest_yolu,
+        guncel,
+        kayitci,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     """Komut satırı giriş noktası; çıkış kodunu döndürür."""
     argumanlar = _argumanlari_ayristir(argv)
+    if argumanlar.herkese and argumanlar.kuru:
+        print(
+            "Yapılandırma hatası: --herkese ile --kuru birlikte kullanılamaz",
+            file=sys.stderr,
+        )
+        return CIKIS_YAPILANDIRMA
+    if argumanlar.herkese and argumanlar.zorla:
+        print(
+            "Yapılandırma hatası: --herkese ile --zorla birlikte kullanılamaz",
+            file=sys.stderr,
+        )
+        return CIKIS_YAPILANDIRMA
     try:
         ayarlar = _ayarlari_yukle()
         yil, ay_no, ay, _ = _ay_bilgisi(ayarlar, argumanlar.ay)
@@ -588,6 +678,19 @@ def main(argv: list[str] | None = None) -> int:
 
     pdf_yolu, json_yolu, excel_yolu, manifest_yolu = _dosya_yollari(veri, yil, ay_no)
     manifest = _manifest_oku(manifest_yolu)
+
+    if argumanlar.herkese:
+        return _herkese_gonder(
+            ayarlar,
+            ay,
+            yil,
+            ay_no,
+            pdf_yolu,
+            json_yolu,
+            excel_yolu,
+            manifest_yolu,
+            kayitci,
+        )
 
     if not argumanlar.zorla and _dosyalar_gecerli(
         manifest, pdf_yolu, json_yolu, ayarlar
