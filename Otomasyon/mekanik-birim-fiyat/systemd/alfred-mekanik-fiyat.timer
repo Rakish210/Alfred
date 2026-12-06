@@ -1,0 +1,14 @@
+[Unit]
+Description=CSB Mekanik Birim Fiyat aylik zamanlayici (ayin 1-5'i 09:00 TRT)
+
+[Timer]
+# Pencere: her ayin 1, 2, 3, 4 ve 5. gunu 09:00 Istanbul saati.
+# Liste henuz yayinlanmadiysa gorev 3 ile cikar; ertesi gun yeniden dener.
+OnCalendar=*-*-01..05 09:00:00 Europe/Istanbul
+# Sunucu kapali kaldiysa acilista kacirilan calismayi telafi eder.
+Persistent=true
+AccuracySec=1min
+Unit=alfred-mekanik-fiyat.service
+
+[Install]
+WantedBy=timers.target

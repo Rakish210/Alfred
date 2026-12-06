@@ -189,6 +189,45 @@ Testler `ALFRED_VERI` ile geçici bir dizin kullanır; gerçek veri dizinini
 kirletmemek için ayrıca `ALFRED_TEST_TMP` ve `ALFRED_TEST_PDF` ile yollar
 değiştirilebilir.
 
+## VPS'te zamanlanmış çalışma
+
+Görev üretimde **LLM'siz** çalışır: systemd timer, her ayın 1–5. günü 09:00
+(Istanbul) tek seferlik bir konteyner açar. OpenCode/Alfred kapalı olsa da iş
+yürür.
+
+| Bileşen | Yol |
+|---|---|
+| Çalıştırıcı | `/usr/local/bin/alfred-mekanik-fiyat` |
+| Servis | `/etc/systemd/system/alfred-mekanik-fiyat.service` |
+| Zamanlayıcı | `/etc/systemd/system/alfred-mekanik-fiyat.timer` |
+| Sırlar | `/srv/alfred-stack/.env` (`root:root`, `600`) |
+| Veri | `/srv/alfred/veri/mekanik-birim-fiyat/` |
+
+Depodaki `systemd/` klasörü bu dosyaların kaynağıdır; sunucuya kopyalanır:
+
+```bash
+sudo install -m 755 systemd/alfred-mekanik-fiyat.sh /usr/local/bin/alfred-mekanik-fiyat
+sudo install -m 644 systemd/alfred-mekanik-fiyat.service /etc/systemd/system/
+sudo install -m 644 systemd/alfred-mekanik-fiyat.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now alfred-mekanik-fiyat.timer
+```
+
+Konteyner ayarları: kod `/app` altına **salt-okunur**, veri `/veri` altına
+yazılabilir bağlanır; `--env-file` ile yalnızca `AGENTMAIL_API_KEY` geçer.
+Bellek 2 GB, CPU 1.0 ile sınırlıdır (aynı VPS'te nginx/traefik var).
+
+Denetim:
+
+```bash
+systemctl list-timers alfred-mekanik-fiyat.timer
+journalctl -u alfred-mekanik-fiyat.service -n 50 --no-pager
+tail -f /srv/alfred/veri/mekanik-birim-fiyat/log/mekanik-YYYY-MM.log
+```
+
+`Persistent=true` sayesinde sunucu pencerede kapalı kaldıysa açılışta
+kaçırılan çalışma telafi edilir. Elle deneme: `sudo alfred-mekanik-fiyat --kuru`.
+
 ## Notlar
 
 - PDF sunucusu TLS sertifikasını doğrulamadığı için indirme `verify=False` ile

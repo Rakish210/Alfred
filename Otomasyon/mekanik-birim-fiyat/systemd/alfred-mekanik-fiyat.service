@@ -1,0 +1,21 @@
+[Unit]
+Description=CSB Mekanik Birim Fiyat - aylik indirme ve e-posta gorevi
+Documentation=file:///srv/alfred/Otomasyon/mekanik-birim-fiyat/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/alfred-mekanik-fiyat
+TimeoutStartSec=2400
+# Gecelik bakim/yedek isleriyle cakismasin.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+# Cikis kodlari:
+#   0 basarili | 1 indirme hatasi | 2 yapilandirma | 3 liste henuz yayinlanmamis
+#   4 ALFRED_TEYIT_GEREKLI (ayin 5'i gecti, liste yok) | 5 posta hatasi
+# 3 ve 4 "beklenen" durumlardir ama yine de basarisiz sayilir; boylece
+# `systemctl --failed` ve journal uzerinden gorunur kalir.
