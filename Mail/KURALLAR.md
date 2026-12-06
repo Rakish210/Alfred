@@ -35,7 +35,7 @@ Her gönderilen mailde, **forward dahil**, imza bulunur. Metin: `Mail/IMZA.txt`
 
 ```
 KRC
-Saygılarıma / Best Regards / С уважением
+Saygılarımla / Best Regards / С уважением
 
 *Bu elektronik posta yapay zeka tarafından oluşturulmuştur.
 ```
@@ -44,11 +44,11 @@ Saygılarıma / Best Regards / С уважением
 
 ## 4. Türkçe karakter
 
-Metinlerde Türkçe karakterler korunur. Yanlış yazımlar düzeltilir — örnek: "Saygilarimla" değil **"Saygılarıma"**.
+Metinlerde Türkçe karakterler korunur. Yanlış yazımlar düzeltilir — örnek: "Saygilarimla" değil **"Saygılarımla"**.
 
 ### Gönderim yöntemi — zorunlu
 
-**PowerShell 5.1 ile Türkçe gövdeli mail gönderilmez.** 04.12.2026'da yaşanan hata: `.ps1` dosyaları BOM'suz UTF-8 kaydedilince PowerShell 5.1 dosyayı ANSI sanıp Türkçe karakterleri daha okunmadan bozuyor. Sonuç: sunucuya `Saygılarıma` yerine `SaygÄ±larÄ±ma` gitti ve mail bozuk ulaştı.
+**PowerShell 5.1 ile Türkçe gövdeli mail gönderilmez.** 04.12.2026'da yaşanan hata: `.ps1` dosyaları BOM'suz UTF-8 kaydedilince PowerShell 5.1 dosyayı ANSI sanıp Türkçe karakterleri daha okunmadan bozuyor. Sonuç: sunucuya `Saygılarımla` yerine `SaygÄ±larÄ±mla` gitti ve mail bozuk ulaştı.
 
 Kural:
 
@@ -116,3 +116,48 @@ Yönlendirmenin bilinen sınırları (AgentMail davranışı, bizim seçimimiz d
 Kutu düzeyi imza **otomatik yönlendirmeye (native forwarding) uygulanmaz** — AgentMail forward'a footer eklemiyor. İmzalı forward gerekiyorsa kendi relay'imiz gerekir.
 
 Not: yönlendirme için ayrı bir `forwarding_write` izni **yok**. Kutu düzeyinde yönlendirme `inbox_update`, hedef adres doğrulama `pod_update` (pod/organizasyon kapsamlı anahtar) ile yönetilir.
+
+## 5. API uçları
+
+Kod bu bölümdeki biçimi kullanır. Kural ve sınırlar yukarıdaki bölümlerdedir; burada
+yalnız istek/yanıt biçimi yazılıdır.
+
+Kök: `https://api.agentmail.to/v0`. Kutu adresindeki `@` yol içinde `%40` olur:
+`krc_info%40agentmail.to`.
+
+Her istekte başlık: `Authorization: Bearer <anahtar>`.
+
+**Gönderme**
+
+```
+POST /inboxes/{inbox}/messages/send
+
+{
+  "to": ["a@x.com", "b@y.com"],
+  "subject": "...",
+  "text": "...",
+  "attachments": [
+    {"filename": "x.pdf", "content_type": "application/pdf", "content": "<base64>"}
+  ]
+}
+```
+
+Yanıt gövdesinden `message_id` okunur. `content` base64'tür; ham bayt değil.
+Boyut kuralı §4'teki gibidir — sınır **tüm istek gövdesine** uygulanır.
+
+**Okuma**
+
+```
+GET /inboxes/{inbox}/messages?limit=10
+GET /inboxes/{inbox}/messages/{message_id}
+```
+
+Liste yanıtı eklerin adı ve boyutu gibi metadata verir.
+
+**Anahtar**
+
+- Yalnız ortam değişkeninden okunur: `AGENTMAIL_API_KEY` (`os.environ`).
+- Yereldeki deposu `C:\Alfred\.env`; dosya git tarafından yok sayılır.
+- Anahtar koda, mesaja, loga veya rapora yazılmaz.
+
+İlgili kod: `Otomasyon/mekanik-birim-fiyat/posta.py`, `ayarlar.json` → `posta` bölümü.

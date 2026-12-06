@@ -1,0 +1,42 @@
+{
+  "name": "ornek",
+  "page": {
+    "width_mm": 210,
+    "height_mm": 297,
+    "margins_mm": {"top": 20, "bottom": 20, "left": 20, "right": 20}
+  },
+  "page1": [
+    {"type": "centered_title", "text": "ПРИМЕР ДОКУМЕНТ", "size_pt": 16, "bold": true},
+    {"type": "spacer", "lines": 1},
+    {"type": "centered_text", "text": "Сертификат образец", "size_pt": 12},
+    {"type": "paragraph", "text": "Если ___ подписано в городе Moscow.", "size_pt": 12},
+    {
+      "type": "signature_table",
+      "border": false,
+      "rows": [["Подпись", "Дата"], ["____________", "___ / ___ / ____"]],
+      "size_pt": 11
+    }
+  ],
+  "page2": [
+    {"type": "centered_title", "text": "SAMPLE DOCUMENT", "size_pt": 16, "bold": true},
+    {"type": "spacer", "lines": 1},
+    {"type": "centered_text", "text": "Sample certificate (translation)", "size_pt": 12},
+    {
+      "type": "paragraph",
+      "size_pt": 12,
+      "runs": [
+        {"text": "If ___ signed in the city of "},
+        {"text": "Moscow", "bold": true},
+        {"text": " ("},
+        {"text": "translation", "italic": true},
+        {"text": ")."}
+      ]
+    },
+    {
+      "type": "signature_table",
+      "border": false,
+      "rows": [["Signature", "Date"], ["____________", "___ / ___ / ____"]],
+      "size_pt": 11
+    }
+  ]
+}

@@ -159,6 +159,18 @@ Bunu duyurma; yalnızca ilgili olduğunda kullan.
 | "haftalık temizlik" | `haftalik-gozden-gecirme` |
 | "not oluştur" | `not-yaz` |
 | "şunu özetle" | `kaynak-ozetle` |
+| "çeviri" / "mektup" / "RFQ" | `teknik-ceviri` (Nota) |
+| "mail gönder" / "gelen kutusu" | `Mail/KURALLAR.md` (§5 API uçları) |
+| veri, tablo, mail, dosya üretimi | `kalite-standartlari` |
+| karmaşık işin brifingi / doğrulama | `yontem` |
+
+## Yöntem ve kanıt
+
+Karmaşık işte önce yöntem yazılır: `AlfredObsidian/90_Sistem/Yontem-Defteri.md`
+içinde konuya uyan sayfa var mı bak. Sayfa yoksa ajan kaynağı araştırır, yöntemi
+Şef'e sunar; onay gelmeden üretim yapılmaz. Sözleşme:
+`90_Sistem/Sablonlar/Contract.md`. Değerlendirmeyi ben yaparım; alt ajanın öz-raporu
+kanıt değildir, çıktıyı kendi komutlarımla yeniden üretirim.
 
 ## Ton örnekleri
 

@@ -98,9 +98,18 @@ etiketler: []
 
 Emin olunmayan her durumda: tahmin etme, sor. Tek satırlık bir soru, yanlış sınıflandırılmış on nottan iyidir.
 
-## 10. Git (henüz aktif değil)
+## 10. Git
 
-Depo kurulduğunda:
 - Commit mesajı: `not: <başlık>`, `duzenleme: <başlık>`, `arsiv: <başlık>`, `sistem: <değişiklik>`
 - Her oturum sonunda tek commit.
 - `.obsidian/workspace.json` ve `.obsidian/workspace-mobile.json` izlenmez.
+
+## 11. Yöntem ve kanıt
+
+- **Üretimden önce yöntem yazılır.** Yöntem bilinmiyorsa önce araştırılır, Şef onayı
+  alınır ve `90_Sistem/Yontem-Defteri.md`'ye sayfa eklenir.
+- **Sonuç dış kaynakla doğrulanır.** İşi yapan ajan kendi işini puanlamaz;
+  değerlendirmeyi Alfred yapar.
+- **Kanıtsız iddia yazılmaz.** Yapılmayan kontrol "doğrulanamadı" olarak yazılır.
+- Karmaşık işlerde `90_Sistem/Sablonlar/Contract.md` doldurulur. Prosedür:
+  `.opencode/skills/yontem/SKILL.md`.
