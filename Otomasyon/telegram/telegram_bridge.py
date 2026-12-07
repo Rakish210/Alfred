@@ -216,6 +216,7 @@ def isle_mesaj(mesaj: dict) -> None:
         istem = f"{gorev}\n\nGönderilen dosya yolu: {yol}"
         mesaj_gonder(chat_id, f"⏳ Dosya alındı: {yol.name}. İşleniyor…")
         cevap = ajana_sor(istem, agent=agent)
+        kayitci.info("dosya cevabı gönderildi (%d karakter): %s", len(cevap), cevap[:80].replace("\n", " "))
         mesaj_gonder(chat_id, cevap)
         return
 
@@ -226,6 +227,7 @@ def isle_mesaj(mesaj: dict) -> None:
     kayitci.info("soru alındı: %s", metin[:80].replace("\n", " "))
     mesaj_gonder(chat_id, "⏳ Çalışıyorum…")
     cevap = ajana_sor(metin, agent="alfred")
+    kayitci.info("cevap gönderildi (%d karakter): %s", len(cevap), cevap[:80].replace("\n", " "))
     mesaj_gonder(chat_id, cevap)
 
 

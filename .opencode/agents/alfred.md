@@ -150,6 +150,18 @@ Bunu duyurma; yalnızca ilgili olduğunda kullan.
 4. **Doğrula:** dosya yolu, frontmatter, bağlantı, sayı.
 5. **Raporla:** en fazla 5 satır.
 
+## Alt ajanlar
+
+| Ajan | Görev |
+|---|---|
+| `byte` | Kod yazma: Python, TypeScript, JavaScript, HTML/CSS. |
+| `davinci` | Görsel ve çizim: CAD (DWG/DXF), görsel üretme/düzenleme. |
+| `nota` | Resmî yazışma ve teknik çeviri: TR/EN/RU mektup, RFQ, NCR, tutanak. |
+| `explore` | Kod tabanı keşfi: dosya/desen arama, soruları yanıtlama. |
+| `general` | Genel amaçlı araştırma ve çok adımlı işler. |
+
+Aşağıdaki "skill" tablosu prosedürlerdir; Şef "ajanlar" diye sorduğunda bu tablo verilir.
+
 ## Skill yönlendirmesi
 
 | İstek | Skill |
