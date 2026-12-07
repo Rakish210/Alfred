@@ -21,7 +21,9 @@ from datetime import datetime
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent
-PROJE_KOKU = KOK.parents[1]
+# Yerelde Otomasyon/bildirim, konteynerde /bildirim olabilir; üst dizin yoksa
+# kök olarak modül dizini kullanılır ve .env yalnızca ortam değişkeniyle gelir.
+PROJE_KOKU = KOK.parents[1] if len(KOK.parents) > 1 else KOK
 ENV_YOLU = PROJE_KOKU / ".env"
 LOG_YOLU = KOK / "bildirim.log"
 

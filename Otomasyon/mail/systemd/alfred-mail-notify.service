@@ -1,0 +1,18 @@
+[Unit]
+Description=Alfred AgentMail Telegram bildirim dinleyicisi
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+# Konteynerde websockets yoksa kur (imaj yeniden olusturulursa diye).
+ExecStartPre=/bin/sh -c '/usr/bin/docker exec alfred /opt/venv/bin/python -c "import websockets" || /usr/bin/docker exec alfred /opt/venv/bin/pip install --quiet --disable-pip-version-check "websockets>=13,<16"'
+ExecStart=/usr/bin/docker exec alfred /opt/venv/bin/python /workspace/Otomasyon/mail/agentmail_telegram.py
+# pkill konteynerde yok; /proc taramasiyla dinleyiciyi sonlandir.
+ExecStop=/usr/local/bin/alfred-mail-stop
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
