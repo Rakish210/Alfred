@@ -232,6 +232,10 @@ def _veri_dizini(ayarlar: dict[str, Any]) -> Path:
 
 def _gunluk_kur(yol: Path) -> logging.Logger:
     """Dosyaya ve konsola ISO zaman damgalı log yazan logger oluşturur."""
+    # Windows konsolu cp1252 olabilir; Türkçe log satırı UnicodeEncodeError
+    # fırlatmasın diye konsol akışını UTF-8'e çevir.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     kayitci = logging.getLogger("mekanik-birim-fiyat")
     kayitci.setLevel(logging.INFO)
     kayitci.handlers.clear()
