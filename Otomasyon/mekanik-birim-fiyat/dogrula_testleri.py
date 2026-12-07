@@ -540,7 +540,12 @@ def test_10_rolling() -> tuple[bool, str]:
     veri = _hazirla("t10")
     aylar = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
     for ay in aylar:
-        for ek in ("mekanik-birim-fiyat.pdf", "mekanik-birim-fiyat.json", "manifest.json"):
+        for ek in (
+            "mekanik-birim-fiyat.pdf",
+            "mekanik-birim-fiyat.json",
+            "mekanik-birim-fiyat.xlsx",
+            "manifest.json",
+        ):
             (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
     kalistir._eski_aylari_temizle(veri, _ayarlar(), logging.getLogger("test"))
     kalan = sorted(
@@ -550,8 +555,20 @@ def test_10_rolling() -> tuple[bool, str]:
             if p.name.endswith("-manifest.json")
         }
     )
-    kosul = kalan == ["2026-10", "2026-11", "2026-12"]
-    return kosul, f"kalan={kalan}"
+    # Son 3 aya ait 3 PDF + 3 JSON + 3 Excel tam olarak 9 içerik dosyası kalmalı.
+    icerik = [
+        p.name
+        for p in veri.iterdir()
+        if p.suffix in (".pdf", ".json", ".xlsx")
+        and not p.name.endswith("-manifest.json")
+    ]
+    kosul = (
+        kalan == ["2026-10", "2026-11", "2026-12"]
+        and len(icerik) == 9
+        and not (veri / "2026-08-mekanik-birim-fiyat.xlsx").exists()
+        and not (veri / "2026-09-mekanik-birim-fiyat.xlsx").exists()
+    )
+    return kosul, f"kalan={kalan} icerik={len(icerik)}"
 
 
 def test_11_yayin_yok() -> tuple[bool, str]:
