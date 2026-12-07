@@ -10,6 +10,7 @@ salt okunurdur.
 | `belge/` | `belge_oku.py` | PDF/DOCX/XLSX → Markdown. Taranmış PDF'te OCR (tesseract). |
 | `ceviri/` | `build_translation_docx.py` | JSON spec → tek/iki sayfalı Word çeviri belgesi. |
 | `kasa/` | `saglik_kontrol.py` | Kasa sağlık raporu: frontmatter, bağlantı, adlandırma. Salt okunur. |
+| `mail/` | `agentmail_telegram.py` | AgentMail kutusunu WebSocket ile dinler; yeni mailde Telegram bildirimi (`@AlfredOpenCodeBot`). Mail gövdesi okunmaz. |
 
 ## Kullanım
 
@@ -33,6 +34,7 @@ docker exec alfred python /app/Otomasyon/kasa/saglik_kontrol.py --kasa /app/Alfr
 python -m unittest discover -s C:\Alfred\Otomasyon\belge  -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\ceviri -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\kasa   -p "test_*.py"
+python -m unittest discover -s C:\Alfred\Otomasyon\mail   -p "test_*.py"
 python C:\Alfred\Otomasyon\mekanik-birim-fiyat\dogrula_testleri.py
 ```
 
@@ -40,5 +42,5 @@ python C:\Alfred\Otomasyon\mekanik-birim-fiyat\dogrula_testleri.py
 
 - Araçlar kasa notlarını **değiştirmez**; rapor üretir, Alfred uygular.
 - Anahtar ve adres koda gömülmez: ortam değişkeni veya `ayarlar.json`.
-- Ağ erişimi yalnız `mekanik-birim-fiyat` ve posta gönderiminde vardır.
+- Ağ erişimi yalnız `mekanik-birim-fiyat`, `mail` ve posta gönderiminde vardır.
 - Testi zayıflatmak yasak: testi geçirmek için assert kaldırılmaz, `skip` eklenmez.

@@ -62,7 +62,8 @@ RUN python3 -m venv /opt/venv \
         "lxml>=5,<7" \
         "PyYAML>=6,<7" \
         "matplotlib>=3.8,<4" \
-        "opencv-python-headless>=4.9,<5"
+        "opencv-python-headless>=4.9,<5" \
+        "websockets>=13,<16"
 
 # 3) OpenCode CLI (imaj boyutunun büyük kısmı burada).
 #    CLI sürümü sabitlenmiyor; OpenCode ile güncel kalması isteniyor.

@@ -46,7 +46,15 @@ Kısa tutulur; bir ekranı geçmez.
 
 ## 4. Sayfalar
 
-Henüz sayfa yok. İlk sayfa, bir sonraki uygun görevde yukarıdaki işleyişle eklenir.
+1. **AgentMail kutusu Telegram bildirim servisi**
+
+| Alan | İçerik |
+|---|---|
+| Konu | AgentMail kutusundan gelen yeni mesajların Telegram bildirimi |
+| Yöntem | WebSocket push; `wss://ws.agentmail.to/v0?api_key=...`; `message.received` + `inbox_ids:[krc_info@agentmail.to]`; her yeni mesajda (metadata only: from, subject) `hermes send --to telegram:5439359554 "📬 Yeni mail: <from> — <subject>"` |
+| Kaynak | `_eski/scripts/agentmail_forwarder.py`, `_eski/skills/email/agentmail/references/forwarder.md`, canlı WS testi |
+| Kaçınılan hata | Polling (reddedildi); duplicate bildirim (seen-set + fcntl lock + handled label); mail body okunması |
+| Onay | 2026-12-07, Şef onayı (hedef `telegram:5439359554`, mesaj formatı onaylı) |
 
 > Not: Bu defter bir tarif kitabı değildir. Baştan doldurulmaz; yapılan işlerden,
 > Şef onayıyla büyür. Dört ortak kural sabittir.

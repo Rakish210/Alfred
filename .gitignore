@@ -33,3 +33,6 @@ id_ecdsa*
 
 # Uretilen veri (PDF/JSON/log)
 veri/
+Otomasyon/mail/*.log
+Otomasyon/mail/*.lock
+Otomasyon/mail/*_seen.json
