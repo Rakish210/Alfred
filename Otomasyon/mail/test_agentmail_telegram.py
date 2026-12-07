@@ -3,15 +3,38 @@
 
 from __future__ import annotations
 
+import contextlib
 import io
 import json
+import os
+import sys
 import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
+from typing import Iterator
 from unittest import mock
 
 import agentmail_telegram as mod
+
+# Hata mesajları Türkçe metin taşır; cp1252 konsolda çökmeyi önler.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+@contextlib.contextmanager
+def ortam(**degerler: str) -> Iterator[None]:
+    """Telegram degiskenlerini gecici olarak ayarlar; diger ortami korur."""
+    yedek = dict(os.environ)
+    for ad in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
+        os.environ.pop(ad, None)
+    os.environ.update(degerler)
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(yedek)
 
 
 class SahteYanit:
@@ -74,8 +97,28 @@ class SafFonksiyonTestleri(unittest.TestCase):
         self.assertEqual(mod.gonderen_metni(None), "")
 
     def test_bildirim_metni_placeholders(self) -> None:
-        self.assertEqual(mod.bildirim_metni("", ""), "📬 Yeni mail: (bilinmeyen) — (konusuz)")
-        self.assertEqual(mod.bildirim_metni("a@b.com", "Konu"), "📬 Yeni mail: a@b.com — Konu")
+        beklenen = (
+            "📬 Yeni mail: (bilinmeyen) — (konusuz)\n"
+            "➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı)."
+        )
+        self.assertEqual(mod.bildirim_metni("", ""), beklenen)
+        self.assertEqual(
+            mod.bildirim_metni("a@b.com", "Konu"),
+            "📬 Yeni mail: a@b.com — Konu\n"
+            "➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı).",
+        )
+
+    def test_bildirim_metni_ozel_hedef(self) -> None:
+        self.assertEqual(
+            mod.bildirim_metni("a@b.com", "K", "x@y.z"),
+            "📬 Yeni mail: a@b.com — K\n"
+            "➡️ x@y.z adresine iletildi (forward kuralı).",
+        )
+
+    def test_env_degeri_ortak_modula_delege(self) -> None:
+        with mock.patch.object(mod.tg_bildirim, "env_degeri", return_value="v") as cagri:
+            self.assertEqual(mod.env_degeri("AGENTMAIL_API_KEY"), "v")
+        cagri.assert_called_once_with("AGENTMAIL_API_KEY")
 
     def test_temizle_satir_ve_kirpma(self) -> None:
         self.assertEqual(mod.temizle("a\nb\tc"), "a b c")
@@ -88,6 +131,7 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self._gecici = tempfile.TemporaryDirectory()
         kok = Path(self._gecici.name)
+        self._kok = kok
         self._eski = (mod.SEEN_FILE, mod.LOCK_FILE, mod.LOG_FILE)
         mod.SEEN_FILE = kok / "seen.json"
         mod.LOCK_FILE = kok / "kil.lock"
@@ -110,7 +154,13 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(abonelik["type"], "subscribe")
         self.assertEqual(abonelik["event_types"], ["message.received"])
         self.assertEqual(abonelik["inbox_ids"], ["krc_info@agentmail.to"])
-        self.assertEqual(self.gonderilen, ["📬 Yeni mail: a@b.com — Deneme"])
+        self.assertEqual(
+            self.gonderilen,
+            [
+                "📬 Yeni mail: a@b.com — Deneme\n"
+                "➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı)."
+            ],
+        )
 
     async def test_ayni_mesaj_iki_kez_bildirilmez(self) -> None:
         with mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
@@ -139,11 +189,19 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(sonuc)
         self.assertEqual(mod.gorulenleri_yukle(), [])
 
+    @contextlib.contextmanager
+    def _tg_yollari(self) -> Iterator[None]:
+        """Ortak modulun .env ve log yollarini gecici dizine yonlendirir."""
+        with mock.patch.object(mod.tg_bildirim, "ENV_YOLU", self._kok / "yok.env"), \
+                mock.patch.object(mod.tg_bildirim, "LOG_YOLU", self._kok / "tg.log"):
+            yield
+
     async def test_telegram_gonder_govdesi(self) -> None:
         sahte = SahteYanit({"ok": True, "result": {"message_id": 1}})
-        ortam = {"TELEGRAM_BOT_TOKEN": "123:abc", "TELEGRAM_CHAT_ID": "42"}
-        with mock.patch.object(mod, "env_degeri", lambda ad: ortam.get(ad, "")), \
-                mock.patch.object(mod.urllib.request, "urlopen", return_value=sahte) as cagri:
+        with ortam(TELEGRAM_BOT_TOKEN="123:abc", TELEGRAM_CHAT_ID="42"), \
+                self._tg_yollari(), \
+                mock.patch.object(mod.tg_bildirim.urllib.request, "urlopen",
+                                  return_value=sahte) as cagri:
             sonuc = await mod.telegram_gonder("📬 Yeni mail: a@b.com — Deneme")
         self.assertTrue(sonuc)
         istek = cagri.call_args.args[0]
@@ -152,11 +210,22 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(govde["chat_id"], "42")
         self.assertEqual(govde["text"], "📬 Yeni mail: a@b.com — Deneme")
 
+    async def test_telegram_gonder_senkron_delege(self) -> None:
+        with mock.patch.object(mod.tg_bildirim, "gonder", return_value=True) as cagri:
+            self.assertTrue(mod.telegram_gonder_senkron("x"))
+        cagri.assert_called_once_with("x")
+
+    async def test_telegram_gonder_async_delege(self) -> None:
+        with mock.patch.object(mod.tg_bildirim, "gonder_async",
+                               mock.AsyncMock(return_value=True)) as cagri:
+            self.assertTrue(await mod.telegram_gonder("y"))
+        cagri.assert_awaited_once_with("y")
+
     async def test_telegram_gonder_hata_kodu(self) -> None:
         sahte = SahteYanit({"ok": False, "description": "Bad Request: chat not found"})
-        ortam = {"TELEGRAM_BOT_TOKEN": "123:abc"}
-        with mock.patch.object(mod, "env_degeri", lambda ad: ortam.get(ad, "")), \
-                mock.patch.object(mod.urllib.request, "urlopen", return_value=sahte):
+        with ortam(TELEGRAM_BOT_TOKEN="123:abc"), self._tg_yollari(), \
+                mock.patch.object(mod.tg_bildirim.urllib.request, "urlopen",
+                                  return_value=sahte):
             self.assertFalse(await mod.telegram_gonder("deneme"))
 
     async def test_telegram_gonder_http_hatasi(self) -> None:
@@ -164,14 +233,16 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
             "https://api.telegram.org", 400, "Bad Request", {},
             io.BytesIO(b'{"ok":false,"description":"chat not found"}'),
         )
-        ortam = {"TELEGRAM_BOT_TOKEN": "123:abc"}
-        with mock.patch.object(mod, "env_degeri", lambda ad: ortam.get(ad, "")), \
-                mock.patch.object(mod.urllib.request, "urlopen", side_effect=hata):
+        with ortam(TELEGRAM_BOT_TOKEN="123:abc"), self._tg_yollari(), \
+                mock.patch.object(mod.tg_bildirim.urllib.request, "urlopen",
+                                  side_effect=hata):
             self.assertFalse(await mod.telegram_gonder("deneme"))
 
     async def test_telegram_gonder_token_yok(self) -> None:
-        with mock.patch.object(mod, "env_degeri", lambda _ad: ""):
+        with ortam(), self._tg_yollari(), \
+                mock.patch.object(mod.tg_bildirim.urllib.request, "urlopen") as cagri:
             self.assertFalse(await mod.telegram_gonder("deneme"))
+        cagri.assert_not_called()
 
 
 class GorulenListesiTestleri(unittest.TestCase):

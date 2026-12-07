@@ -61,6 +61,27 @@ yeniden indirme yapmaz. Excel geçerli değilse yalnızca hazır JSON'dan yenide
 | 4 | Ayın 5'i geçti, liste hâlâ yok — `ALFRED_TEYIT_GEREKLI` loglanır |
 | 5 | E-posta kısmen veya tamamen gönderilemedi |
 
+## Telegram bildirimi
+
+Çalışma sonunda ortak `Otomasyon/bildirim/tg_bildirim.py` modülüyle **tek satır**
+Telegram mesajı gider. Anahtarlar `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`
+ortam değişkenlerinden (yoksa `.env`) okunur; koda gömülmez. Konteynerde modül
+`/bildirim` altına salt okunur bağlanır.
+
+| Durum | Davranış |
+|---|---|
+| Başarı (indirme/ayrıştırma/Excel/posta) | `✅ Mekanik birim fiyat tamamlandı: Aralık 2026 — 5692 poz, 6 alıcı.` |
+| `--herkese` başarısı | `✅ Mekanik birim fiyat yeniden gönderildi: ...` |
+| Zaten tamamlanmış ay | Sessiz — her gün aynı mesaj gitmez. |
+| `--kuru` | Sessiz — test çalışması bildirim üretmez. |
+| Çıkış kodu 1–4, ayın 5'inden önce | Sessiz — yarın yeniden denenecek. |
+| Çıkış kodu 1–5, ayın 5'i ve sonrası | `❌ Mekanik birim fiyat tamamlanamadı: ... — <neden>` |
+
+Neden metinleri: 1 `indirme/ayrıştırma hatası`, 2 `yapılandırma hatası`,
+3 `liste henüz yayınlanmamış`, 4 `ayın 5'i geçti, liste bulunamadı`,
+5 `e-posta gönderilemedi`. Bildirimler `ALFRED_BILDIRIM_KAPALI=1` ile kapatılır;
+modül bulunamazsa görev bildirimsiz çalışmaya devam eder.
+
 ## Üretilen dosyalar
 
 Veri dizininde, ay başına:
@@ -183,7 +204,9 @@ python dogrula_testleri.py
 ```
 
 Ağ ve gerçek e-posta kullanmaz; indirme ve posta taşıyıcısı taklit edilir.
-33 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur.
+39 kabul testi çalışır, tümü PASS ise çıkış kodu 0 olur. Testler gerçek
+Telegram'a mesaj göndermez: `ALFRED_BILDIRIM_KAPALI=1` açıktır, bildirim
+senaryoları sahte modülle yakalanır.
 
 Testler `ALFRED_VERI` ile geçici bir dizin kullanır; gerçek veri dizinini
 kirletmemek için ayrıca `ALFRED_TEST_TMP` ve `ALFRED_TEST_PDF` ile yollar

@@ -11,6 +11,7 @@ salt okunurdur.
 | `ceviri/` | `build_translation_docx.py` | JSON spec → tek/iki sayfalı Word çeviri belgesi. |
 | `kasa/` | `saglik_kontrol.py` | Kasa sağlık raporu: frontmatter, bağlantı, adlandırma. Salt okunur. |
 | `mail/` | `agentmail_telegram.py` | AgentMail kutusunu WebSocket ile dinler; yeni mailde Telegram bildirimi (`@AlfredOpenCodeBot`). Mail gövdesi okunmaz. |
+| `bildirim/` | `tg_bildirim.py` | Ortak Telegram bildirim modülü: tek satır mesajı Bot API ile yollar, günlük tutar. CLI: `python tg_bildirim.py "mesaj"`. |
 
 ## Kullanım
 
@@ -35,6 +36,7 @@ python -m unittest discover -s C:\Alfred\Otomasyon\belge  -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\ceviri -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\kasa   -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\mail   -p "test_*.py"
+python -m unittest discover -s C:\Alfred\Otomasyon\bildirim -p "test_*.py"
 python C:\Alfred\Otomasyon\mekanik-birim-fiyat\dogrula_testleri.py
 ```
 

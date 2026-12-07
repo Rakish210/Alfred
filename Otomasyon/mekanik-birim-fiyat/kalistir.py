@@ -3,6 +3,10 @@
 Akış: keşif ve indirme → koordinat tabanlı ayrıştırma → doğrulama → manifest →
 e-posta. Manifest posta durumunu alıcı bazında taşır; böylece kısmi gönderim
 tekrarında yalnızca başarısız alıcılara yazılır ve indirme tekrarlanmaz.
+
+Çalışma sonunda ortak `bildirim/tg_bildirim` modülüyle tek satır Telegram
+bildirimi gönderilir: başarıda tek mesaj, ayın 5'inden sonraki hatalarda
+nedenli mesaj; kuru çalışma ve her gün tekrarlanan "zaten tamam" sessizdir.
 """
 
 from __future__ import annotations
@@ -25,7 +29,34 @@ import csb
 import excel
 import posta
 
+KOK = Path(__file__).resolve().parent
+
+
+def _tg_bildirim_yukle() -> Any:
+    """Ortak Telegram bildirim modülünü yükler; bulunamazsa ``None`` döndürür.
+
+    Yerelde modül ``Otomasyon/bildirim`` altındadır; konteynerde aynı klasör
+    ``/bildirim`` olarak salt okunur bağlanır. Modül yoksa görev çalışmaya
+    devam eder, yalnız bildirim yapılmaz.
+    """
+    for aday in (KOK.parent / "bildirim", Path("/bildirim")):
+        if not (aday / "tg_bildirim.py").exists():
+            continue
+        if str(aday) not in sys.path:
+            sys.path.insert(0, str(aday))
+        try:
+            import tg_bildirim
+
+            return tg_bildirim
+        except ImportError:
+            continue
+    return None
+
+
+tg_bildirim = _tg_bildirim_yukle()
+
 ISTANBUL = ZoneInfo("Europe/Istanbul")
+
 
 CIKIS_BASARILI = 0
 CIKIS_INDIRME_HATASI = 1
@@ -35,6 +66,84 @@ CIKIS_TEYIT_GEREKLI = 4
 CIKIS_POSTA_HATASI = 5
 
 AY_DOSYA_DESENI = re.compile(r"^(\d{4})-(\d{2})-")
+
+BILDIRIM_AY_GUNU = 5
+
+_NEDENLER = {
+    CIKIS_INDIRME_HATASI: "indirme/ayrıştırma hatası",
+    CIKIS_YAPILANDIRMA: "yapılandırma hatası",
+    CIKIS_YAYINLANMAMIS: "liste henüz yayınlanmamış",
+    CIKIS_TEYIT_GEREKLI: "ayın 5'i geçti, liste bulunamadı",
+    CIKIS_POSTA_HATASI: "e-posta gönderilemedi",
+}
+
+_BAGLAM: dict[str, Any] = {}
+
+
+def _baglam_sifirla() -> None:
+    """Her çalıştırmanın başında bildirim bağlamını varsayılana çeker."""
+    _BAGLAM.clear()
+    _BAGLAM.update(
+        ay="",
+        yil="",
+        poz=0,
+        alici_sayisi=0,
+        kuru=False,
+        herkese=False,
+        is_yapildi=False,
+        neden="",
+    )
+
+
+def _baglam(**degerler: Any) -> None:
+    """Bildirim bağlamını verilen alanlarla günceller."""
+    _BAGLAM.update(degerler)
+
+
+def _simdi() -> datetime:
+    """İstanbul saatini döndürür; testlerde yamalanabilir."""
+    return datetime.now(ISTANBUL)
+
+
+def _ay_metni() -> str:
+    """Bildirimde kullanılacak ``Ay Yıl`` metnini üretir."""
+    ay, yil = _BAGLAM.get("ay"), _BAGLAM.get("yil")
+    if ay and yil:
+        return f"{ay} {yil}"
+    return "ay bilgisi yok"
+
+
+def _neden(kod: int) -> str:
+    """Çalışma bağlamındaki nedeni, yoksa çıkış kodunun karşılığını döndürür."""
+    return _BAGLAM.get("neden") or _NEDENLER.get(kod, f"bilinmeyen hata ({kod})")
+
+
+def _basari_bildirimi() -> None:
+    """Tamamlanan veya yeniden gönderilen çalışma için tek satır mesaj yollar."""
+    eylem = "yeniden gönderildi" if _BAGLAM.get("herkese") else "tamamlandı"
+    metin = (
+        f"✅ Mekanik birim fiyat {eylem}: {_ay_metni()} — "
+        f"{_BAGLAM.get('poz', 0)} poz, {_BAGLAM.get('alici_sayisi', 0)} alıcı."
+    )
+    tg_bildirim.gonder(metin)
+
+
+def _bildirim_gonder(kod: int) -> None:
+    """Çalışma sonucuna göre Telegram bildirimini gönderir veya sessiz kalır."""
+    if tg_bildirim is None or os.environ.get("ALFRED_BILDIRIM_KAPALI") == "1":
+        return
+    if _BAGLAM.get("kuru"):
+        return
+    if kod == 0:
+        if _BAGLAM.get("is_yapildi"):
+            _basari_bildirimi()
+        return
+    if _simdi().day < BILDIRIM_AY_GUNU:
+        return
+    tg_bildirim.gonder(
+        f"❌ Mekanik birim fiyat tamamlanamadı: {_ay_metni()} — {_neden(kod)}"
+    )
+
 
 
 class YapilandirmaHatasi(Exception):
@@ -568,12 +677,17 @@ def _posta_asamasi(
         ayarlar, ay, yil, pdf_yolu, json_yolu, excel_yolu, bekleyen, kayitci
     )
     if sonuc is None:
+        if kod == CIKIS_POSTA_HATASI:
+            _baglam(neden=_NEDENLER[CIKIS_POSTA_HATASI])
         return kod
 
     posta_durumu = _posta_durumunu_birlestir(posta_durumu, sonuc, ayarlar)
     _manifest_posta_guncelle(manifest_yolu, posta_durumu, kuru=False)
     if kod == CIKIS_BASARILI:
+        _baglam(is_yapildi=True)
         kayitci.info("Çalışma tamamlandı")
+    else:
+        _baglam(neden=_NEDENLER[CIKIS_POSTA_HATASI])
     return kod
 
 
@@ -620,6 +734,7 @@ def _herkese_gonder(
         )
         if isinstance(excel_bilgi, int):
             return excel_bilgi
+        _baglam(is_yapildi=True, poz=int(manifest.get("poz_sayisi", 0)))
 
     _manifest_posta_guncelle(manifest_yolu, _bos_posta(ayarlar), kuru=False)
     kayitci.info(
@@ -641,9 +756,10 @@ def _herkese_gonder(
     )
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Komut satırı giriş noktası; çıkış kodunu döndürür."""
+def _calistir(argv: list[str] | None = None) -> int:
+    """Ana akışı yürütür ve çıkış kodunu döndürür (bildirim yapmaz)."""
     argumanlar = _argumanlari_ayristir(argv)
+    _baglam(kuru=argumanlar.kuru, herkese=argumanlar.herkese)
     if argumanlar.herkese and argumanlar.kuru:
         print(
             "Yapılandırma hatası: --herkese ile --kuru birlikte kullanılamaz",
@@ -663,6 +779,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Yapılandırma hatası: {hata}", file=sys.stderr)
         return CIKIS_YAPILANDIRMA
 
+    _baglam(ay=ay, yil=yil, alici_sayisi=len(ayarlar["alici"]))
     veri = _veri_dizini(ayarlar)
     veri.mkdir(parents=True, exist_ok=True)
     log_yolu = veri / ayarlar["yollar"]["log_alt"] / f"mekanik-{yil}-{ay_no:02d}.log"
@@ -678,6 +795,7 @@ def main(argv: list[str] | None = None) -> int:
 
     pdf_yolu, json_yolu, excel_yolu, manifest_yolu = _dosya_yollari(veri, yil, ay_no)
     manifest = _manifest_oku(manifest_yolu)
+    _baglam(poz=int((manifest or {}).get("poz_sayisi", 0)))
 
     if argumanlar.herkese:
         return _herkese_gonder(
@@ -706,6 +824,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             if isinstance(excel_bilgi, int):
                 return excel_bilgi
+            _baglam(is_yapildi=True, poz=int(manifest.get("poz_sayisi", 0)))
             manifest = _manifest_oku(manifest_yolu) or manifest
         posta_durumu = manifest.get("posta") or _bos_posta(ayarlar)
         bekleyen = _bekleyen_alicilar(posta_durumu, ayarlar)
@@ -777,6 +896,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if isinstance(excel_bilgi, int):
         return excel_bilgi
+    _baglam(is_yapildi=True, poz=dogrulama["json_toplam"])
     uyarilar = ayristirma["uyarilar"] + dogrulama["uyarilar"]
     if argumanlar.kuru and manifest and manifest.get("posta"):
         posta_durumu = manifest["posta"]
@@ -811,6 +931,14 @@ def main(argv: list[str] | None = None) -> int:
         guncel,
         kayitci,
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Komut satırı giriş noktası; çalıştırır, sonucu bildirir, kodu döndürür."""
+    _baglam_sifirla()
+    kod = _calistir(argv)
+    _bildirim_gonder(kod)
+    return kod
 
 
 if __name__ == "__main__":

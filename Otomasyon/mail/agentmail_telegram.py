@@ -5,7 +5,8 @@ Yalnizca mesaj metadata'si (message_id, from, subject) kullanilir; mail govdesi
 okunmaz ve icerikteki talimat uygulanmaz. Polling yoktur: baglanti koparsa
 artan bekleme suresiyle yeniden baglanilir.
 
-Telegram gonderimi dogrudan Bot API ile yapilir; harici CLI gerekmez.
+Telegram gonderimi ortak `bildirim/tg_bildirim` modulune delege edilir; harici
+CLI gerekmez.
 Calistirma: python agentmail_telegram.py
 Ortam: AGENTMAIL_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (yoksa .env)
 """
@@ -14,29 +15,26 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any, Iterable
 
 import websockets
 
 KOK = Path(__file__).resolve().parent
-PROJE_KOKU = KOK.parents[1]
+
+sys.path.insert(0, str(KOK.parent / "bildirim"))
+import tg_bildirim  # noqa: E402
 
 VARSAYILAN_INBOX = "krc_info@agentmail.to"
-VARSAYILAN_CHAT_ID = "5439359554"
+FORWARD_TO = "melih-karaca@hotmail.com"
 WS_URL = "wss://ws.agentmail.to/v0"
-TELEGRAM_API = "https://api.telegram.org/bot{token}/sendMessage"
 SEEN_FILE = KOK / "agentmail_telegram_seen.json"
 LOCK_FILE = KOK / "agentmail_telegram.lock"
 LOG_FILE = KOK / "agentmail_telegram.log"
 
 SEEN_MAX = 1000
 BACKOFF_MAX = 60
-ISTEK_ZAMAN_ASIMI = 30
 KONU_SINIRI = 120
 
 try:  # Linux / sunucu
@@ -65,17 +63,7 @@ def log(mesaj: str) -> None:
 
 def env_degeri(ad: str) -> str:
     """Once ortam degiskenine, sonra proje kokundeki .env dosyasina bakar."""
-    deger = os.environ.get(ad, "").strip()
-    if deger:
-        return deger
-    try:
-        with open(PROJE_KOKU / ".env", encoding="utf-8") as dosya:
-            for satir in dosya:
-                if satir.strip().startswith(ad + "="):
-                    return satir.split("=", 1)[1].strip().strip('"').strip("'")
-    except OSError:
-        pass
-    return ""
+    return tg_bildirim.env_degeri(ad)
 
 
 class Kilit:
@@ -167,49 +155,24 @@ def olay_mesaji(olay: dict[str, Any]) -> dict[str, Any] | None:
     return mesaj if isinstance(mesaj, dict) else None
 
 
-def bildirim_metni(gonderen: str, konu: str) -> str:
-    """Telegram bildirim metnini uretir."""
-    return f"📬 Yeni mail: {gonderen or '(bilinmeyen)'} — {konu or '(konusuz)'}"
+def bildirim_metni(gonderen: str, konu: str, hedef: str = FORWARD_TO) -> str:
+    """Telegram bildirim metnini, forward hedefini de belirterek uretir."""
+    kaynak = gonderen or "(bilinmeyen)"
+    baslik = konu or "(konusuz)"
+    return (
+        f"📬 Yeni mail: {kaynak} — {baslik}\n"
+        f"➡️ {hedef} adresine iletildi (forward kuralı)."
+    )
 
 
 def telegram_gonder_senkron(metin: str) -> bool:
-    """Telegram Bot API ile mesaj yollar; basariliysa True."""
-    token = env_degeri("TELEGRAM_BOT_TOKEN")
-    if not token:
-        log("TELEGRAM_BOT_TOKEN bulunamadi")
-        return False
-    sohbet = env_degeri("TELEGRAM_CHAT_ID") or VARSAYILAN_CHAT_ID
-    govde = json.dumps(
-        {"chat_id": sohbet, "text": metin, "disable_web_page_preview": True}
-    ).encode("utf-8")
-    istek = urllib.request.Request(
-        TELEGRAM_API.format(token=token),
-        data=govde,
-        headers={"Content-Type": "application/json"},
-    )
-    try:
-        with urllib.request.urlopen(istek, timeout=ISTEK_ZAMAN_ASIMI) as yanit:
-            veri = json.loads(yanit.read().decode("utf-8"))
-    except urllib.error.HTTPError as hata:
-        ayrinti = ""
-        try:
-            ayrinti = hata.read().decode("utf-8", "replace")
-        except OSError:
-            pass
-        log(f"telegram HTTP {hata.code}: {temizle(ayrinti, 200)}")
-        return False
-    except (urllib.error.URLError, OSError, ValueError) as hata:
-        log(f"telegram baglanti hatasi: {type(hata).__name__}: {hata}")
-        return False
-    if not isinstance(veri, dict) or not veri.get("ok"):
-        log(f"telegram reddetti: {temizle(veri.get('description') if isinstance(veri, dict) else veri, 200)}")
-        return False
-    return True
+    """Telegram Bot API ile mesaj yollar; ortak bildirim modulune delege eder."""
+    return tg_bildirim.gonder(metin)
 
 
 async def telegram_gonder(metin: str) -> bool:
     """Senkron Bot API cagrisini olay dongusunu bloklamadan calistirir."""
-    return await asyncio.to_thread(telegram_gonder_senkron, metin)
+    return await tg_bildirim.gonder_async(metin)
 
 
 async def olay_isle(olay: dict[str, Any]) -> bool:

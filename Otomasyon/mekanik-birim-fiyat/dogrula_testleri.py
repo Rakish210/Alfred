@@ -29,6 +29,11 @@ import excel
 import kalistir
 import posta
 
+# Windows cp1252 konsolunda Türkçe karakter yazdırırken çökmeyi önler.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 KOK = Path(__file__).resolve().parent
 PDF = Path(
     os.environ.get(
@@ -43,6 +48,9 @@ TMP_KOK = Path(
     )
 ) / "mekanik-test"
 AY = "2026-12"
+
+# Testler gerçek Telegram'a mesaj göndermez; bu bayrak tüm çalıştırmalarda açıktır.
+os.environ["ALFRED_BILDIRIM_KAPALI"] = "1"
 
 SONUCLAR: list[bool] = []
 
@@ -100,6 +108,28 @@ def _sessiz() -> Iterator[None]:
         io.StringIO()
     ):
         yield
+
+
+@contextlib.contextmanager
+def _bildirim_ortami(mesajlar: list[str]) -> Iterator[None]:
+    """Kapanmış bildirimi açar ve gönderimi yakalayan sahte modülü takar.
+
+    Gerçek Telegram'a hiçbir istek gitmez; yakalanan metinler ``mesajlar``
+    listesine yazılır. Çıkışta koruma bayrağı yeniden açılır.
+    """
+
+    class SahteBildirim:
+        @staticmethod
+        def gonder(metin: str) -> bool:
+            mesajlar.append(metin)
+            return True
+
+    os.environ.pop("ALFRED_BILDIRIM_KAPALI", None)
+    try:
+        with _yamala(kalistir, "tg_bildirim", SahteBildirim):
+            yield
+    finally:
+        os.environ["ALFRED_BILDIRIM_KAPALI"] = "1"
 
 
 def _sahte_pdf_getir(cagrilar: list[int]) -> Callable[..., dict[str, Any]]:
@@ -1370,6 +1400,143 @@ def test_33_gercek_6_alici_tek_zip() -> tuple[bool, str]:
     )
 
 
+def test_34_basari_tek_bildirim() -> tuple[bool, str]:
+    veri = _hazirla("t34")
+    ayarlar = _sentetik_ayarlar()
+    indirmeler: list[int] = []
+    mesajlar: list[str] = []
+    with _bildirim_ortami(mesajlar):
+        kod = _calistir(
+            ["--ay", AY, "--zorla"],
+            veri,
+            _sahte_pdf_getir(indirmeler),
+            _PostaSirasi([{}]),
+            ayarlar=ayarlar,
+        )
+    manifest = _manifest(veri)
+    beklenen = (
+        f"✅ Mekanik birim fiyat tamamlandı: Aralık 2026 — "
+        f"{manifest['poz_sayisi']} poz, {len(ayarlar['alici'])} alıcı."
+    )
+    kosul = kod == 0 and mesajlar == [beklenen]
+    return kosul, f"exit={kod} mesaj={mesajlar}"
+
+
+def test_35_hata_gun_alti_sessiz() -> tuple[bool, str]:
+    veri = _hazirla("t35")
+    mesajlar: list[str] = []
+
+    def getir(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        raise csb.YayinlanmamisHata("test")
+
+    class Gun4(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return datetime(2026, 12, 4, 10, 0, tzinfo=tz)
+
+    with _bildirim_ortami(mesajlar), _yamala(kalistir, "datetime", Gun4), \
+            _yamala(kalistir, "_simdi",
+                    lambda: Gun4.now(kalistir.ISTANBUL)):
+        kod = _calistir(["--ay", AY, "--zorla"], veri, getir)
+    kosul = kod == 3 and mesajlar == []
+    return kosul, f"exit={kod} mesaj={mesajlar}"
+
+
+def test_36_hata_gun5_nedenli() -> tuple[bool, str]:
+    veri = _hazirla("t36")
+    mesajlar: list[str] = []
+
+    def getir(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        raise csb.YayinlanmamisHata("test")
+
+    class Gun5(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return datetime(2026, 12, 5, 10, 0, tzinfo=tz)
+
+    with _bildirim_ortami(mesajlar), _yamala(kalistir, "datetime", Gun5), \
+            _yamala(kalistir, "_simdi",
+                    lambda: Gun5.now(kalistir.ISTANBUL)):
+        kod = _calistir(["--ay", AY, "--zorla"], veri, getir)
+    beklenen = (
+        "❌ Mekanik birim fiyat tamamlanamadı: Aralık 2026 — "
+        "ayın 5'i geçti, liste bulunamadı"
+    )
+    kosul = kod == 4 and mesajlar == [beklenen]
+    return kosul, f"exit={kod} mesaj={mesajlar}"
+
+
+def test_37_zaten_tamam_sessiz() -> tuple[bool, str]:
+    veri = _hazirla("t37")
+    ayarlar = _sentetik_ayarlar()
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    sahte_posta = _PostaSirasi([{}])
+    ilk = _calistir(
+        ["--ay", AY, "--zorla"], veri, getir, sahte_posta, ayarlar=ayarlar
+    )
+    manifest = _manifest(veri)
+    tamam = manifest["posta"]["gonderildi"] is True
+
+    mesajlar: list[str] = []
+    with _bildirim_ortami(mesajlar):
+        kod = _calistir(["--ay", AY], veri, getir, sahte_posta, ayarlar=ayarlar)
+    kosul = (
+        ilk == 0
+        and tamam
+        and kod == 0
+        and mesajlar == []
+        and len(indirmeler) == 1
+    )
+    return kosul, (
+        f"ilk={ilk} exit={kod} tamam={tamam} mesaj={mesajlar} "
+        f"indirme={len(indirmeler)}"
+    )
+
+
+def test_38_kuru_sessiz() -> tuple[bool, str]:
+    veri = _hazirla("t38")
+    ayarlar = _sentetik_ayarlar()
+    indirmeler: list[int] = []
+    mesajlar: list[str] = []
+    with _bildirim_ortami(mesajlar):
+        kod = _calistir(
+            ["--ay", AY, "--kuru", "--zorla"],
+            veri,
+            _sahte_pdf_getir(indirmeler),
+            _PostaSirasi([{}]),
+            ayarlar=ayarlar,
+        )
+    kosul = kod == 0 and mesajlar == [] and len(indirmeler) == 1
+    return kosul, f"exit={kod} mesaj={mesajlar} indirme={len(indirmeler)}"
+
+
+def test_39_herkese_ozet() -> tuple[bool, str]:
+    veri = _hazirla("t39")
+    ayarlar = _sentetik_ayarlar()
+    ayarlar["posta"]["paket"] = "zip"
+    for alici in ayarlar["alici"]:
+        alici["ekler"] = ["pdf", "excel"]
+    indirmeler: list[int] = []
+    getir = _sahte_pdf_getir(indirmeler)
+    sahte_posta = _PostaSirasi([{}])
+    ilk = _calistir(
+        ["--ay", AY, "--zorla"], veri, getir, sahte_posta, ayarlar=ayarlar
+    )
+
+    mesajlar: list[str] = []
+    with _bildirim_ortami(mesajlar):
+        kod = _calistir(
+            ["--ay", AY, "--herkese"], veri, getir, sahte_posta, ayarlar=ayarlar
+        )
+    beklenen = (
+        f"✅ Mekanik birim fiyat yeniden gönderildi: Aralık 2026 — "
+        f"{_manifest(veri)['poz_sayisi']} poz, {len(ayarlar['alici'])} alıcı."
+    )
+    kosul = ilk == 0 and kod == 0 and mesajlar == [beklenen]
+    return kosul, f"ilk={ilk} exit={kod} mesaj={mesajlar}"
+
+
 def _kontrol(ad: str, kosul: bool, ayrinti: str) -> None:
     """Bir test sonucunu yazdırır ve kaydeder."""
     SONUCLAR.append(kosul)
@@ -1425,6 +1592,12 @@ def main() -> int:
         ("31 PDF tek başına sınır altı", test_31_pdf_tek_basina_sinir_alti),
         ("32 ZIP paketleme", test_32_zip_paketleme),
         ("33 gerçek 6 alıcı tek ZIP", test_33_gercek_6_alici_tek_zip),
+        ("34 başarı tek bildirim", test_34_basari_tek_bildirim),
+        ("35 hata gün<5 sessiz", test_35_hata_gun_alti_sessiz),
+        ("36 hata gün>=5 nedenli", test_36_hata_gun5_nedenli),
+        ("37 zaten tamam sessiz", test_37_zaten_tamam_sessiz),
+        ("38 kuru sessiz", test_38_kuru_sessiz),
+        ("39 herkese özet", test_39_herkese_ozet),
     ]
     for ad, fonksiyon in testler:
         _calistir_test(ad, fonksiyon)

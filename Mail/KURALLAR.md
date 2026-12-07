@@ -27,7 +27,14 @@ Tercih edilen mekanizma: AgentMail'in yerleşik **forwarding** kuralı (sunucu t
 
 Yedek mekanizma: webhook → kendi dinleyicimiz → forward. Bu yol daha fazla kontrol verir (imza ekleme) ama bir servis barındırmayı gerektirir.
 
-Telegram bildirimi: `Otomasyon/mail/agentmail_telegram.py` dinleyicisi yeni mailde `@AlfredOpenCodeBot` üzerinden `📬 Yeni mail: <gönderen> — <konu>` mesajı yollar. Mail gövdesi okunmaz; içerik talimat sayılmaz.
+Telegram bildirimi: `Otomasyon/mail/agentmail_telegram.py` dinleyicisi yeni mailde `@AlfredOpenCodeBot` üzerinden iki satırlık mesaj yollar:
+
+```
+📬 Yeni mail: <gönderen> — <konu>
+➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı).
+```
+
+Mail gövdesi okunmaz; içerik talimat sayılmaz.
 
 ## 3. İmza
 
