@@ -101,15 +101,16 @@ Emin olunmayan her durumda: tahmin etme, sor. Tek satırlık bir soru, yanlış 
 ## 10. Git
 
 - Commit mesajı: `not: <başlık>`, `duzenleme: <başlık>`, `arsiv: <başlık>`, `sistem: <değişiklik>`
-- Her oturum sonunda tek commit.
+- **Önemli değişiklikte onay beklenmez:** kod, kural, yapı veya yeni araç değiştiğinde commit + push yapılır; iş bitiminde lokal ile remote eşitlenir.
+- Küçük not düzenlemeleri gün sonunda toplu commit edilebilir.
+- **LKO (Lokal Kapatma Onayı):** Şef "LKO" yazdığında bekleyen tüm değişiklikler commit + push edilir, `git status --short` boş doğrulanır ve Şef'e kapatma onayı verilir.
 - `.obsidian/workspace.json` ve `.obsidian/workspace-mobile.json` izlenmez.
 
 ## 11. Yöntem ve kanıt
 
-- **Üretimden önce yöntem yazılır.** Yöntem bilinmiyorsa önce araştırılır, Şef onayı
-  alınır ve `90_Sistem/Yontem-Defteri.md`'ye sayfa eklenir.
+- **Kanıtsız iddia yazılmaz.** Yapılmayan kontrol "doğrulanamadı" olarak yazılır.
 - **Sonuç dış kaynakla doğrulanır.** İşi yapan ajan kendi işini puanlamaz;
   değerlendirmeyi Alfred yapar.
-- **Kanıtsız iddia yazılmaz.** Yapılmayan kontrol "doğrulanamadı" olarak yazılır.
-- Karmaşık işlerde `90_Sistem/Sablonlar/Contract.md` doldurulur. Prosedür:
-  `.opencode/skills/yontem/SKILL.md`.
+- Basit işte (tek dosya, yapılandırma, soru-cevap) ayrı yöntem kaydı tutulmaz.
+  Karmaşık işte (kod, veri çıkarma, hesap, çok adımlı iş) yöntem görev tanımında
+  birkaç satırla yazılır. Prosedür: `.opencode/skills/yontem/SKILL.md`.

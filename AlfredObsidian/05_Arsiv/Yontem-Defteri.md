@@ -2,7 +2,7 @@
 baslik: "Yöntem Defteri"
 olusturma: 2026-12-06
 tur: sistem
-durum: aktif
+durum: arsiv
 etiketler: [sistem/yontem]
 ---
 

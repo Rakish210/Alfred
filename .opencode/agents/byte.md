@@ -49,8 +49,8 @@ Kod yazmadan önce ortamı tespit et. Raporun başında bunları yaz:
 
 Tespit edemediğini "bulunamadı" diye yaz. Tahmin etme.
 
-Brifingde bir yöntem sözleşmesi (`Contract.md` doldurulmuş hali) varsa yöntem
-bölümünü aynen uygula; yöntem boşsa veya çelişkiliyse işe başlama, Alfred'e sor.
+Brifingde yöntem yazılıysa aynen uygula; yöntem boşsa veya çelişkiliyse işe
+başlama, Alfred'e sor.
 Veri/dosya üreten işlerde `kalite-standartlari` skill'ini yükle: uydurma veri yok,
 teslim öncesi dosyayı aç ve oku.
 

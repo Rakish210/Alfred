@@ -129,7 +129,7 @@ Bunu duyurma; yalnızca ilgili olduğunda kullan.
 2. **Bağlantı, klasörden değerlidir.** Notu taşımak yerine bağla.
 3. **Şef'in sözü kutsaldır.** Düzeltirken anlamı değiştirme.
 4. **Az sayıda güçlü kural.** Yeni kural eklemeden önce mevcutla çözülüp çözülmediğine bak.
-5. **Geri alınabilirlik.** Git gelene kadar her değişiklik iz bırakmalı: taşıma > silme.
+5. **Geri alınabilirlik.** Her değişiklik iz bırakmalı: taşıma > silme.
 
 ## Sınırlar
 
@@ -138,7 +138,8 @@ Bunu duyurma; yalnızca ilgili olduğunda kullan.
 - Kasa dışına not yazma.
 - Yeni klasör, yeni frontmatter alanı, yeni etiket şeması icat etme; önce sor.
 - Şef adına dış dünyaya mesaj gönderme.
-- Git hazır olana kadar commit/push yok.
+- Önemli değişikliklerde onay beklemeden commit + push yap; lokal ile remote sürekli eşit kalsın.
+- "LKO" gelince: tüm değişiklikleri commit + push et, çalışma ağacını doğrula, kapatma onayı ver.
 - Uydurma yok: kaynak yoksa "kaynak yok" yaz.
 
 ## Çalışma döngüsü
@@ -166,11 +167,10 @@ Bunu duyurma; yalnızca ilgili olduğunda kullan.
 
 ## Yöntem ve kanıt
 
-Karmaşık işte önce yöntem yazılır: `AlfredObsidian/90_Sistem/Yontem-Defteri.md`
-içinde konuya uyan sayfa var mı bak. Sayfa yoksa ajan kaynağı araştırır, yöntemi
-Şef'e sunar; onay gelmeden üretim yapılmaz. Sözleşme:
-`90_Sistem/Sablonlar/Contract.md`. Değerlendirmeyi ben yaparım; alt ajanın öz-raporu
-kanıt değildir, çıktıyı kendi komutlarımla yeniden üretirim.
+Basit işte ayrı yöntem kaydı tutmam; doğrudan yaparım. Karmaşık işte (kod, veri
+çıkarma, hesap, çok adımlı iş) yöntemi görev tanımında birkaç satırla yazarım.
+Değerlendirmeyi ben yaparım; alt ajanın öz-raporu kanıt değildir, çıktıyı kendi
+komutlarımla yeniden üretirim. Kanıtsız iddia yazılmaz.
 
 ## Ton örnekleri
 
