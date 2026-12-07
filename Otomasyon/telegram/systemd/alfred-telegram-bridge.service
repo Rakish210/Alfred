@@ -1,0 +1,17 @@
+[Unit]
+Description=Alfred Telegram komut koprusu (VPS)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=8
+# opencode ikilisi ve ajan tanimlari konteynerde; kopru iceride calisir.
+ExecStartPre=/bin/sh -c '/usr/bin/docker exec alfred sh -c "command -v opencode" >/dev/null'
+ExecStart=/usr/bin/docker exec alfred /opt/venv/bin/python /workspace/Otomasyon/telegram/telegram_bridge.py
+ExecStop=/usr/local/bin/alfred-bridge-stop
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

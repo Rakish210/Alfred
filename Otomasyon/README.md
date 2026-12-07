@@ -12,6 +12,7 @@ salt okunurdur.
 | `kasa/` | `saglik_kontrol.py` | Kasa sağlık raporu: frontmatter, bağlantı, adlandırma. Salt okunur. |
 | `mail/` | `agentmail_telegram.py` | AgentMail kutusunu WebSocket ile dinler; yeni mailde Telegram bildirimi (`@AlfredOpenCodeBot`). Mail gövdesi okunmaz. |
 | `bildirim/` | `tg_bildirim.py` | Ortak Telegram bildirim modülü: tek satır mesajı Bot API ile yollar, günlük tutar. CLI: `python tg_bildirim.py "mesaj"`. |
+| `telegram/` | `telegram_bridge.py` | VPS'te Şef'in Telegram mesajlarını OpenCode ajanına iletir, cevabı geri yollar. Yalnız izinli sohbeti işler. Yerel bilgisayar kapalıyken çalışır. |
 
 ## Kullanım
 

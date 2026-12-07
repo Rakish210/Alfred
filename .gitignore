@@ -37,3 +37,6 @@ Otomasyon/mail/*.log
 Otomasyon/mail/*.lock
 Otomasyon/mail/*_seen.json
 Otomasyon/bildirim/*.log
+Otomasyon/telegram/*.log
+Otomasyon/telegram/.offset
+Nota/gelen/
