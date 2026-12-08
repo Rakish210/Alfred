@@ -15,6 +15,14 @@ Bu klasör bir kod projesi değil, kişisel ikinci beyin. `AlfredObsidian/` bir 
 | `.opencode/skills/` | Prosedürler |
 | `.opencode/commands/` | Kısayollar |
 
+## Araçlar
+
+| İş | Yol |
+|---|---|
+| DWG → DXF | `python Otomasyon\cad\dwg_dxf.py <dwg> [--uzerine-yaz]` — yerel AutoCAD `accoreconsole`; cloud servis kullanılmaz. Ayrıntı: `Otomasyon/cad/README.md` |
+| AgentMail / Telegram | `Otomasyon/mail/agentmail_telegram.py` — ayrıntı: `Mail/KURALLAR.md` |
+| Mekanik birim fiyat | `Otomasyon/mekanik-birim-fiyat/` |
+
 ## Değişmezler
 
 1. Kasa dışına not yazma.

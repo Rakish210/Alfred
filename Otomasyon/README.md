@@ -10,6 +10,7 @@ salt okunurdur.
 | `belge/` | `belge_oku.py` | PDF/DOCX/XLSX → Markdown. Taranmış PDF'te OCR (tesseract). |
 | `ceviri/` | `build_translation_docx.py` | JSON spec → tek/iki sayfalı Word çeviri belgesi. |
 | `kasa/` | `saglik_kontrol.py` | Kasa sağlık raporu: frontmatter, bağlantı, adlandırma. Salt okunur. |
+| `cad/` | `dwg_dxf.py` | DWG → DXF dönüşümü; yerel AutoCAD `accoreconsole` ile. |
 | `mail/` | `agentmail_telegram.py` | AgentMail kutusunu WebSocket ile dinler; yeni mailde Telegram bildirimi (`@AlfredOpenCodeBot`). Mail gövdesi okunmaz. |
 | `bildirim/` | `tg_bildirim.py` | Ortak Telegram bildirim modülü: tek satır mesajı Bot API ile yollar, günlük tutar. CLI: `python tg_bildirim.py "mesaj"`. |
 | `telegram/` | `telegram_bridge.py` | VPS'te Şef'in Telegram mesajlarını OpenCode ajanına iletir, cevabı geri yollar. Yalnız izinli sohbeti işler. Yerel bilgisayar kapalıyken çalışır. |
@@ -38,6 +39,7 @@ python -m unittest discover -s C:\Alfred\Otomasyon\ceviri -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\kasa   -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\mail   -p "test_*.py"
 python -m unittest discover -s C:\Alfred\Otomasyon\bildirim -p "test_*.py"
+python -m unittest discover -s C:\Alfred\Otomasyon\cad    -p "test_*.py"
 python C:\Alfred\Otomasyon\mekanik-birim-fiyat\dogrula_testleri.py
 ```
 
