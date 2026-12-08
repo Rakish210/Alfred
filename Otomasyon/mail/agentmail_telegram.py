@@ -155,14 +155,27 @@ def olay_mesaji(olay: dict[str, Any]) -> dict[str, Any] | None:
     return mesaj if isinstance(mesaj, dict) else None
 
 
-def bildirim_metni(gonderen: str, konu: str, hedef: str = FORWARD_TO) -> str:
-    """Telegram bildirim metnini, forward hedefini de belirterek uretir."""
+def bildirim_metni(
+    gonderen: str,
+    konu: str,
+    hedef: str = FORWARD_TO,
+    etiketler: list[str] | None = None,
+    alinan_adresler: list[str] | None = None,
+) -> str:
+    """Telegram bildirim metnini, forward durumuna göre üretir.
+
+    - iletildi: mesaj kopya/forward yapılmış (labels: sent, to: hedefe yönlendirilmiş)
+    - iletilemedi: sadece kutuda geldi (labels: received, to: kutuya)
+    """
     kaynak = gonderen or "(bilinmeyen)"
     baslik = konu or "(konusuz)"
-    return (
-        f"📬 Yeni mail: {kaynak} — {baslik}\n"
-        f"➡️ {hedef} adresine iletildi (forward kuralı)."
-    )
+    # Forward durumu: "sent" etiketi varsa, "to" alanı hedefe yönlendirilmiş demektir.
+    # "received" + kutunun kendine gelen ise forward yapılmadı.
+    iletme = "iletildi" if ("sent" in (etiketler or []) and alinan_adresler and any(hedef in str(a) for a in alinan_adresler)) else "iletilemedi"
+    if iletme == "iletildi":
+        return f"📬 Yeni mail: {kaynak} — {baslik}\n➡️ {hedef} adresine iletildi."
+    else:
+        return f"📬 Yeni mail: {kaynak} — {baslik}\n⚠️ {hedef} adresine iletilemedi."
 
 
 def telegram_gonder_senkron(metin: str) -> bool:
@@ -189,11 +202,13 @@ async def olay_isle(olay: dict[str, Any]) -> bool:
         metin = bildirim_metni(
             gonderen_metni(mesaj.get("from")),
             temizle(mesaj.get("subject")),
+            etiketler=etiketler(mesaj),
+            alinan_adresler=mesaj.get("to") or [],
         )
         if not await telegram_gonder(metin):
             return False
         gorulenleri_kaydet([mesaj_id])
-    log(f"bildirildi {mesaj_id}")
+        log(f"bildirildi {mesaj_id}")
     return True
 
 
