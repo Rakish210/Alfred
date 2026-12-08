@@ -242,11 +242,15 @@ def cevir(
     onceki_ozet = _ozet(dwg)
     baslangic = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="dwg-dxf-") as gecici:
-        kopya = Path(gecici) / dwg.name
+        # accoreconsole betigi ASCII okur; Turkce karakterli dosya adlari
+        # betigi bozar. Bu yuzden calisma her zaman ASCII adlarla gecici
+        # klasorde yapilir, cikti sonra asil hedefe tasinir.
+        kopya = Path(gecici) / "girdi.dwg"
         shutil.copy2(dwg, kopya)
+        gecici_hedef = Path(gecici) / "cikti.dxf"
         betik = Path(gecici) / "cevir.scr"
         betik.write_text(
-            betik_metni(hedef.resolve(), surum, hassasiyet), encoding="ascii"
+            betik_metni(gecici_hedef, surum, hassasiyet), encoding="ascii"
         )
         komut = [*calistirici, "/i", str(kopya), "/s", str(betik)]
         try:
@@ -260,6 +264,9 @@ def cevir(
         except OSError as istisna:
             raise DonusumHatasi(f"accoreconsole calistirilamadi: {istisna}") from istisna
         cikti = _metne_cevir(surec.stdout or b"") + _metne_cevir(surec.stderr or b"")
+        uretilen = gecici_hedef if gecici_hedef.is_file() else None
+        if uretilen is not None:
+            shutil.move(str(uretilen), str(hedef))
 
     sure = round(time.perf_counter() - baslangic, 2)
     if _ozet(dwg) != onceki_ozet:

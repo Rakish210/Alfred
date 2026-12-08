@@ -181,6 +181,18 @@ class CevirmeTestleri(unittest.TestCase):
                     calistirici=self._kur(kok, SAHTE_YANLIS_SURUM), denetle=False,
                 )
 
+    def test_turkce_karakterli_yol(self) -> None:
+        """Turkce karakterli dosya ve klasor adlari betigi bozmamali."""
+        with gecici_kok() as kok:
+            dwg = dwg_olustur(kok, "DOĞALGAZ TESİSATI  A-F -26.01.2023.dwg")
+            hedef = kok / "çıktı klasörü" / "DOĞALGAZ TESİSATI.dxf"
+            sonuc = mod.cevir(
+                dwg, hedef, calistirici=self._kur(kok), denetle=False
+            )
+            self.assertTrue(sonuc["basarili"])
+            self.assertTrue(hedef.is_file())
+            self.assertIn("$ACADVER", hedef.read_text(encoding="utf-8"))
+
     def test_dwg_olmayan_girdi_reddedilir(self) -> None:
         with gecici_kok() as kok:
             dosya = kok / "a.txt"

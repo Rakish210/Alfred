@@ -14,6 +14,9 @@
 | `ezdwg` (saf Python) | 14,6 sn | 4,80 MB, AC1024 | Kullanılamaz. Birimi 6 (metre) yazdı, blokları model uzayına dağıttı, 17 nesne atladı (8 ATTRIB, 9 HATCH), çizim kaydı |
 | CloudConvert | — | — | Ücretsiz günlük kota (10 kredi) dolduğu için dönüştürmedi |
 
+İkinci ölçüm, 08.12.2026: `DOĞALGAZ TESİSATI … -26.01.2023.dwg` (3,4 MB) →
+27,5 MB DXF, AC1032, 9,78 sn, audit 0 hata.
+
 Karar: yerel `accoreconsole`. İnternet gerekmez, kaynak DWG'ye dokunmaz, çıktıyı
 AutoCAD'in kendi denetimi doğrular.
 
@@ -44,6 +47,9 @@ python Otomasyon\cad\dwg_dxf.py a.dwg b.dwg --json
 - Kaynak DWG **değiştirilmez**: dosya geçici klasöre kopyalanır, çıkışta
   `QUIT`/`Y` ile değişiklikler atılır ve dosyanın SHA-256 özeti iş öncesi/sonrası
   karşılaştırılır. Değişmişse dönüşüm başarısız sayılır.
+- **Türkçe karakterli dosya adları**: `accoreconsole` betiği ASCII okuduğu için
+  dönüşüm geçici klasörde `girdi.dwg`/`cikti.dxf` adlarıyla yapılır; DXF sonra
+  asıl hedefe taşınır. Kaynak ve hedef adlarında Türkçe karakter serbesttir.
 - Çıktı doğrulanmadan "başarılı" denmez: dosya var mı, boş mu, `$ACADVER`
   beklenen sürüm mü, `AUDIT` kaç hata buldu.
 - Var olan DXF sessizce ezilmez; `--uzerine-yaz` gerekir.
