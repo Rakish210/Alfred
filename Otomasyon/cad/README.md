@@ -30,6 +30,20 @@ python Otomasyon\cad\dwg_dxf.py a.dwg b.dwg --json
 
 Çıktı, `-o` verilmezse DWG'nin yanına `<ad>.dxf` olarak yazılır.
 
+Elle, ajan olmadan çalıştırma. Betik ile DWG aynı klasörde olmak zorunda değil;
+dosyanın tam yolu verilir:
+
+```
+cd C:\Alfred\Otomasyon\cad
+py dwg_dxf.py "C:\Users\karac\Downloads\herhangi.dwg"
+
+# veya başka bir klasörden:
+py C:\Alfred\Otomasyon\cad\dwg_dxf.py "D:\Projeler\herhangi.dwg"
+```
+
+Yalnızca dosya adı verilirse (`py dwg_dxf.py herhangi.dwg`) dosya, komutun
+çalıştırıldığı klasörde aranır. Bu yüzden tam yol vermek en güvenlisidir.
+
 | Seçenek | Anlamı |
 |---|---|
 | `-o, --cikti` | Çıktı klasörü |
