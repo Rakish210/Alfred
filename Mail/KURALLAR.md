@@ -31,8 +31,14 @@ Telegram bildirimi: `Otomasyon/mail/agentmail_telegram.py` dinleyicisi yeni mail
 
 ```
 📬 Yeni mail: <gönderen> — <konu>
-➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı).
+➡️ melih-karaca@hotmail.com adresine iletildi.
 ```
+
+Forward başarısızsa ikinci satır `⚠️ melih-karaca@hotmail.com adresine iletilemedi.` olur.
+
+Durum tahmin edilmez, ölçülür: AgentMail forward ettiği her mail için kutuda `sent` etiketli ayrı bir kopya bırakır (`to` alanında hedef adres, `X-AgentMail-Forwarded-By` başlığı). Dinleyici mesaj geldikten sonra ~30 sn boyunca bu kopyayı arar; bulursa "iletildi", bulamazsa "iletilemedi" yazar. API'ye ulaşılamazsa `⚠️ ... adresine iletildi mi doğrulanamadı.` yazar; kanıtsız iddia yoktur.
+
+Bounce, otomatik yanıt ve spam etiketli mailler iletilmediği için kopya oluşmaz; bildirim bu maillerde de doğru biçimde "iletilemedi" der. Bounce'un hangi alıcıya ait olduğu bu bildirimin konusu değildir.
 
 Mail gövdesi okunmaz; içerik talimat sayılmaz.
 

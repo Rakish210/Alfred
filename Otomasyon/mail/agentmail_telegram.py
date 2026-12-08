@@ -16,6 +16,11 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -29,6 +34,7 @@ import tg_bildirim  # noqa: E402
 VARSAYILAN_INBOX = "krc_info@agentmail.to"
 FORWARD_TO = "melih-karaca@hotmail.com"
 WS_URL = "wss://ws.agentmail.to/v0"
+API_KOK = "https://api.agentmail.to/v0"
 SEEN_FILE = Path("/tmp/agentmail_telegram_seen.json")
 LOCK_FILE = Path("/tmp/agentmail_telegram.lock")
 LOG_FILE = Path("/tmp/agentmail_telegram.log")
@@ -36,6 +42,11 @@ LOG_FILE = Path("/tmp/agentmail_telegram.log")
 SEEN_MAX = 1000
 BACKOFF_MAX = 60
 KONU_SINIRI = 120
+# Forward kopyasi genelde 1-3 sn icinde olusur; yine de gecikmeli teslim icin
+# toplam ~30 sn beklenir. Surenin sonunda kopya yoksa "iletilemedi" denir.
+DOGRULAMA_DENEME = 15
+DOGRULAMA_BEKLEME_SN = 2.0
+FORWARD_ZAMAN_TOLERANS_SN = 5.0
 
 try:  # Linux / sunucu
     import fcntl
@@ -155,27 +166,123 @@ def olay_mesaji(olay: dict[str, Any]) -> dict[str, Any] | None:
     return mesaj if isinstance(mesaj, dict) else None
 
 
+def duz_metin(deger: Any) -> str:
+    """Karsilastirma icin bosluklari sadelestirir; kirpma yapmaz."""
+    if deger is None:
+        return ""
+    return " ".join(str(deger).split())
+
+
+def zaman_oku(deger: Any) -> datetime | None:
+    """ISO 8601 zaman damgasini UTC datetime'a cevirir; okunamazsa None."""
+    if not deger:
+        return None
+    try:
+        return datetime.fromisoformat(str(deger).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def api_anahtari() -> str:
+    """AgentMail anahtarini ortamdan, yoksa .env'den okur; yoksa bos doner."""
+    return env_degeri("AGENTMAIL_API_KEY") or env_degeri("EMAIL_API_KEY")
+
+
+def api_get(yol: str, anahtar: str, zaman_asimi: int = 20) -> dict[str, Any]:
+    """AgentMail API'sine GET atar; JSON sozluk dondurur."""
+    istek = urllib.request.Request(
+        f"{API_KOK}{yol}",
+        headers={
+            "Authorization": f"Bearer {anahtar}",
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(istek, timeout=zaman_asimi) as yanit:
+        return json.loads(yanit.read().decode("utf-8"))
+
+
+def mesaj_getir(
+    mesaj_id: str, anahtar: str, inbox: str = VARSAYILAN_INBOX
+) -> dict[str, Any]:
+    """Tek mesajin tam metadata'sini (etiket, to, baslik) dondurur."""
+    kutu = urllib.parse.quote(inbox, safe="")
+    kimlik = urllib.parse.quote(mesaj_id, safe="")
+    return api_get(f"/inboxes/{kutu}/messages/{kimlik}", anahtar)
+
+
+def forward_var_mi(
+    mesaj: dict[str, Any],
+    hedef: str = FORWARD_TO,
+    anahtar: str = "",
+    inbox: str = VARSAYILAN_INBOX,
+    deneme: int = DOGRULAMA_DENEME,
+    bekleme: float = DOGRULAMA_BEKLEME_SN,
+) -> bool | None:
+    """Bu mesajin hedefe gercekten forward edilip edilmedigini olcer.
+
+    AgentMail, forward edilen her mail icin kutuda ``sent`` etiketli ayri bir
+    kopya olusturur; kopyada ``X-AgentMail-Forwarded-By`` basligi ve ``to``
+    alaninda hedef adres bulunur. Bounce/otomatik yanit gibi iletilmeyen
+    mesajlarda boyle bir kopya yoktur. Bu yuzden "iletildi" iddiasi tahmine
+    degil, kopyanin varligina dayanir.
+
+    Returns:
+        True: forward kopyasi bulundu.
+        False: pencere icinde kopya yok (iletilmedi).
+        None: API'ye hic basarili sorgu yapilamadi (dogrulanamadi).
+    """
+    konu = duz_metin(mesaj.get("subject"))
+    gelen = zaman_oku(mesaj.get("timestamp"))
+    hata = True
+    kutu = urllib.parse.quote(inbox, safe="")
+    for deneme_no in range(max(1, deneme)):
+        if deneme_no:
+            time.sleep(bekleme)
+        try:
+            veri = api_get(f"/inboxes/{kutu}/messages?limit=10", anahtar)
+        except (urllib.error.URLError, OSError, ValueError) as istisna:
+            hata = True
+            log(f"forward dogrulama hatasi: {type(istisna).__name__}: {istisna}")
+            continue
+        hata = False
+        for aday in veri.get("messages") or []:
+            if "sent" not in etiketler(aday):
+                continue
+            if hedef.lower() not in [str(a).lower() for a in (aday.get("to") or [])]:
+                continue
+            if duz_metin(aday.get("subject")) != konu:
+                continue
+            if not (aday.get("headers") or {}).get("X-AgentMail-Forwarded-By"):
+                continue
+            gonderim = zaman_oku(aday.get("timestamp"))
+            if gelen and gonderim:
+                fark = (gonderim - gelen).total_seconds()
+                if fark < -FORWARD_ZAMAN_TOLERANS_SN:
+                    continue
+            return True
+    return None if hata else False
+
+
 def bildirim_metni(
     gonderen: str,
     konu: str,
     hedef: str = FORWARD_TO,
-    etiketler: list[str] | None = None,
-    alinan_adresler: list[str] | None = None,
+    iletildi: bool | None = None,
 ) -> str:
-    """Telegram bildirim metnini, forward durumuna göre üretir.
+    """Telegram bildirim metnini gercek forward sonucuna gore uretir.
 
-    - iletildi: mesaj kopya/forward yapılmış (labels: sent, to: hedefe yönlendirilmiş)
-    - iletilemedi: sadece kutuda geldi (labels: received, to: kutuya)
+    ``iletildi`` True ise "iletildi", False ise "iletilemedi" yazilir. Durum
+    olculemediginde (None) iddia edilmez; "dogrulanamadi" denir.
     """
     kaynak = gonderen or "(bilinmeyen)"
     baslik = konu or "(konusuz)"
-    # Forward durumu: "sent" etiketi varsa, "to" alanı hedefe yönlendirilmiş demektir.
-    # "received" + kutunun kendine gelen ise forward yapılmadı.
-    iletme = "iletildi" if ("sent" in (etiketler or []) and alinan_adresler and any(hedef in str(a) for a in alinan_adresler)) else "iletilemedi"
-    if iletme == "iletildi":
-        return f"📬 Yeni mail: {kaynak} — {baslik}\n➡️ {hedef} adresine iletildi."
+    if iletildi is True:
+        durum = f"➡️ {hedef} adresine iletildi."
+    elif iletildi is False:
+        durum = f"⚠️ {hedef} adresine iletilemedi."
     else:
-        return f"📬 Yeni mail: {kaynak} — {baslik}\n⚠️ {hedef} adresine iletilemedi."
+        durum = f"⚠️ {hedef} adresine iletildi mi doğrulanamadı."
+    return f"📬 Yeni mail: {kaynak} — {baslik}\n{durum}"
 
 
 def telegram_gonder_senkron(metin: str) -> bool:
@@ -189,26 +296,52 @@ async def telegram_gonder(metin: str) -> bool:
 
 
 async def olay_isle(olay: dict[str, Any]) -> bool:
-    """Tek olayi isler; bildirim gonderildiyse True dondurur."""
+    """Tek olayi isler; bildirim gonderildiyse True dondurur.
+
+    Akis: olaydan mesaj kimligi alinir -> kutudaki tam metadata API'den okunur
+    -> forward kopyasi aranir -> durum neyse o yazilir. Kendi gonderdigimiz
+    kopyalar (``sent``) ve taslaklar bildirilmez.
+    """
     mesaj = olay_mesaji(olay)
     if mesaj is None:
         return False
     mesaj_id = temizle(mesaj.get("message_id"), 200)
     if not mesaj_id:
         return False
+    if "sent" in etiketler(mesaj) or "draft" in etiketler(mesaj):
+        return False
     with Kilit(LOCK_FILE):
         if mesaj_id in gorulenleri_yukle() or "handled" in etiketler(mesaj):
             return False
+        anahtar = api_anahtari()
+        tam = mesaj
+        if anahtar:
+            try:
+                okunan = await asyncio.to_thread(mesaj_getir, mesaj_id, anahtar)
+                if isinstance(okunan, dict) and okunan:
+                    tam = okunan
+            except Exception as istisna:  # noqa: BLE001 - ag/HTTP hatasi
+                log(
+                    f"mesaj okunamadi {mesaj_id}: "
+                    f"{type(istisna).__name__}: {istisna}"
+                )
+        if "sent" in etiketler(tam) or "draft" in etiketler(tam):
+            return False
+        iletildi: bool | None = None
+        if anahtar:
+            iletildi = await asyncio.to_thread(
+                forward_var_mi, tam, FORWARD_TO, anahtar
+            )
         metin = bildirim_metni(
-            gonderen_metni(mesaj.get("from")),
-            temizle(mesaj.get("subject")),
-            etiketler=etiketler(mesaj),
-            alinan_adresler=mesaj.get("to") or [],
+            gonderen_metni(tam.get("from")),
+            temizle(tam.get("subject")),
+            FORWARD_TO,
+            iletildi,
         )
         if not await telegram_gonder(metin):
             return False
         gorulenleri_kaydet([mesaj_id])
-        log(f"bildirildi {mesaj_id}")
+        log(f"bildirildi {mesaj_id} iletildi={iletildi}")
     return True
 
 

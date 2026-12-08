@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 from unittest import mock
@@ -81,6 +82,19 @@ def olay(mesaj_id: str = "<m1@agentmail.to>", gonderen: object = "a@b.com",
     return {"type": "message.received", "message": mesaj}
 
 
+def forward_kopyasi(konu: str = "Deneme", hedef: str = mod.FORWARD_TO,
+                    zaman: str = "2026-12-08T08:36:25.619Z") -> dict:
+    """Kutuda gorunen forward edilmis kopyayi taklit eder."""
+    return {
+        "message_id": "<f1@agentmail.to>",
+        "labels": ["sent"],
+        "to": [hedef],
+        "subject": konu,
+        "timestamp": zaman,
+        "headers": {"X-AgentMail-Forwarded-By": "krc_info@agentmail.to"},
+    }
+
+
 class SafFonksiyonTestleri(unittest.TestCase):
     """Ag gerektirmeyen yardimci fonksiyonlar."""
 
@@ -96,23 +110,49 @@ class SafFonksiyonTestleri(unittest.TestCase):
         self.assertEqual(mod.gonderen_metni({"name": "A"}), "A")
         self.assertEqual(mod.gonderen_metni(None), "")
 
-    def test_bildirim_metni_placeholders(self) -> None:
-        beklenen = (
-            "📬 Yeni mail: (bilinmeyen) — (konusuz)\n"
-            "➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı)."
-        )
-        self.assertEqual(mod.bildirim_metni("", ""), beklenen)
+    def test_duz_metin_kirpmaz(self) -> None:
+        uzun = "x" * 300
+        self.assertEqual(mod.duz_metin(f"  {uzun}\n "), uzun)
+        self.assertEqual(mod.duz_metin(None), "")
+
+    def test_zaman_oku(self) -> None:
+        okunan = mod.zaman_oku("2026-12-08T08:36:25.619Z")
+        self.assertEqual(okunan, datetime(2026, 12, 8, 8, 36, 25, 619000, tzinfo=timezone.utc))
+        self.assertIsNone(mod.zaman_oku(None))
+        self.assertIsNone(mod.zaman_oku("bozuk"))
+
+    def test_bildirim_metni_iletildi(self) -> None:
         self.assertEqual(
-            mod.bildirim_metni("a@b.com", "Konu"),
+            mod.bildirim_metni("a@b.com", "Konu", mod.FORWARD_TO, True),
             "📬 Yeni mail: a@b.com — Konu\n"
-            "➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı).",
+            "➡️ melih-karaca@hotmail.com adresine iletildi.",
+        )
+
+    def test_bildirim_metni_iletilemedi(self) -> None:
+        self.assertEqual(
+            mod.bildirim_metni("a@b.com", "Konu", mod.FORWARD_TO, False),
+            "📬 Yeni mail: a@b.com — Konu\n"
+            "⚠️ melih-karaca@hotmail.com adresine iletilemedi.",
+        )
+
+    def test_bildirim_metni_dogrulanamadi(self) -> None:
+        self.assertEqual(
+            mod.bildirim_metni("a@b.com", "Konu", mod.FORWARD_TO, None),
+            "📬 Yeni mail: a@b.com — Konu\n"
+            "⚠️ melih-karaca@hotmail.com adresine iletildi mi doğrulanamadı.",
+        )
+
+    def test_bildirim_metni_placeholders(self) -> None:
+        self.assertEqual(
+            mod.bildirim_metni("", "", mod.FORWARD_TO, False),
+            "📬 Yeni mail: (bilinmeyen) — (konusuz)\n"
+            "⚠️ melih-karaca@hotmail.com adresine iletilemedi.",
         )
 
     def test_bildirim_metni_ozel_hedef(self) -> None:
         self.assertEqual(
-            mod.bildirim_metni("a@b.com", "K", "x@y.z"),
-            "📬 Yeni mail: a@b.com — K\n"
-            "➡️ x@y.z adresine iletildi (forward kuralı).",
+            mod.bildirim_metni("a@b.com", "K", "x@y.z", True),
+            "📬 Yeni mail: a@b.com — K\n➡️ x@y.z adresine iletildi.",
         )
 
     def test_env_degeri_ortak_modula_delege(self) -> None:
@@ -125,8 +165,74 @@ class SafFonksiyonTestleri(unittest.TestCase):
         self.assertEqual(len(mod.temizle("x" * 500)), mod.KONU_SINIRI)
 
 
+class ForwardDogrulamaTestleri(unittest.TestCase):
+    """forward_var_mi: kopyanin varligina dayali olcum."""
+
+    def _mesaj(self, konu: str = "Deneme") -> dict:
+        return {
+            "message_id": "<m1@agentmail.to>",
+            "subject": konu,
+            "timestamp": "2026-12-08T08:36:24.000Z",
+            "labels": ["received", "unread"],
+        }
+
+    def test_kopya_varsa_iletildi(self) -> None:
+        with mock.patch.object(
+            mod, "api_get", return_value={"messages": [forward_kopyasi()]}
+        ):
+            self.assertIs(
+                mod.forward_var_mi(self._mesaj(), anahtar="k", deneme=1), True
+            )
+
+    def test_kopya_yoksa_iletilemedi(self) -> None:
+        with mock.patch.object(
+            mod,
+            "api_get",
+            return_value={"messages": [{"labels": ["received"], "subject": "Deneme"}]},
+        ):
+            self.assertIs(
+                mod.forward_var_mi(self._mesaj(), anahtar="k", deneme=1), False
+            )
+
+    def test_baska_hedefe_giden_kopya_sayilmaz(self) -> None:
+        with mock.patch.object(
+            mod,
+            "api_get",
+            return_value={"messages": [forward_kopyasi(hedef="baska@x.com")]},
+        ):
+            self.assertIs(
+                mod.forward_var_mi(self._mesaj(), anahtar="k", deneme=1), False
+            )
+
+    def test_eski_kopya_sayilmaz(self) -> None:
+        with mock.patch.object(
+            mod,
+            "api_get",
+            return_value={"messages": [forward_kopyasi(zaman="2026-12-08T08:00:00.000Z")]},
+        ):
+            self.assertIs(
+                mod.forward_var_mi(self._mesaj(), anahtar="k", deneme=1), False
+            )
+
+    def test_api_hatasi_dogrulanamadi(self) -> None:
+        with mock.patch.object(
+            mod, "api_get", side_effect=urllib.error.URLError("yok")
+        ):
+            self.assertIsNone(
+                mod.forward_var_mi(self._mesaj(), anahtar="k", deneme=1)
+            )
+
+    def test_baslik_eslesmezse_iletilemedi(self) -> None:
+        with mock.patch.object(
+            mod, "api_get", return_value={"messages": [forward_kopyasi(konu="Baska")]}
+        ):
+            self.assertIs(
+                mod.forward_var_mi(self._mesaj(), anahtar="k", deneme=1), False
+            )
+
+
 class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
-    """olay_isle ve oturum davranisi; hermes cagrisi taklit edilir."""
+    """olay_isle ve oturum davranisi; ag cagrilari taklit edilir."""
 
     def setUp(self) -> None:
         self._gecici = tempfile.TemporaryDirectory()
@@ -137,6 +243,12 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
         mod.LOCK_FILE = kok / "kil.lock"
         mod.LOG_FILE = kok / "log.txt"
         self.gonderilen: list[str] = []
+        self._api = mock.patch.object(mod, "api_anahtari", return_value="k")
+        self._api.start()
+        self.addCleanup(self._api.stop)
+        self._oku = mock.patch.object(mod, "mesaj_getir", return_value={})
+        self._oku.start()
+        self.addCleanup(self._oku.stop)
 
     def tearDown(self) -> None:
         mod.SEEN_FILE, mod.LOCK_FILE, mod.LOG_FILE = self._eski
@@ -146,7 +258,13 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
         self.gonderilen.append(metin)
         return True
 
+    def _forward(self, deger: bool | None) -> None:
+        yama = mock.patch.object(mod, "forward_var_mi", return_value=deger)
+        yama.start()
+        self.addCleanup(yama.stop)
+
     async def test_oturum_abonelik_ve_bildirim(self) -> None:
+        self._forward(True)
         ws = SahteWS([olay()])
         with mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
             await mod.oturum(ws)
@@ -158,11 +276,56 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
             self.gonderilen,
             [
                 "📬 Yeni mail: a@b.com — Deneme\n"
-                "➡️ melih-karaca@hotmail.com adresine iletildi (forward kuralı)."
+                "➡️ melih-karaca@hotmail.com adresine iletildi."
             ],
         )
 
+    async def test_forward_yoksa_iletilemedi_yazilir(self) -> None:
+        self._forward(False)
+        with mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
+            await mod.olay_isle(olay())
+        self.assertEqual(
+            self.gonderilen,
+            [
+                "📬 Yeni mail: a@b.com — Deneme\n"
+                "⚠️ melih-karaca@hotmail.com adresine iletilemedi."
+            ],
+        )
+
+    async def test_bounce_mesaji_iletilemedi_bildirir(self) -> None:
+        """Iletilmeyen bounce kutusuna duser; forward kopyasi olmadigi icin uyari gider."""
+        self._forward(False)
+        with mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
+            await mod.olay_isle(
+                olay(
+                    mesaj_id="<dsn@email.amazonses.com>",
+                    gonderen="mailer-daemon@amazonses.com",
+                    konu="Delivery Status Notification (Failure)",
+                )
+            )
+        self.assertEqual(
+            self.gonderilen,
+            [
+                "📬 Yeni mail: mailer-daemon@amazonses.com — "
+                "Delivery Status Notification (Failure)\n"
+                "⚠️ melih-karaca@hotmail.com adresine iletilemedi."
+            ],
+        )
+
+    async def test_api_anahtari_yoksa_dogrulanamadi(self) -> None:
+        with mock.patch.object(mod, "api_anahtari", return_value=""), \
+                mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
+            await mod.olay_isle(olay())
+        self.assertIn("doğrulanamadı", self.gonderilen[0])
+
+    async def test_sent_etiketli_mesaj_bildirilmez(self) -> None:
+        with mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
+            sonuc = await mod.olay_isle(olay(etiket=["sent"]))
+        self.assertFalse(sonuc)
+        self.assertEqual(self.gonderilen, [])
+
     async def test_ayni_mesaj_iki_kez_bildirilmez(self) -> None:
+        self._forward(True)
         with mock.patch.object(mod, "telegram_gonder", self._sahte_gonder):
             await mod.olay_isle(olay("<m1@agentmail.to>"))
             await mod.olay_isle(olay("<m1@agentmail.to>"))
@@ -184,6 +347,7 @@ class OlayIslemeTestleri(unittest.IsolatedAsyncioTestCase):
         async def _basarisiz(_metin: str) -> bool:
             return False
 
+        self._forward(True)
         with mock.patch.object(mod, "telegram_gonder", _basarisiz):
             sonuc = await mod.olay_isle(olay("<m2@agentmail.to>"))
         self.assertFalse(sonuc)
