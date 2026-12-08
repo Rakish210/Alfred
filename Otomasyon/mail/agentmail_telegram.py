@@ -29,9 +29,9 @@ import tg_bildirim  # noqa: E402
 VARSAYILAN_INBOX = "krc_info@agentmail.to"
 FORWARD_TO = "melih-karaca@hotmail.com"
 WS_URL = "wss://ws.agentmail.to/v0"
-SEEN_FILE = KOK / "agentmail_telegram_seen.json"
-LOCK_FILE = KOK / "agentmail_telegram.lock"
-LOG_FILE = KOK / "agentmail_telegram.log"
+SEEN_FILE = Path("/tmp/agentmail_telegram_seen.json")
+LOCK_FILE = Path("/tmp/agentmail_telegram.lock")
+LOG_FILE = Path("/tmp/agentmail_telegram.log")
 
 SEEN_MAX = 1000
 BACKOFF_MAX = 60
