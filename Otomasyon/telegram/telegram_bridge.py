@@ -23,8 +23,8 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent  # /workspace/Otomasyon/telegram
 PROJE_KOKU = KOK.parents[1]            # /workspace
 ENV_YOLU = PROJE_KOKU / ".env"
-OFFSET_YOLU = KOK / ".offset"
-LOG_YOLU = KOK / "telegram_bridge.log"
+OFFSET_YOLU = Path("/tmp/telegram_bridge.offset")
+LOG_YOLU = Path("/tmp/telegram_bridge.log")
 GELEN_KLASOR = PROJE_KOKU / "Nota" / "gelen"
 
 MODEL_VARSAYILAN = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
