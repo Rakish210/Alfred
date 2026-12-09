@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 SAYFA_ADI_DESENI = "Birim Fiyat {ay_no:02d}-{yil}"
@@ -27,6 +27,8 @@ BASLIK_YAZI_RENGI = "FFFFFF"
 
 BASLIKLAR = [
     "Bölüm",
+    "Kategori",
+    "Alt kategori",
     "Poz",
     "Tanım",
     "Birim",
@@ -35,10 +37,13 @@ BASLIKLAR = [
 ]
 
 # Sütun genişlikleri BASLIKLAR sırasıyla aynıdır.
-SUTUN_GENISLIKLERI = [32, 16, 60, 8, 16, 16]
+SUTUN_GENISLIKLERI = [24, 36, 52, 16, 60, 8, 16, 16]
 
 # Sayı biçimi uygulanacak sütunlar (1 tabanlı): Birim Fiyat, Montaj Bedeli.
-SAYI_SUTUNLARI = (5, 6)
+SAYI_SUTUNLARI = (7, 8)
+
+# Ortalanacak sütunlar (1 tabanlı): Birim, Birim Fiyat, Montaj Bedeli.
+ORTA_SUTUNLARI = (6, 7, 8)
 
 
 class ExcelHatasi(Exception):
@@ -68,6 +73,8 @@ def _birim_fiyat_sayfasi(ws: Any, kayitlar: list[dict[str, Any]]) -> None:
         ws.append(
             [
                 kayit.get("bolum", ""),
+                kayit.get("kategori", ""),
+                kayit.get("altkategori") or "-",
                 kayit.get("poz", ""),
                 kayit.get("tanim", ""),
                 kayit.get("birim", ""),
@@ -83,6 +90,11 @@ def _birim_fiyat_sayfasi(ws: Any, kayitlar: list[dict[str, Any]]) -> None:
         for sutun in SAYI_SUTUNLARI:
             satir[sutun - 1].number_format = SAYI_BICIMI
 
+    ortali = Alignment(horizontal="center", vertical="center")
+    for satir in ws.iter_rows(min_row=1):
+        for sutun in ORTA_SUTUNLARI:
+            satir[sutun - 1].alignment = ortali
+
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = f"A1:{get_column_letter(len(BASLIKLAR))}{ws.max_row}"
 
@@ -92,22 +104,35 @@ def _icerik_oku(json_yolu: Path) -> tuple[list[dict[str, Any]], int]:
     icerik = json.loads(json_yolu.read_text(encoding="utf-8"))
     kayitlar = list(icerik.get("kayitlar") or [])
     kayit_sayisi = int(icerik.get("kayit_sayisi", len(kayitlar)))
+    if any(
+        "bolum" not in kayit or "kategori" not in kayit or "altkategori" not in kayit
+        for kayit in kayitlar
+    ):
+        raise ExcelHatasi(
+            "JSON eski şemada; Bölüm/Kategori/Alt kategori üretimi için PDF yeniden ayrıştırılmalı"
+        )
     return kayitlar, kayit_sayisi
 
 
 def _butunluk_dogrula(
     xlsx_yolu: Path, beklenen_sayfa: str, beklenen_satir: int
 ) -> None:
-    """Yazılan dosyayı read_only açıp sayfa adını ve satır sayısını doğrular."""
+    """Yazılan dosyayı read_only açıp başlıkları ve satır sayısını doğrular."""
     kitap = load_workbook(xlsx_yolu, read_only=True)
     try:
         if kitap.sheetnames != [beklenen_sayfa]:
             raise ExcelHatasi(
                 f"Beklenen tek sayfa '{beklenen_sayfa}', bulunan {kitap.sheetnames}"
             )
-        toplam = kitap[beklenen_sayfa].max_row
+        sayfa = kitap[beklenen_sayfa]
+        basliklar = [
+            hucre.value for hucre in next(sayfa.iter_rows(min_row=1, max_row=1))
+        ]
+        toplam = sayfa.max_row
     finally:
         kitap.close()
+    if basliklar != BASLIKLAR:
+        raise ExcelHatasi(f"Başlık satırı beklenenden farklı: {basliklar}")
     if toplam != beklenen_satir:
         raise ExcelHatasi(
             f"Satır sayısı uyuşmuyor: beklenen {beklenen_satir}, bulunan {toplam}"

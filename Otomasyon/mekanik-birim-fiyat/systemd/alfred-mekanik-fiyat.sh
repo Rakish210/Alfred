@@ -11,11 +11,11 @@
 #   /usr/local/bin/alfred-mekanik-fiyat --kuru          # e-posta göndermeden
 #
 # Bildirim: ortak Telegram modülü (`Otomasyon/bildirim/tg_bildirim.py`) salt
-# okunur olarak /bildirim altına bağlanır; görev `kalistir.py` üzerinden
+# okunur olarak /bildirim altına bağlanır; görev `calistir.py` üzerinden
 # `/bildirim` yolunu sys.path'e ekleyip aynı bildirim yolunu kullanır.
 # Telegram anahtarları --env-file ile gelir.
 #
-# Çıkış kodları kalistir.py ile aynıdır (0–5).
+# Çıkış kodları calistir.py ile aynıdır (0–5).
 set -eu
 
 KOD_DIZIN=/srv/alfred/Otomasyon/mekanik-birim-fiyat
@@ -44,4 +44,4 @@ exec docker run --rm \
     -v "$VERI_DIZIN":/veri \
     -w /app \
     "$IMAJ" \
-    /opt/venv/bin/python kalistir.py "$@"
+    /opt/venv/bin/python calistir.py "$@"

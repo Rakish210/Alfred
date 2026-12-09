@@ -32,16 +32,16 @@ Veri dizini varsayılanları:
 
 ```powershell
 # İçinde bulunulan ay, e-posta göndererek
-python kalistir.py
+python calistir.py
 
 # Belirli ay, e-posta göndermeden
-python kalistir.py --ay 2026-12 --kuru
+python calistir.py --ay 2026-12 --kuru
 
 # Daha önce tamamlanmış ayı yeniden işle
-python kalistir.py --ay 2026-12 --zorla
+python calistir.py --ay 2026-12 --zorla
 
 # Mevcut doğrulanmış dosyalarla tüm alıcılara tam ek setini yeniden gönder
-python kalistir.py --ay 2026-12 --herkese
+python calistir.py --ay 2026-12 --herkese
 ```
 
 `--herkese` teslim durumunu yok sayar: geçerli PDF/JSON varsa manifestteki
@@ -154,13 +154,20 @@ değişikliği gerekmez.
 Excel, PDF'ten değil **JSON'dan** üretilir; JSON zaten koordinat tabanlı ayrıştırma
 ile doğrulanmış kayıtları taşır. Dosya tek sayfadan oluşur; sayfa adı ay ve yılı
 taşır: `Birim Fiyat MM-YYYY` (ör. `Birim Fiyat 12-2026`). Sütunlar
-`Bölüm | Poz | Tanım | Birim | Birim Fiyat | Montaj Bedeli`; ayrı `Toplam` ve
-`Uyarı` sütunu ile ayrı bir `Bilgi` sayfası **yoktur**.
+`Bölüm | Kategori | Alt kategori | Poz | Tanım | Birim | Birim Fiyat | Montaj Bedeli`;
+ayrı `Toplam` ve `Uyarı` sütunu ile ayrı bir `Bilgi` sayfası **yoktur**.
+
+`Bölüm` poz numarasının yüzler basamağından türetilir ve yedi ana bloktan biridir:
+25.1xx Sıhhi Tesisat, 25.2xx Isıtma, 25.3xx Boru ve Armatürler, 25.4xx Havalandırma
+ve Yalıtım, 25.5xx Isı Pompaları ve Ekipmanları, 25.6xx Diğer Ekipmanlar, 25.7xx
+Yangın. Blok adları `ayarlar.json` → `bolumler` eşlemesinde bir kez tanımlıdır;
+`Kategori` ve `Alt kategori` ise PDF'teki başlık hiyerarşisinden gelir.
 
 Montaj bedeli birim fiyatın içindedir; bu yüzden ayrı Toplam sütunu üretilmez.
 
-Üretim sonunda dosya openpyxl ile yeniden açılıp tek sayfa, sayfa adı ve satır
-sayısı doğrulanır, ardından `excel_sha256` ve `excel_boyut` manifeste yazılır.
+Üretim sonunda dosya openpyxl ile yeniden açılıp tek sayfa, sayfa adı, başlık
+satırı ve satır sayısı doğrulanır, ardından `excel_sha256` ve `excel_boyut`
+manifeste yazılır.
 Mevcut ayın dosyaları geçerli ama Excel yoksa (veya manifestteki `excel_sha256` ile
 eşleşmiyorsa) **yeniden indirme ve ayrıştırma yapılmaz**; Excel yalnızca hazır
 JSON'dan yeniden üretilir.

@@ -26,7 +26,7 @@ from openpyxl import load_workbook
 import ayristirici
 import csb
 import excel
-import kalistir
+import calistir
 import posta
 
 # Windows cp1252 konsolunda Türkçe karakter yazdırırken çökmeyi önler.
@@ -126,7 +126,7 @@ def _bildirim_ortami(mesajlar: list[str]) -> Iterator[None]:
 
     os.environ.pop("ALFRED_BILDIRIM_KAPALI", None)
     try:
-        with _yamala(kalistir, "tg_bildirim", SahteBildirim):
+        with _yamala(calistir, "tg_bildirim", SahteBildirim):
             yield
     finally:
         os.environ["ALFRED_BILDIRIM_KAPALI"] = "1"
@@ -285,19 +285,19 @@ def _calistir(
     posta_gonder: Callable[..., dict[str, Any]] | None = None,
     ayarlar: dict[str, Any] | None = None,
 ) -> int:
-    """Kalistir ana akışını sahte taşıyıcılarla çalıştırır."""
+    """Calistir ana akışını sahte taşıyıcılarla çalıştırır."""
     os.environ["ALFRED_VERI"] = str(veri)
     os.environ["AGENTMAIL_API_KEY"] = "test-anahtar"
     with contextlib.ExitStack() as yigin:
-        yigin.enter_context(_yamala(kalistir.csb, "pdf_getir", pdf_getir))
+        yigin.enter_context(_yamala(calistir.csb, "pdf_getir", pdf_getir))
         if posta_gonder is not None:
-            yigin.enter_context(_yamala(kalistir.posta, "gonder", posta_gonder))
+            yigin.enter_context(_yamala(calistir.posta, "gonder", posta_gonder))
         if ayarlar is not None:
             yigin.enter_context(
-                _yamala(kalistir, "_ayarlari_yukle", lambda: ayarlar)
+                _yamala(calistir, "_ayarlari_yukle", lambda: ayarlar)
             )
         with _sessiz():
-            return kalistir.main(argv)
+            return calistir.main(argv)
 
 
 def _manifest(veri: Path) -> dict[str, Any]:
@@ -547,7 +547,7 @@ def test_10_rolling() -> tuple[bool, str]:
             "manifest.json",
         ):
             (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
-    kalistir._eski_aylari_temizle(veri, _ayarlar(), logging.getLogger("test"))
+    calistir._eski_aylari_temizle(veri, _ayarlar(), logging.getLogger("test"))
     kalan = sorted(
         {
             p.name[:7]
@@ -589,13 +589,13 @@ def test_11_yayin_yok() -> tuple[bool, str]:
             return datetime(2026, 12, 5, 10, 0, tzinfo=tz)
 
     kod3 = kod4 = -1
-    with _yamala(kalistir.csb, "pdf_getir", getir):
-        with _yamala(kalistir, "datetime", Gun4):
+    with _yamala(calistir.csb, "pdf_getir", getir):
+        with _yamala(calistir, "datetime", Gun4):
             with _sessiz():
-                kod3 = kalistir.main(["--ay", AY, "--kuru", "--zorla"])
-        with _yamala(kalistir, "datetime", Gun5):
+                kod3 = calistir.main(["--ay", AY, "--kuru", "--zorla"])
+        with _yamala(calistir, "datetime", Gun5):
             with _sessiz():
-                kod4 = kalistir.main(["--ay", AY, "--kuru", "--zorla"])
+                kod4 = calistir.main(["--ay", AY, "--kuru", "--zorla"])
     kosul = kod3 == 3 and kod4 == 4
     return kosul, f"gun4={kod3} gun5={kod4}"
 
@@ -723,7 +723,7 @@ def test_16_tek_ek_limiti() -> tuple[bool, str]:
     sef = [ayarlar["alici"][0]]
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, hedef_alicilar=sef)
-        kod, _ = kalistir._posta_dene(
+        kod, _ = calistir._posta_dene(
             ayarlar, "Aralık", 2026, pdf, js, None, sef, _sessiz_kayitci()
         )
     gonderim = sonuc["gonderimler"][0]
@@ -861,7 +861,9 @@ def test_21_excel_uretimi() -> tuple[bool, str]:
     kayitlar = [
         {
             "poz": "TM-001",
-            "bolum": "BÖLÜM 1",
+            "bolum": "Sıhhi Tesisat",
+            "kategori": "BORULAR",
+            "altkategori": "Çelik Boru",
             "tanim": "Boru",
             "birim": "m",
             "birim_fiyat": 100.5,
@@ -870,7 +872,9 @@ def test_21_excel_uretimi() -> tuple[bool, str]:
         },
         {
             "poz": "TM-002",
-            "bolum": "BÖLÜM 1",
+            "bolum": "Sıhhi Tesisat",
+            "kategori": "VANALAR",
+            "altkategori": "",
             "tanim": "Vana",
             "birim": "ad",
             "birim_fiyat": 50.0,
@@ -913,14 +917,27 @@ def test_21_excel_uretimi() -> tuple[bool, str]:
         and satir_sayisi == len(kayitlar) + 1
         and ws.max_row == len(kayitlar) + 1
         and basliklar
-        == ["Bölüm", "Poz", "Tanım", "Birim", "Birim Fiyat", "Montaj Bedeli"]
+        == [
+            "Bölüm",
+            "Kategori",
+            "Alt kategori",
+            "Poz",
+            "Tanım",
+            "Birim",
+            "Birim Fiyat",
+            "Montaj Bedeli",
+        ]
         and "Toplam" not in basliklar
         and "Uyarı" not in basliklar
         and "Bilgi" not in kitap.sheetnames
-        and ilk[1] == "TM-001"
-        and ilk[4] == 100.5
-        and ilk[5] == 20.25
-        and len(ilk) == 6
+        and ilk[0] == "Sıhhi Tesisat"
+        and ilk[1] == "BORULAR"
+        and ilk[2] == "Çelik Boru"
+        and ilk[3] == "TM-001"
+        and ilk[6] == 100.5
+        and ilk[7] == 20.25
+        and ws.cell(row=3, column=3).value == "-"
+        and len(ilk) == 8
         and bilgi["sayfa"] == sayfa_adi
         and bilgi["satir"] == len(kayitlar)
         and bilgi["boyut"] > 0
@@ -928,7 +945,7 @@ def test_21_excel_uretimi() -> tuple[bool, str]:
     )
     return kosul, (
         f"sayfa={sayfalar} satir={satir_sayisi} basliklar={basliklar} "
-        f"ilk={ilk[1]},{ilk[4]},{ilk[5]} bilgi_sayfa={bilgi['sayfa']} "
+        f"ilk={ilk[3]},{ilk[6]},{ilk[7]} bilgi_sayfa={bilgi['sayfa']} "
         f"boyut={bilgi['boyut']} sha={bilgi['sha256'][:8]}"
     )
 
@@ -1049,8 +1066,8 @@ def test_25_tek_mail_cok_alici() -> tuple[bool, str]:
     yakalanan: list[dict[str, Any]] = []
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
-    durum = kalistir._posta_durumunu_birlestir(
-        kalistir._bos_posta(ayarlar), sonuc, ayarlar
+    durum = calistir._posta_durumunu_birlestir(
+        calistir._bos_posta(ayarlar), sonuc, ayarlar
     )["alici_durumu"]
     idler = [durum[adres]["message_ids"] for adres in adresler]
     kosul = (
@@ -1342,8 +1359,8 @@ def test_32_zip_paketleme() -> tuple[bool, str]:
     yakalanan: list[dict[str, Any]] = []
     with _yamala(requests.Session, "post", _yakalayan_post(yakalanan)):
         sonuc = posta.gonder(ayarlar, "Aralık", 2026, pdf, js, excel_yolu=xlsx)
-    durum = kalistir._posta_durumunu_birlestir(
-        kalistir._bos_posta(ayarlar), sonuc, ayarlar
+    durum = calistir._posta_durumunu_birlestir(
+        calistir._bos_posta(ayarlar), sonuc, ayarlar
     )["alici_durumu"]
 
     ek = yakalanan[0]["attachments"][0] if yakalanan else {}
@@ -1451,9 +1468,9 @@ def test_35_hata_gun_alti_sessiz() -> tuple[bool, str]:
         def now(cls, tz: Any = None) -> datetime:
             return datetime(2026, 12, 4, 10, 0, tzinfo=tz)
 
-    with _bildirim_ortami(mesajlar), _yamala(kalistir, "datetime", Gun4), \
-            _yamala(kalistir, "_simdi",
-                    lambda: Gun4.now(kalistir.ISTANBUL)):
+    with _bildirim_ortami(mesajlar), _yamala(calistir, "datetime", Gun4), \
+            _yamala(calistir, "_simdi",
+                    lambda: Gun4.now(calistir.ISTANBUL)):
         kod = _calistir(["--ay", AY, "--zorla"], veri, getir)
     kosul = kod == 3 and mesajlar == []
     return kosul, f"exit={kod} mesaj={mesajlar}"
@@ -1471,9 +1488,9 @@ def test_36_hata_gun5_nedenli() -> tuple[bool, str]:
         def now(cls, tz: Any = None) -> datetime:
             return datetime(2026, 12, 5, 10, 0, tzinfo=tz)
 
-    with _bildirim_ortami(mesajlar), _yamala(kalistir, "datetime", Gun5), \
-            _yamala(kalistir, "_simdi",
-                    lambda: Gun5.now(kalistir.ISTANBUL)):
+    with _bildirim_ortami(mesajlar), _yamala(calistir, "datetime", Gun5), \
+            _yamala(calistir, "_simdi",
+                    lambda: Gun5.now(calistir.ISTANBUL)):
         kod = _calistir(["--ay", AY, "--zorla"], veri, getir)
     beklenen = (
         "❌ Mekanik birim fiyat tamamlanamadı: Aralık 2026 — "

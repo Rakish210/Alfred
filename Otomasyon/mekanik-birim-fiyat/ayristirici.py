@@ -1,8 +1,8 @@
 """CSB makine tesisat birim fiyat PDF'ini koordinat tabanlı olarak JSON'a çevirir.
 
-Satır sezgiseli yerine ``page.get_text("words")`` çıktısındaki x/y koordinatları
-kullanılır. Sütun sınırları belgenin tamamındaki kelime izdüşümünden türetilir;
-böylece tanım alt satırları, kapasite sızması ve komşu poz birleşmesi önlenir.
+Satır ve kategori hiyerarşisi PDF'in koordinatları ile tablo çizgilerinden
+çıkarılır. Sütun sınırları belgenin tamamındaki kelime izdüşümünden türetilir;
+kategori/altkategori başlıkları birleştirilmiş hücre geometrisiyle bulunur.
 """
 
 from __future__ import annotations
@@ -146,49 +146,239 @@ def _satirlari_grupla(
     return satirlar
 
 
+def _aralik_birlesik_uzunluk(araliklar: list[tuple[float, float]]) -> float:
+    """Örtüşen x/y aralıklarının toplam birleşik uzunluğunu döndürür."""
+    toplam = 0.0
+    son: list[float] | None = None
+    for bas, bitis in sorted(araliklar):
+        if son is None:
+            son = [bas, bitis]
+        elif bas <= son[1] + 0.3:
+            son[1] = max(son[1], bitis)
+        else:
+            toplam += son[1] - son[0]
+            son = [bas, bitis]
+    if son is not None:
+        toplam += son[1] - son[0]
+    return toplam
+
+
+def _tablo_baslik_araliklari(
+    sayfa: pymupdf.Page, sinirlar: list[float]
+) -> list[tuple[int, float, float]]:
+    """Tabloda dikey hücre çizgileri kaldırılmış başlık satırlarını bulur.
+
+    PDF'teki bölüm ve alt bölüm satırları, poz/tanım/birim/fiyat sütunlarını
+    ayıran dikey çizgiler olmadan tek hücre olarak çizilir. Bu yapısal özellik,
+    başlık metninin büyük/küçük harf durumundan bağımsız olarak yakalanır.
+    """
+    yataylar: list[tuple[float, float, float]] = []
+    dikeyler: list[tuple[float, float, float]] = []
+    try:
+        cizimler = sayfa.get_drawings()
+    except (RuntimeError, ValueError):
+        return []
+
+    for cizim in cizimler:
+        for oge in cizim.get("items", []):
+            if oge[0] != "re":
+                continue
+            dikdortgen = oge[1]
+            if dikdortgen.height <= 1.2 and dikdortgen.width >= 20:
+                yataylar.append(
+                    ((dikdortgen.y0 + dikdortgen.y1) / 2,
+                     dikdortgen.x0, dikdortgen.x1)
+                )
+            if dikdortgen.width <= 1.2 and dikdortgen.height >= 5:
+                dikeyler.append(
+                    ((dikdortgen.x0 + dikdortgen.x1) / 2,
+                     dikdortgen.y0, dikdortgen.y1)
+                )
+
+    if not yataylar or not dikeyler:
+        return []
+
+    # Sütun sınırlarına yakın çizgiler, tanım hücresinin iki yanı dâhil olmak
+    # üzere dört iç ayırıcıyı verir. Bazı PDF çizimlerinde çizgi merkezi ile
+    # metinden türetilen sınır arasında birkaç punto fark olabilir.
+    x_kumeleri: list[list[float]] = []
+    for x, _, _ in sorted(dikeyler):
+        if not x_kumeleri or x - x_kumeleri[-1][0] > 1.5:
+            x_kumeleri.append([x, 1.0])
+        else:
+            adet = x_kumeleri[-1][1]
+            x_kumeleri[-1][0] = (x_kumeleri[-1][0] * adet + x) / (adet + 1)
+            x_kumeleri[-1][1] = adet + 1
+    x_merkezleri = [x[0] for x in x_kumeleri]
+    ayiricilar: list[float] = []
+    for sinir in sinirlar:
+        aday = min(x_merkezleri, key=lambda x: abs(x - sinir))
+        if abs(aday - sinir) <= 12 and all(abs(aday - x) > 2 for x in ayiricilar):
+            ayiricilar.append(aday)
+    ayiricilar.sort()
+    if len(ayiricilar) < 3:
+        return []
+
+    # Yatay çizgiler hücre bazında ayrı dikdörtgenler olabilir. Aynı y'deki
+    # parçalar birleştirilip gerçek tablo sınırı oldukları doğrulanır.
+    y_kumeleri: list[list[float]] = []
+    for y, _, _ in sorted(yataylar):
+        if not y_kumeleri or y - y_kumeleri[-1][0] > 0.8:
+            y_kumeleri.append([y, 1.0])
+        else:
+            adet = y_kumeleri[-1][1]
+            y_kumeleri[-1][0] = (y_kumeleri[-1][0] * adet + y) / (adet + 1)
+            y_kumeleri[-1][1] = adet + 1
+    y_merkezleri = [y[0] for y in y_kumeleri]
+
+    tablo_sol = min(ayiricilar) - 55
+    tablo_sag = max(ayiricilar) + 55
+    def dikey_kapsama(x: float, ust: float, alt: float) -> float:
+        parcalar = [
+            (max(bas, ust), min(bitis, alt))
+            for merkez, bas, bitis in dikeyler
+            if abs(merkez - x) <= 1.5 and bitis > ust and bas < alt
+        ]
+        return _aralik_birlesik_uzunluk(parcalar) / max(alt - ust, 0.1)
+
+    def yatay_kapsama(y: float) -> float:
+        parcalar = [
+            (max(x0, tablo_sol), min(x1, tablo_sag))
+            for yy, x0, x1 in yataylar
+            if abs(yy - y) <= 0.8 and x1 > tablo_sol and x0 < tablo_sag
+        ]
+        return _aralik_birlesik_uzunluk(parcalar)
+
+    uygun_y = [y for y in y_merkezleri if yatay_kapsama(y) >= 250]
+    araliklar: list[tuple[int, float, float]] = []
+    for ust, alt in zip(uygun_y, uygun_y[1:]):
+        yukseklik = alt - ust
+        if yukseklik < 8 or yukseklik > 60:
+            continue
+        kapsama = [dikey_kapsama(x, ust, alt) for x in ayiricilar]
+        # En az üç iç ayırıcının satır boyunca kesilmiş olması, hücrenin
+        # kategori/altkategori başlığı gibi birleştirildiğini gösterir.
+        kesik_ayirici = sum(deger < 0.15 for deger in kapsama)
+        if kesik_ayirici >= max(3, len(ayiricilar) - 1):
+            araliklar.append((len(araliklar), ust, alt))
+    return araliklar
+
+
+def _baslik_turu(metin: str, ayarlar: dict[str, Any]) -> str:
+    """Başlığı büyük harfli ana kategori veya alt kategori olarak sınıflandırır."""
+    # Kategori başlıklarında açıklayıcı parantez içi (örn. İzole hariç) küçük
+    # harfli olabileceğinden, büyük harf oranı ana başlık metninde hesaplanır.
+    ana_metin = re.sub(r"\([^)]*\)", " ", metin)
+    if _bolum_adayi(ana_metin, ayarlar):
+        return "kategori"
+    return "altkategori"
+
+
 def _satirlari_siniflandir(
     satirlar: list[dict[str, Any]],
     poz_ys: list[float],
     ayarlar: dict[str, Any],
+    baslik_araliklari: list[tuple[int, float, float]] | None = None,
+    sinirlar: list[float] | None = None,
 ) -> None:
-    """Satırları bölüm adayı, poz yakını ve devam satırı olarak işaretler."""
+    """Satırları kategori/altkategori başlığı, poz yakını ve devam olarak işler."""
     esikler = ayarlar["esikler"]
+    baslik_araliklari = baslik_araliklari or []
+    tanim_merkezi = (
+        (sinirlar[0] + sinirlar[1]) / 2
+        if sinirlar is not None and len(sinirlar) >= 2
+        else None
+    )
     for satir in satirlar:
         satir["poz_yakin"] = any(
             abs(satir["y"] - y) <= esikler["poz_yakin_tolerans"] for y in poz_ys
         )
-        satir["bolum"] = (
-            _bolum_adayi(satir["metin"], ayarlar) and not satir["poz_yakin"]
-        )
-
-    for indeks, satir in enumerate(satirlar):
-        if not satir["bolum"] or indeks == 0:
+        satir["baslik"] = False
+        satir["baslik_id"] = None
+        if satir["poz_yakin"] or tanim_merkezi is None:
             continue
-        onceki = satirlar[indeks - 1]
-        devam = (
-            satir["y"] - onceki["y"] <= esikler["bolum_devam_tolerans"]
-            and not onceki["bolum"]
-            and not onceki["poz_yakin"]
-        )
-        if devam:
-            satir["bolum"] = False
+        satir_merkezi = (satir["x0"] + satir["x1"]) / 2
+        for baslik_id, ust, alt in baslik_araliklari:
+            if (
+                ust - 1 <= satir["y"] <= alt + 1
+                and abs(satir_merkezi - tanim_merkezi) <= 32
+            ):
+                satir["baslik"] = True
+                satir["baslik_id"] = baslik_id
+                break
+
+    # Çizgi geometrisi bulunmayan PDF sayfaları için eski bölüm sezgiseli
+    # korunur. Geometrisi olan sayfalarda gövde metnini yanlışlıkla başlık
+    # saymamak için yalnızca birleştirilmiş hücre satırları esas alınır.
+    if not baslik_araliklari:
+        for satir in satirlar:
+            satir["baslik"] = (
+                _bolum_adayi(satir["metin"], ayarlar) and not satir["poz_yakin"]
+            )
+        for indeks, satir in enumerate(satirlar):
+            if not satir["baslik"] or indeks == 0:
+                continue
+            onceki = satirlar[indeks - 1]
+            devam = (
+                satir["y"] - onceki["y"] <= esikler.get(
+                    "bolum_devam_tolerans", esikler.get("satir_devam_tolerans", 12)
+                )
+                and not onceki["baslik"]
+                and not onceki["poz_yakin"]
+            )
+            if devam:
+                satir["baslik"] = False
 
 
-def _bolum_gruplari(
+def _baslik_gruplari(
     satirlar: list[dict[str, Any]], ayarlar: dict[str, Any]
 ) -> list[dict[str, Any]]:
-    """Ardışık bölüm adaylarını tek başlık altında birleştirir."""
-    tolerans = ayarlar["esikler"]["bolum_birlestirme_tolerans"]
+    """Aynı birleştirilmiş tablo satırındaki metinleri tek başlık yapar."""
     gruplar: list[dict[str, Any]] = []
+    satir_id_gruplari: dict[int, dict[str, Any]] = {}
+    tolerans = ayarlar["esikler"].get("bolum_birlestirme_tolerans", 12)
+
     for satir in satirlar:
-        if not satir["bolum"]:
+        if not satir.get("baslik"):
             continue
-        if gruplar and satir["y"] - gruplar[-1]["y2"] <= tolerans:
-            gruplar[-1]["metin"] += " " + satir["metin"]
-            gruplar[-1]["y2"] = satir["y"]
+        satir_id = satir.get("baslik_id")
+        if satir_id is not None:
+            grup = satir_id_gruplari.get(satir_id)
+            if grup is None:
+                grup = {
+                    "y": satir["y"],
+                    "metin": satir["metin"],
+                    "tur": _baslik_turu(satir["metin"], ayarlar),
+                    "baslik_id": satir_id,
+                }
+                satir_id_gruplari[satir_id] = grup
+                gruplar.append(grup)
+            else:
+                grup["metin"] = metin_tekle(grup["metin"] + " " + satir["metin"])
+                grup["tur"] = _baslik_turu(grup["metin"], ayarlar)
+            continue
+
+        # Geometrik çizgilerin olmadığı sayfalarda eski sezgisel kategori
+        # başlıklarının ardışık satırları aynı başlık altında birleştirilir.
+        if (
+            gruplar
+            and gruplar[-1].get("baslik_id") is None
+            and satir["y"] - gruplar[-1]["y"] <= tolerans
+        ):
+            gruplar[-1]["metin"] = metin_tekle(
+                gruplar[-1]["metin"] + " " + satir["metin"]
+            )
         else:
-            gruplar.append({"y": satir["y"], "y2": satir["y"], "metin": satir["metin"]})
-    return gruplar
+            gruplar.append(
+                {
+                    "y": satir["y"],
+                    "metin": satir["metin"],
+                    "tur": "kategori",
+                    "baslik_id": None,
+                }
+            )
+
+    return sorted(gruplar, key=lambda grup: grup["y"])
 
 
 def _en_yakin_kelime(
@@ -229,7 +419,7 @@ def _satirlari_kayda_ata(
 
     for kayit in kayitlar:
         for indeks, satir in enumerate(satirlar):
-            if satir["bolum"]:
+            if satir.get("baslik"):
                 continue
             if abs(satir["y"] - kayit["y"]) <= esikler["satir_ilk_tolerans"]:
                 kayit["satirlar"].append((indeks, satir))
@@ -258,10 +448,10 @@ def _sonraki_satir(
     kullanilan: set[int],
     son_y: float,
 ) -> tuple[int, dict[str, Any]] | None:
-    """Kullanılmamış, bölüm olmayan ve son y'den aşağıdaki ilk satırı bulur."""
+    """Kullanılmamış, başlık olmayan ve son y'den aşağıdaki ilk satırı bulur."""
     sonraki: tuple[int, dict[str, Any]] | None = None
     for indeks, satir in enumerate(satirlar):
-        if indeks in kullanilan or satir["bolum"] or satir["y"] <= son_y:
+        if indeks in kullanilan or satir.get("baslik") or satir["y"] <= son_y:
             continue
         if sonraki is None or satir["y"] < sonraki[1]["y"]:
             sonraki = (indeks, satir)
@@ -300,7 +490,8 @@ def _suphe_listesi(birim_fiyat: float | None) -> list[str]:
 
 def _kayit_sozlugu(
     kayit: dict[str, Any],
-    bolum: str,
+    kategori: str,
+    altkategori: str,
     govde: list[tuple[Any, ...]],
     sinirlar: list[float],
     ayarlar: dict[str, Any],
@@ -313,9 +504,13 @@ def _kayit_sozlugu(
     montaj_ham = _en_yakin_kelime(govde, sinirlar, 4, kayit["y"], tolerans)
     birim_fiyat = _para_ayristir(fiyat_ham)
     montaj_bedeli = _para_ayristir(montaj_ham)
+    bolum_anahtari = _bolum_anahtari(kayit["poz"])
+    bolum = ayarlar.get("bolumler", {}).get(bolum_anahtari, bolum_anahtari)
     return {
         "poz": kayit["poz"],
         "bolum": bolum,
+        "kategori": kategori,
+        "altkategori": altkategori,
         "tanim": tanim,
         "birim": birim,
         "birim_fiyat": birim_fiyat,
@@ -325,16 +520,31 @@ def _kayit_sozlugu(
     }
 
 
+def _bolum_anahtari(poz: str) -> str:
+    """Pozun yüz bloğunu (``25.255.2005`` -> ``25.2``) döndürür.
+
+    Bölüm, poz numarasının yüzler basamağına göre belirlenir: 25.1xx, 25.2xx,
+    ... 25.7xx olmak üzere yedi ana blok vardır. Blok adı ``ayarlar.json``
+    içindeki ``bolumler`` eşlemesinden bir kez okunur; her kayda tekrar
+    yazılmaz, böylece aylar arası kaymaz.
+    """
+    parcalar = str(poz).split(".")
+    if len(parcalar) < 2 or not parcalar[1]:
+        return ""
+    return f"{parcalar[0]}.{parcalar[1][0]}"
+
+
 def _sayfa_isle(
     sayfa: pymupdf.Page,
     sinirlar: list[float],
     ayarlar: dict[str, Any],
-    mevcut_bolum: str,
-) -> tuple[list[dict[str, Any]], str]:
-    """Bir sayfayı işleyip kayıtları ve güncel bölüm adını döndürür."""
+    mevcut_kategori: str,
+    mevcut_altkategori: str,
+) -> tuple[list[dict[str, Any]], str, str]:
+    """Sayfayı işleyip kayıtları ve güncel kategori hiyerarşisini döndürür."""
     govde_bilgi = _sayfa_govdesi(sayfa, ayarlar)
     if govde_bilgi is None:
-        return [], mevcut_bolum
+        return [], mevcut_kategori, mevcut_altkategori
     govde, _ = govde_bilgi
 
     pozlar = sorted(
@@ -346,25 +556,36 @@ def _sayfa_isle(
         kelime for kelime in govde if _sutun_indeksi(kelime[0], sinirlar) == 1
     ]
     satirlar = _satirlari_grupla(tanim_kelimeleri, ayarlar["esikler"]["satir_y_tolerans"])
-    _satirlari_siniflandir(satirlar, [poz[0] for poz in pozlar], ayarlar)
-    gruplar = _bolum_gruplari(satirlar, ayarlar)
+    baslik_araliklari = _tablo_baslik_araliklari(sayfa, sinirlar)
+    _satirlari_siniflandir(
+        satirlar, [poz[0] for poz in pozlar], ayarlar, baslik_araliklari, sinirlar
+    )
+    gruplar = _baslik_gruplari(satirlar, ayarlar)
 
     kayitlar = _kayit_nesneleri(pozlar)
     _satirlari_kayda_ata(kayitlar, satirlar, ayarlar)
 
     olaylar: list[tuple[float, int, str, Any]] = [
-        (grup["y"], 0, "bolum", grup["metin"]) for grup in gruplar
+        (grup["y"], 0, "baslik", grup) for grup in gruplar
     ]
     olaylar.extend((kayit["y"], 1, "kayit", kayit) for kayit in kayitlar)
     olaylar.sort(key=lambda olay: (olay[0], olay[1]))
 
     sonuclar: list[dict[str, Any]] = []
     for _, _, tur, nesne in olaylar:
-        if tur == "bolum":
-            mevcut_bolum = nesne
+        if tur == "baslik":
+            if nesne["tur"] == "kategori":
+                mevcut_kategori = nesne["metin"]
+                mevcut_altkategori = ""
+            else:
+                mevcut_altkategori = nesne["metin"]
             continue
-        sonuclar.append(_kayit_sozlugu(nesne, mevcut_bolum, govde, sinirlar, ayarlar))
-    return sonuclar, mevcut_bolum
+        sonuclar.append(
+            _kayit_sozlugu(
+                nesne, mevcut_kategori, mevcut_altkategori, govde, sinirlar, ayarlar
+            )
+        )
+    return sonuclar, mevcut_kategori, mevcut_altkategori
 
 
 def _kural_oneki(tam_metin: str, baslangic: int) -> str:
@@ -439,6 +660,8 @@ def _turetilmis_kayitlar(
             yeni = {
                 "poz": yeni_poz,
                 "bolum": kayit["bolum"],
+                "kategori": kayit["kategori"],
+                "altkategori": kayit["altkategori"],
                 "tanim": metin_tekle(f"{kural['aciklama']} {kayit['tanim']}"),
                 "birim": kayit["birim"],
                 "birim_fiyat": (
@@ -467,9 +690,12 @@ def ayristir(pdf_yolu: Path, ayarlar: dict[str, Any]) -> dict[str, Any]:
     try:
         sinirlar = _sutun_sinirlari(belge, ayarlar)
         kayitlar: list[dict[str, Any]] = []
-        bolum = ""
+        kategori = ""
+        altkategori = ""
         for sayfa in belge:
-            sayfa_kayitlari, bolum = _sayfa_isle(sayfa, sinirlar, ayarlar, bolum)
+            sayfa_kayitlari, kategori, altkategori = _sayfa_isle(
+                sayfa, sinirlar, ayarlar, kategori, altkategori
+            )
             kayitlar.extend(sayfa_kayitlari)
         tam_metin = "\n".join(sayfa.get_text() for sayfa in belge)
     finally:
@@ -480,6 +706,19 @@ def ayristir(pdf_yolu: Path, ayarlar: dict[str, Any]) -> dict[str, Any]:
     if not kurallar:
         uyarilar.append("Türetilmiş poz kuralı PDF metninde bulunamadı")
     kayitlar.extend(turetilmis)
+
+    eslenmemis = sorted(
+        {
+            anahtar
+            for kayit in kayitlar
+            for anahtar in [_bolum_anahtari(kayit["poz"])]
+            if kayit["bolum"] == anahtar
+        }
+    )
+    if eslenmemis:
+        uyarilar.append(
+            "Bölüm adı eşlenmemiş poz blokları: " + ", ".join(eslenmemis)
+        )
 
     return {
         "kayitlar": kayitlar,
@@ -536,7 +775,15 @@ def dogrula(
         if kayit["birim_fiyat"] is not None
         and kayit["birim_fiyat"] < esikler["dusuk_fiyat_esik"]
     )
+    kategori_sayisi = len({kayit["kategori"] for kayit in kayitlar if kayit["kategori"]})
+    altkategori_sayisi = len(
+        {kayit["altkategori"] for kayit in kayitlar if kayit["altkategori"]}
+    )
     bolum_sayisi = len({kayit["bolum"] for kayit in kayitlar if kayit["bolum"]})
+    # Eski bolum_min/bolum_max eşikleri farklı bir sınıflandırmaya aitti;
+    # yeni kategori sayımı ancak yeni şema eşikleri tanımlanmışsa denetlenir.
+    kategori_min = esikler.get("kategori_min")
+    kategori_max = esikler.get("kategori_max")
 
     uyarilar: list[str] = []
     if satir_fark > 0:
@@ -553,10 +800,14 @@ def dogrula(
         uyarilar.append(f"Birim fiyatı boş kayıt: {bos_fiyat}")
     if fiyat_okunamadi > 0:
         uyarilar.append(f"Fiyatı okunamayan kayıt: {fiyat_okunamadi}")
-    if not esikler["bolum_min"] <= bolum_sayisi <= esikler["bolum_max"]:
+    if (
+        kategori_min is not None
+        and kategori_max is not None
+        and not kategori_min <= kategori_sayisi <= kategori_max
+    ):
         uyarilar.append(
-            f"Bölüm sayısı beklenen aralıkta değil: {bolum_sayisi} "
-            f"({esikler['bolum_min']}-{esikler['bolum_max']})"
+            f"Kategori sayısı beklenen aralıkta değil: {kategori_sayisi} "
+            f"({kategori_min}-{kategori_max})"
         )
 
     eksik_pozlar = satir_fark
@@ -578,6 +829,8 @@ def dogrula(
         "bos_fiyat": bos_fiyat,
         "fiyat_okunamadi": fiyat_okunamadi,
         "dusuk_fiyat": dusuk_fiyat,
+        "kategori_sayisi": kategori_sayisi,
+        "altkategori_sayisi": altkategori_sayisi,
         "bolum_sayisi": bolum_sayisi,
         "uyarilar": uyarilar,
     }

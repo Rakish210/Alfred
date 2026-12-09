@@ -298,6 +298,16 @@ def _dosyalar_gecerli(
         return False
     if int(icerik.get("kayit_sayisi", 0)) != int(manifest.get("poz_sayisi", 0)):
         return False
+    kayitlar = icerik.get("kayitlar") or []
+    # Eski şema yalnızca "bolum" içeriyordu. Bölüm/kategori/altkategori
+    # alanları yoksa JSON geçerli sayılmaz ve normal akış PDF'i yeniden ayrıştırır.
+    if not kayitlar or any(
+        "bolum" not in kayit
+        or "kategori" not in kayit
+        or "altkategori" not in kayit
+        for kayit in kayitlar
+    ):
+        return False
     return manifest.get("pdf_sha256") == _sha256(pdf_yolu)
 
 
@@ -506,11 +516,13 @@ def _ayristir_ve_dogrula(
     for uyari in sonuc["uyarilar"] + dogrulama["uyarilar"]:
         kayitci.warning(uyari)
     kayitci.info(
-        "Ayrıştırma: %d kayıt (%d türetilmiş), %d bölüm, %d boş fiyat, "
-        "%d düşük fiyat, tablo farkı %d, ham fark %d",
+        "Ayrıştırma: %d kayıt (%d türetilmiş), %d bölüm, %d kategori, %d altkategori, "
+        "%d boş fiyat, %d düşük fiyat, tablo farkı %d, ham fark %d",
         dogrulama["json_toplam"],
         dogrulama["json_turetilmis"],
         dogrulama["bolum_sayisi"],
+        dogrulama["kategori_sayisi"],
+        dogrulama["altkategori_sayisi"],
         dogrulama["bos_fiyat"],
         dogrulama["dusuk_fiyat"],
         dogrulama["eksik_pozlar"],
