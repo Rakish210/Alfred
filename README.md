@@ -35,6 +35,11 @@ yerel Obsidian  <--pull---  GitHub  <--push---  Alfred (VPS)
 VPS'te Alfred bir Docker container'ı içinde çalışır; zamanlanmış işler
 systemd timer ile yürür. Kasa VPS'te `/srv/alfred` altında bir klondur.
 
+VPS klonu her gün 06:30'da `alfred-repo-sync.timer` ile fast-forward edilir
+(`git pull --ff-only`); aynı iş `alfred-mekanik-fiyat` sarmalayıcısını repodan
+yeniler. VPS'te izlenen dosyada yerel değişiklik varsa senkron durur, hiçbir
+şey ezilmez. Birimler: `Otomasyon/systemd/`.
+
 ## `_eski` hakkında
 
 Eski kurulum (Hermes Agent, AgentMail, Wiki, 77 skill, 16 Python betiği)

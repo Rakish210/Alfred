@@ -1,0 +1,10 @@
+[Unit]
+Description=Her gun 06:30 Alfred repo senkronu
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Alfred repo senkronu (git pull + sarmalayici tazeleme)
+Documentation=file:///srv/alfred/Otomasyon/systemd/alfred-repo-sync.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=alfred
+ExecStart=/usr/local/bin/alfred-repo-sync
