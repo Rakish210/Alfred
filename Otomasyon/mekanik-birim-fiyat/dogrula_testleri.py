@@ -300,11 +300,14 @@ def _calistir(
             return calistir.main(argv)
 
 
+def _manifest_yolu(veri: Path) -> Path:
+    """Test veri dizinindeki manifest dosyasının yolunu döndürür."""
+    return veri / "manifest" / f"{AY}-manifest.json"
+
+
 def _manifest(veri: Path) -> dict[str, Any]:
     """Test veri dizinindeki manifesti okur."""
-    return json.loads(
-        (veri / f"{AY}-manifest.json").read_text(encoding="utf-8")
-    )
+    return json.loads(_manifest_yolu(veri).read_text(encoding="utf-8"))
 
 
 def _butunluk_reddeder(bayt: bytes, basliklar: dict[str, str]) -> str:
@@ -358,9 +361,12 @@ def test_03_eof_yok() -> tuple[bool, str]:
 
 def test_04_kuru_posta_yok() -> tuple[bool, str]:
     veri = _hazirla("t04")
+    manifest_klasoru = veri / "manifest"
+    manifest_klasoru.mkdir()
     for ay in ("2026-09", "2026-10"):
-        for ek in ("mekanik-birim-fiyat.pdf", "mekanik-birim-fiyat.json", "manifest.json"):
+        for ek in ("mekanik-birim-fiyat.pdf", "mekanik-birim-fiyat.json"):
             (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
+        (manifest_klasoru / f"{ay}-manifest.json").write_text("x", encoding="utf-8")
 
     indirmeler: list[int] = []
     sahte_posta = _PostaSirasi([{}])
@@ -368,7 +374,7 @@ def test_04_kuru_posta_yok() -> tuple[bool, str]:
         ["--ay", AY, "--kuru", "--zorla"], veri, _sahte_pdf_getir(indirmeler), sahte_posta
     )
     manifest = _manifest(veri)
-    eski_duruyor = (veri / "2026-09-manifest.json").exists()
+    eski_duruyor = (manifest_klasoru / "2026-09-manifest.json").exists()
     kosul = (
         kod == 0
         and manifest["posta"]["gonderildi"] is False
@@ -538,20 +544,22 @@ def test_09_ekler_ve_govde() -> tuple[bool, str]:
 
 def test_10_rolling() -> tuple[bool, str]:
     veri = _hazirla("t10")
+    manifest_klasoru = veri / "manifest"
+    manifest_klasoru.mkdir()
     aylar = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"]
     for ay in aylar:
         for ek in (
             "mekanik-birim-fiyat.pdf",
             "mekanik-birim-fiyat.json",
             "mekanik-birim-fiyat.xlsx",
-            "manifest.json",
         ):
             (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
+        (manifest_klasoru / f"{ay}-manifest.json").write_text("x", encoding="utf-8")
     calistir._eski_aylari_temizle(veri, _ayarlar(), logging.getLogger("test"))
     kalan = sorted(
         {
             p.name[:7]
-            for p in veri.iterdir()
+            for p in manifest_klasoru.iterdir()
             if p.name.endswith("-manifest.json")
         }
     )
@@ -679,7 +687,7 @@ def test_15_eksik_json_tekrar() -> tuple[bool, str]:
         ["--ay", AY, "--zorla"], veri, getir, _PostaSirasi([{}]), ayarlar=ayarlar
     )
 
-    yol = veri / f"{AY}-manifest.json"
+    yol = _manifest_yolu(veri)
     manifest = json.loads(yol.read_text(encoding="utf-8"))
     sef = manifest["posta"]["alici_durumu"]["melih@test"]
     sef["ekler"] = ["pdf"]
@@ -1012,15 +1020,17 @@ def test_23_excel_eksi_yok() -> tuple[bool, str]:
 
 def test_24_excel_saklama() -> tuple[bool, str]:
     veri = _hazirla("t24")
+    manifest_klasoru = veri / "manifest"
+    manifest_klasoru.mkdir()
     aylar = ["2026-09", "2026-10", "2026-11", "2026-12"]
     for ay in aylar:
         for ek in (
             "mekanik-birim-fiyat.pdf",
             "mekanik-birim-fiyat.json",
             "mekanik-birim-fiyat.xlsx",
-            "manifest.json",
         ):
             (veri / f"{ay}-{ek}").write_text("x", encoding="utf-8")
+        (manifest_klasoru / f"{ay}-manifest.json").write_text("x", encoding="utf-8")
 
     ayarlar = _sentetik_ayarlar()
     indirmeler: list[int] = []
@@ -1032,19 +1042,21 @@ def test_24_excel_saklama() -> tuple[bool, str]:
         ayarlar=ayarlar,
     )
     dosyalar = sorted(p.name for p in veri.glob("2026-*"))
+    manifestler = sorted(p.name for p in manifest_klasoru.glob("2026-*"))
     kalan_aylar = sorted({ad[:7] for ad in dosyalar})
     eski_xlsx = (veri / "2026-09-mekanik-birim-fiyat.xlsx").exists()
     yeni_xlsx = (veri / f"{AY}-mekanik-birim-fiyat.xlsx").exists()
     kosul = (
         kod == 0
         and kalan_aylar == ["2026-10", "2026-11", "2026-12"]
-        and len(dosyalar) == 12
+        and len(dosyalar) == 9
+        and len(manifestler) == 3
         and not eski_xlsx
         and yeni_xlsx
     )
     return kosul, (
         f"exit={kod} aylar={kalan_aylar} dosya={len(dosyalar)} "
-        f"eski_xlsx={eski_xlsx} yeni_xlsx={yeni_xlsx}"
+        f"manifest={len(manifestler)} eski_xlsx={eski_xlsx} yeni_xlsx={yeni_xlsx}"
     )
 
 
@@ -1245,13 +1257,13 @@ def test_29_herkese_gecersiz_kombinasyon() -> tuple[bool, str]:
         and kod_zorla == 2
         and indirmeler == []
         and sahte_posta.cagrilar == []
-        and not (veri / f"{AY}-manifest.json").exists()
+        and not _manifest_yolu(veri).exists()
         and not (veri / "log").exists()
     )
     return kosul, (
         f"kuru={kod_kuru} zorla={kod_zorla} indirme={len(indirmeler)} "
         f"posta_cagri={len(sahte_posta.cagrilar)} "
-        f"manifest={(veri / f'{AY}-manifest.json').exists()} "
+        f"manifest={_manifest_yolu(veri).exists()} "
         f"log={(veri / 'log').exists()}"
     )
 

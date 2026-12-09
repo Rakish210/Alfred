@@ -66,6 +66,7 @@ CIKIS_TEYIT_GEREKLI = 4
 CIKIS_POSTA_HATASI = 5
 
 AY_DOSYA_DESENI = re.compile(r"^(\d{4})-(\d{2})-")
+MANIFEST_KLASOR = "manifest"
 
 BILDIRIM_AY_GUNU = 5
 
@@ -252,13 +253,17 @@ def _gunluk_kur(yol: Path) -> logging.Logger:
 
 
 def _dosya_yollari(veri: Path, yil: int, ay_no: int) -> tuple[Path, Path, Path, Path]:
-    """Ay için PDF, JSON, Excel ve manifest yollarını üretir."""
+    """Ay için PDF, JSON, Excel ve manifest yollarını üretir.
+
+    Manifestler veri kökünde değil ``manifest/`` alt klasöründe tutulur; böylece
+    ay dosyaları ile durum kayıtları birbirine karışmaz.
+    """
     kok = f"{yil}-{ay_no:02d}"
     return (
         veri / f"{kok}-mekanik-birim-fiyat.pdf",
         veri / f"{kok}-mekanik-birim-fiyat.json",
         veri / f"{kok}-mekanik-birim-fiyat.xlsx",
-        veri / f"{kok}-manifest.json",
+        veri / MANIFEST_KLASOR / f"{kok}-manifest.json",
     )
 
 
@@ -330,6 +335,7 @@ def _manifest_excel_guncelle(
         return
     manifest["excel_sha256"] = excel_bilgi["sha256"]
     manifest["excel_boyut"] = excel_bilgi["boyut"]
+    manifest_yolu.parent.mkdir(parents=True, exist_ok=True)
     manifest_yolu.write_text(
         json.dumps(manifest, ensure_ascii=True, indent=2),
         encoding="utf-8",
@@ -426,6 +432,7 @@ def _manifest_yaz(
     if excel_bilgi is not None:
         manifest["excel_sha256"] = excel_bilgi["sha256"]
         manifest["excel_boyut"] = excel_bilgi["boyut"]
+    manifest_yolu.parent.mkdir(parents=True, exist_ok=True)
     manifest_yolu.write_text(
         json.dumps(manifest, ensure_ascii=True, indent=2),
         encoding="utf-8",
@@ -443,6 +450,7 @@ def _manifest_posta_guncelle(
         raise YapilandirmaHatasi("Posta durumu güncellenecek manifest bulunamadı")
     manifest["posta"] = posta_durumu
     manifest["kuru"] = kuru
+    manifest_yolu.parent.mkdir(parents=True, exist_ok=True)
     manifest_yolu.write_text(
         json.dumps(manifest, ensure_ascii=True, indent=2),
         encoding="utf-8",
@@ -452,13 +460,16 @@ def _manifest_posta_guncelle(
 def _ay_gruplari(veri: Path) -> dict[tuple[int, int], list[Path]]:
     """Veri dizinindeki ay dosyalarını (yıl, ay) anahtarıyla gruplar."""
     gruplar: dict[tuple[int, int], list[Path]] = {}
-    for desen in (
-        "*-mekanik-birim-fiyat.pdf",
-        "*-mekanik-birim-fiyat.json",
-        "*-mekanik-birim-fiyat.xlsx",
-        "*-manifest.json",
-    ):
-        for yol in veri.glob(desen):
+    kaynaklar = [
+        (veri, "*-mekanik-birim-fiyat.pdf"),
+        (veri, "*-mekanik-birim-fiyat.json"),
+        (veri, "*-mekanik-birim-fiyat.xlsx"),
+        (veri / MANIFEST_KLASOR, "*-manifest.json"),
+    ]
+    for klasor, desen in kaynaklar:
+        if not klasor.exists():
+            continue
+        for yol in klasor.glob(desen):
             eslesme = AY_DOSYA_DESENI.match(yol.name)
             if eslesme:
                 anahtar = (int(eslesme.group(1)), int(eslesme.group(2)))

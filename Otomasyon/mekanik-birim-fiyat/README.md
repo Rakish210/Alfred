@@ -90,8 +90,9 @@ Veri dizininde, ay başına:
 - `YYYY-MM-mekanik-birim-fiyat.json` — ayrıştırılmış kayıtlar
 - `YYYY-MM-mekanik-birim-fiyat.xlsx` — JSON'dan üretilmiş, biçimlendirilmiş Excel;
   tek sayfa, adı `Birim Fiyat MM-YYYY` (ör. `Birim Fiyat 12-2026`)
-- `YYYY-MM-manifest.json` — kaynak URL, indirme zamanı, PDF/Excel SHA-256,
-  poz sayısı, `eksik_pozlar`, `ham_fark`, uyarılar ve alıcı bazında `posta` durumu
+- `manifest/YYYY-MM-manifest.json` — kaynak URL, indirme zamanı, PDF/Excel SHA-256,
+  poz sayısı, `eksik_pozlar`, `ham_fark`, uyarılar ve alıcı bazında `posta` durumu;
+  manifestler ay dosyalarına karışmaması için `manifest/` alt klasöründe tutulur
 - `log/mekanik-YYYY-MM.log` — ISO 8601 zaman damgalı çalışma günlüğü
 
 Normal çalışmada yalnızca en yeni 3 ayın dosyaları tutulur; **3 PDF + 3 JSON +
