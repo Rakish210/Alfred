@@ -267,7 +267,9 @@ def atlanma_nedeni(mesaj: dict[str, Any], ayarlar: Ayarlar) -> str:
     etiket = set(etiketler(mesaj))
     if ETIKET_GIDEN in etiket and not ayarlar.giden_dahil:
         return ETIKET_GIDEN
-    if ETIKET_COP in etiket and not ayarlar.cop_dahil:
+    # Zaten çöpte olan mesaj yeniden "çöpe taşı" hedefi olmaz; tekrar işaretlemek
+    # anlamsızdır. Yalnızca --cop-dahil --kalici birlikte verilirse çöp boşaltılır.
+    if ETIKET_COP in etiket and not (ayarlar.cop_dahil and ayarlar.kalici):
         return ETIKET_COP
     if ETIKET_SPAM in etiket and not ayarlar.spam_dahil:
         return ETIKET_SPAM
@@ -461,7 +463,7 @@ def filtre_argumanlari(ayristirici: argparse.ArgumentParser) -> None:
         "--spam-dahil", action="store_true", help="spam mesajları da listele"
     )
     ayristirici.add_argument(
-        "--cop-dahil", action="store_true", help="çöp kutusundakileri de listele"
+        "--cop-dahil", action="store_true", help="çöp kutusundakileri de listele (silmez; yalnız --kalici ile boşaltılır)"
     )
     ayristirici.add_argument(
         "--uygula",

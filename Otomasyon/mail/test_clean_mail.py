@@ -456,12 +456,41 @@ class OzetTestleri(Temel):
             ozet["atlanan"], {"sent": 1, "trash": 1, "spam": 1, "toplam": 3}
         )
 
-    def test_cop_dahil_trash_uygun_sayilir(self) -> None:
+    def test_cop_dahil_copu_atlar(self) -> None:
+        """--cop-dahil yalnız listeler; çöpteki mesaj yeniden işlenmez."""
         self.depo.sayfalar = [sayfa([mesaj("m1", etiket=["trash"])])]
-        _, cikti, _ = self.calistir(["--cop-dahil", "--json"])
+        kod, cikti, _ = self.calistir(["--cop-dahil", "--json"])
         ozet = json.loads(cikti)
+        self.assertEqual(kod, 0)
+        self.assertEqual(ozet["uygun"], 0)
+        self.assertEqual(ozet["islenen"], 0)
+        self.assertEqual(ozet["atlanan"]["trash"], 1)
+
+    def test_cop_dahil_uygula_copu_yeniden_isaretlemez(self) -> None:
+        """--cop-dahil --uygula: çöptekine PATCH atılmaz."""
+        self.depo.sayfalar = [
+            sayfa([mesaj("m1", etiket=["trash"]), mesaj("m2", etiket=["received"])])
+        ]
+        kod, cikti, _ = self.calistir(["--cop-dahil", "--uygula", "--json"])
+        ozet = json.loads(cikti)
+        self.assertEqual(kod, 0)
+        self.assertEqual(ozet["islenen"], 1)
+        yazmalar = self.depo.yazma_istekleri()
+        self.assertEqual(len(yazmalar), 1)
+        self.assertEqual(yazmalar[0]["yontem"], "PATCH")
+        self.assertIn("/messages/m2", yazmalar[0]["url"])
+
+    def test_cop_dahil_kalici_copu_bosaltir(self) -> None:
+        """--cop-dahil --kalici --uygula: çöpteki mesaj DELETE ile silinir."""
+        self.depo.sayfalar = [sayfa([mesaj("m1", etiket=["trash"])])]
+        kod, cikti, _ = self.calistir(["--cop-dahil", "--kalici", "--uygula", "--json"])
+        ozet = json.loads(cikti)
+        self.assertEqual(kod, 0)
         self.assertEqual(ozet["uygun"], 1)
-        self.assertEqual(ozet["atlanan"]["trash"], 0)
+        self.assertEqual(ozet["islenen"], 1)
+        yazmalar = self.depo.yazma_istekleri()
+        self.assertEqual(len(yazmalar), 1)
+        self.assertEqual(yazmalar[0]["yontem"], "DELETE")
 
     def test_json_ciktisi_tek_belge(self) -> None:
         self.depo.sayfalar = [sayfa([mesaj("m1")])]
