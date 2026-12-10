@@ -1,8 +1,8 @@
 # Nota — kalıcı çeviri terminolojisi ve üslup kuralları
 # Her çeviride BU DOSYA OKUNUR; Şef onaylı her düzeltme buraya eklenir.
 # Dosya silinse bile öğrenilen terimler burada kalır.
-updated: 2026-12-06
-source_job: "Eski Alfredx kasasından devralındı (Translate RU-EN, Şef onaylı)"
+updated: 2026-12-10
+source_job: "Eski Alfredx kasasından devralındı (Translate RU-EN); Nota testi düzeltmeleri 2026-12-03 birleştirildi"
 
 terms:
   ru:
@@ -17,6 +17,8 @@ terms:
     "занявшая 1 место / за занятое 1 место": "for taking / winning first place"
     "Директор": "Director"
     "Руководитель": "Head"
+    "Исх. №": "Ref. No."
+    "Руководитель отдела закупок": "Head of the Procurement Department"
     "Лучшее дизайнерское решение": "Best Design Solution"
 
 style_rules:
@@ -26,6 +28,7 @@ style_rules:
   - "Tek öğrenci için tekil kullanılır: 'Creative Individual and School Self-Government Leader'."
   - "Özel isim varyantları orijinal sayfada korunur; İngilizcede yalnızca Şef onaylı normalizasyon uygulanır."
   - "Okul adı: 1. belgedeki 'Аузова' -> 'Auozova'; diğerlerinde 'Ауэзова' -> 'Auazova' (orijinal varyant korunur)."
+  - "Adı olmayan Rusça hitap ('Уважаемый господин Директор!') -> 'Dear Sir/Madam,'. Cinsiyet varsayılmaz; muhatap adı kaynakta yoksa ad uydurulmaz."
 
 docx_format:
   font: "Times New Roman"
@@ -34,7 +37,7 @@ docx_format:
   background_image: false
   decorative_frames: false
   single_page_english_only: true
-  output_dir: "AlfredObsidian/05_Arsiv"
+  output_dir: "brifingde verilen çalışma klasörü — sabit yol yok, kasa içine yazılmaz"
   naming: "Ceviri - <ad> - YYYY-MM-DD.docx"
 
 archive_policy:
@@ -52,3 +55,9 @@ learning_log:
   - date: 2026-11-20
     source: "Translate_RU-EN_1/3/4"
     change: "'is awarded to <name>' dilbilgisi; citywide girls' air rifle competition; Most Creative Pair; Creative Individual and School Self-Government Leader"
+  - date: 2026-12-03
+    source: "Nota ajani testi (mektup_ru)"
+    change: "Исх. № -> Ref. No.; Руководитель отдела закупок -> Head of the Procurement Department; üslup: adı olmayan hitap -> 'Dear Sir/Madam,'"
+  - date: 2026-12-03
+    source: "Nota ajani testi — Şef onayı"
+    change: "Sözlüğe eklenmeyen adaylar: 'принять участие в тендере на поставку', 'Заявки принимаются до' — belgeye özel kaldı, genel kural sayılmadı."
