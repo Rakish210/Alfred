@@ -1,0 +1,10 @@
+[Unit]
+Description=Cuma 17:00 Alfred haftalik gozden gecirme
+
+[Timer]
+OnCalendar=Fri 17:00:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Her gun 08:00 Alfred gunluk not
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

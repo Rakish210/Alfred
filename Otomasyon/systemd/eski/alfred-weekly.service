@@ -1,0 +1,10 @@
+[Unit]
+Description=Alfred haftalik gozden gecirme
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=alfred
+ExecStart=/srv/alfred/bin/weekly-review.sh
+TimeoutStartSec=30min

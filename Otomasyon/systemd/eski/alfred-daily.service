@@ -1,0 +1,8 @@
+[Unit]
+Description=Alfred gunluk not
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=alfred
+ExecStart=/srv/alfred/bin/daily-note.sh
