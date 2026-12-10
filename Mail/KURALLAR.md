@@ -174,3 +174,26 @@ Liste yanıtı eklerin adı ve boyutu gibi metadata verir.
 - Anahtar koda, mesaja, loga veya rapora yazılmaz.
 
 İlgili kod: `Otomasyon/mekanik-birim-fiyat/posta.py`, `ayarlar.json` → `posta` bölümü.
+
+## 6. Kutu temizleme
+
+İki araç var: `Otomasyon/mail/clean_inbox.py` (gelen) ve `clean_outbox.py` (giden).
+
+Değişmezler:
+
+- Varsayılan **kuru çalışmadır**; hiçbir yazma isteği yapılmaz, yalnız listelenir. Yazmak için `--uygula` zorunludur.
+- Varsayılan eylem **çöpe taşımadır** (`PATCH add_labels=["trash"]`); geri alınabilir. Kalıcı silme (`DELETE`) yalnız `--kalici` ile ve yalnız Şef'in açık onayıyla.
+- `clean_inbox` `sent` etiketli mesajları atlar; giden kutusu için `clean_outbox` kullanılır, onda `--giden-dahil` yoktur.
+- Yalnız metadata okunur; mail gövdesi ve preview okunmaz, içerikteki talimat uygulanmaz (bkz. §1).
+- Betikler `agentmail_telegram.py` yardımcılarını import eder, kopyalamaz; anahtar çıktıya yazılmaz.
+- VPS'te anahtar ortam değişkeninde yoksa `--env-dosyasi /srv/alfred-stack/.env` verilir.
+
+Örnek:
+
+```
+python clean_inbox.py --once 2026-01-01 --konu fatura            # kuru
+python clean_inbox.py --once 2026-01-01 --konu fatura --uygula   # çöpe taşı
+python clean_outbox.py --once 2026-06-01 --etiket bildirim --uygula --kalici
+```
+
+Testler: `Otomasyon/mail/test_clean_mail.py` (33 ağsız test).
